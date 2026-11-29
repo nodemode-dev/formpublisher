@@ -8,7 +8,7 @@ SAFE_PATH = re.compile(r"^[A-Za-z0-9/_.~%@:+,=-]*$")
 STATUSES = (301, 302, 307, 308)
 CONTROL = re.compile(r"[\x00-\x1f\x7f]")
 HEADER_NAME = re.compile(r"^[!#$%&'*+.^_`|~0-9A-Za-z-]+$")
-HEADER_VALUE = re.compile(r"^[^\x00-\x08\x0a-\x1f\x7f]*$")
+HEADER_VALUE = re.compile(r"^[^\x00-\x08\x0a-\x1f\x7f-\x9f\u2028\u2029]*$")
 # FormWeb's own model files: they describe how the site was built, a host has no use for them, and they
 # can be large. Prepared host folders leave them out unless the person asks to keep them.
 MODEL_FILES = ("site.formweb.json", "asset-access.json")

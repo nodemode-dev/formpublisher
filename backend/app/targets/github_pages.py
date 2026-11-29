@@ -227,7 +227,7 @@ def prepare(inp: PreparedInput, out: Path) -> PreparedResult:
         if is_splat(row):
             continue
         segments = row["from"].split("?")[0].split("#")[0].split("/")
-        if not re.match(r"^/[^\s\\]*$", row["from"]) or row["from"] == "/" or CONTROL.search(row["from"] + row["to"]) or any(s in (".", "..") for s in segments):
+        if not re.match(r"^/[^\s\\]*$", row["from"]) or row["from"] == "/" or CONTROL.search(row["from"] + row["to"]) or any(s in (".", "..") or ":" in s for s in segments):
             result.warnings.append(f"The redirect {row['from']!r} cannot be written as a page and was skipped.")
             continue
         rel = _stub_path(row["from"])

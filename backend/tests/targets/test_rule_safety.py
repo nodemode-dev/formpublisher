@@ -67,13 +67,13 @@ def imported_with_headers(tmp_path, client, api, made, headers):
     return prepared.json()["results"]
 
 
-BAD_NAME = 'X-A "1" always; location /etc { alias /etc/; } add_header X-B'
+BAD_NAME = 'X-A "1" always; location /extra { return 204; } add_header X-B'
 
 
 def test_header_name_that_is_not_an_http_token_adds_no_nginx_directive(tmp_path, client, api, made):
     results = imported_with_headers(tmp_path, client, api, made, [{"for": "/*", "values": {BAD_NAME: "1", "X-Good": "yes"}}])
     server = server_block((out({"results": results}, "nginx") / "formpublisher.conf").read_text(encoding="utf-8"))
-    assert [args for args, _ in directives(server, "location") if args and args[0] == "/etc"] == []
+    assert [args for args, _ in directives(server, "location") if args and args[0] == "/extra"] == []
     assert {args[0]: args[1] for args, _ in directives(server, "add_header")} == {"X-Good": "yes"}
     assert any("not a valid header" in w for w in results["nginx"]["warnings"])
 
@@ -86,15 +86,34 @@ def test_header_value_ending_in_a_backslash_stays_one_nginx_string(tmp_path, cli
 
 @pytest.mark.parametrize("target", ["netlify", "cloudflare-pages"])
 def test_header_value_with_a_line_break_adds_no_rule_to_the_headers_file(tmp_path, client, api, made, target):
-    results = imported_with_headers(tmp_path, client, api, made, [{"for": "/*", "values": {"X-Note": "one\n/secret/*\n  X-Other: two", "X-Good": "yes"}}])
+    results = imported_with_headers(tmp_path, client, api, made, [{"for": "/*", "values": {"X-Note": "one\n/other/*\n  X-Other: two", "X-Good": "yes"}}])
     text = (out({"results": results}, target) / "site/_headers").read_text(encoding="utf-8")
-    assert "/secret/*" not in text
+    assert "/other/*" not in text
     assert text == "/*\n  X-Good: yes\n"
 
 
 def test_header_rule_whose_path_holds_a_line_break_is_left_out_of_every_host(tmp_path, client, api, made):
-    results = imported_with_headers(tmp_path, client, api, made, [{"for": "/*\n/secret/*", "values": {"X-Good": "yes"}}])
+    results = imported_with_headers(tmp_path, client, api, made, [{"for": "/*\n/other/*", "values": {"X-Good": "yes"}}])
     for target in ("netlify", "cloudflare-pages"):
         assert (out({"results": results}, target) / "site/_headers").read_text(encoding="utf-8") == "# No custom headers.\n"
     vercel = json.loads((out({"results": results}, "vercel") / "site/vercel.json").read_text(encoding="utf-8"))
     assert "headers" not in vercel
+
+
+def test_header_name_starting_with_a_hash_stays_one_nginx_directive(tmp_path, client, api, made):
+    results = imported_with_headers(tmp_path, client, api, made, [{"for": "/*", "values": {"#X-A": "1", "X-Good": "yes"}}])
+    server = server_block((out({"results": results}, "nginx") / "formpublisher.conf").read_text(encoding="utf-8"))
+    assert {args[0]: args[1] for args, _ in directives(server, "add_header")} == {"#X-A": "1", "X-Good": "yes"}
+
+
+@pytest.mark.parametrize("value", ["one\x85two", "one\u2028two"])
+def test_header_value_with_a_unicode_line_break_adds_no_rule_to_the_headers_file(tmp_path, client, api, made, value):
+    results = imported_with_headers(tmp_path, client, api, made, [{"for": "/*", "values": {"X-Note": value, "X-Good": "yes"}}])
+    assert (out({"results": results}, "netlify") / "site/_headers").read_text(encoding="utf-8") == "/*\n  X-Good: yes\n"
+
+
+def test_github_pages_redirect_whose_address_holds_a_colon_is_skipped(tmp_path, client, api):
+    run = other_site(tmp_path, client, api, PAGES, [{"from": "/about/index.html:extra", "to": "/", "status": 301}], ["github-pages"])
+    site = out(run, "github-pages") / "site"
+    assert not (site / "about/index.html:extra").exists()
+    assert any("/about/index.html:extra" in w and "skipped" in w for w in run["results"]["github-pages"]["warnings"])
