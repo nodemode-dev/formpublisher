@@ -2,6 +2,8 @@
 
 FormPublisher is licensed under the GNU General Public License v3.0 (`LICENSE`, SPDX `GPL-3.0-only`). Copyright 2026 NodeAgentc, Inc. It includes or depends on the following work. Versions are the exact pins in `frontend/package-lock.json`, `backend/requirements.lock` (the hashed lock of `backend/requirements.txt`, `requirements-deep.txt` and `requirements-build.txt`, with the installed backend venv for the packages they bring) and `src-tauri/Cargo.lock`.
 
+This file is the human list: what each component is and why it is there. The full licence texts (copyright lines, conditions and disclaimers) of everything that ships are in `THIRD-PARTY-NOTICES.txt` at the repository root, which ships beside the app, is frozen into the engine and shows in Preferences > About > Third-party notices. `python3 setup/notices.py --fetch` writes it from the locks (each Python package in `backend/requirements.lock` except the build tools, every production package in `frontend/package-lock.json`, every crate `src-tauri/Cargo.lock` and `vendor/formweb-native/Cargo.lock` pin for the shell and `formweb-core`, on every platform) and `python3 setup/notices.py --check`, run in CI, fails when a component that ships has no text or a listed one no longer ships.
+
 ## Shipped in the app
 
 | Component | Use | License |

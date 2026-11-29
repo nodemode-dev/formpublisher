@@ -42,6 +42,7 @@
     "resources": {
       "../LICENSE": "LICENSE",
       "../NOTICE.md": "NOTICE.md",
+      "../THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt",
       "../demo/sample-site.zip": "demo/sample-site.zip",
       "engine": "engine"
     },

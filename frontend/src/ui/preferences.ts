@@ -9,6 +9,7 @@ import { Dropdown, dropdownHtml, type DropdownOption } from './dropdown';
 import { raiseDialog } from './key-transfer';
 import { ChecksPanel, checksPanelHtml } from './prefs-checks';
 import { KeysPanel, keysPanelHtml } from './prefs-keys';
+import { bindNotices, noticesHtml } from './prefs-notices';
 import { PrefsShell } from './prefs-shell';
 import { reservePrefs } from './reserve';
 import { DEFAULT_ACCENT, PREVIOUS_DEFAULT_ACCENT, applyDensity, applyTheme, readChoice, readDensity, saveChoice, setAccent, setTheme, THEMES, type Density } from './themes';
@@ -119,6 +120,7 @@ export class Preferences extends Dialog {
 <div class="fp-about-row"><span>License</span><span translate="no">GPL-3.0-only</span></div>
 <div class="fp-about-row"><span>Copyright</span><span translate="no">Copyright 2026 NodeAgentc, Inc.</span></div>
 </div>
+${noticesHtml()}
 </section>
 </div></section>
 </div>
@@ -137,6 +139,7 @@ export class Preferences extends Dialog {
     this.fwTest = q<HTMLButtonElement>(root, '[data-act="fw-test"]');
     this.fwResult = q(root, '.fp-fw-result');
     this.engineValue = q(root, '[data-field="engine"]');
+    bindNotices(root);
     this.autoCheck = q<HTMLInputElement>(root, '[data-ctl="auto-check"]');
     this.autoBuild = q<HTMLInputElement>(root, '[data-ctl="auto-build"]');
     this.checks = new ChecksPanel(q(root, '.fp-prefs-sec[data-section="checks"]'));
