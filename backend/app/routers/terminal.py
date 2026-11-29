@@ -7,7 +7,7 @@ from fastapi import APIRouter, HTTPException, Request, WebSocket
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from app.services import agent_programs, paths, terminal, window_key
+from app.services import agent_lookup, agent_programs, paths, terminal, window_key
 
 router = APIRouter(prefix="/api/terminal", tags=["terminal"])
 RESUME = re.compile(r"\A[A-Za-z0-9][A-Za-z0-9_-]{0,199}\Z")
@@ -67,6 +67,8 @@ def open_terminal(body: OpenBody, request: Request):
         if str(exc) == "no-pty":
             return _no_pty()
         raise
+    except agent_lookup.CommandLineRefused as exc:
+        return JSONResponse({"detail": str(exc), "code": "invalid"}, status_code=400)
     except OSError as exc:
         raise HTTPException(status_code=500, detail=f"The program could not start: {exc}")
 
