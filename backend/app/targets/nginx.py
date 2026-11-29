@@ -11,6 +11,7 @@ ID = "nginx"
 NAME = "nginx"
 DESCRIPTION = "A server block with try_files, redirects, headers and gzip, plus a docker run line."
 LOCAL_TOOL = "sh nginx-check.sh"
+PLAIN_NAME = re.compile(r"^[A-Za-z0-9_-]+$")
 
 CHECK_SCRIPT = """#!/bin/sh
 set -u
@@ -106,7 +107,11 @@ http {{
 
 
 def _header_lines(values: dict, indent: str) -> list[str]:
-    return [f'{indent}add_header {k} "{v.replace(chr(34), chr(92) + chr(34))}" always;' for k, v in sorted(values.items())]
+    return [f'{indent}add_header {k if PLAIN_NAME.match(k) else chr(34) + _quoted(k) + chr(34)} "{_quoted(v)}" always;' for k, v in sorted(values.items())]
+
+
+def _quoted(value: str) -> str:
+    return value.replace("\\", "\\\\").replace('"', '\\"')
 
 
 def _cut_rx(text: str) -> str:

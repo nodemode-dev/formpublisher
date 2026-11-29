@@ -60,6 +60,8 @@
   "Unknown paths return 404 through try_files; the site has no 404.html, so nginx shows its own page.": "Az ismeretlen útvonalak a try_files révén 404-et adnak; a webhelyen nincs 404.html, ezért az nginx a saját oldalát mutatja.",
   "absolute_redirect is off so redirects keep working behind a port mapping or a proxy.": "Az absolute_redirect ki van kapcsolva, hogy az átirányítások portleképezés vagy proxy mögött is működjenek.",
   "The header rule for {0} cannot be written as an nginx location and was skipped.": "A fejlécszabály nem írható meg nginx locationként, ezért kimaradt: {0}",
+  "The header rule for {0} is not a valid path and was skipped.": "A(z) {0} fejlécszabálya nem érvényes útvonal, ezért kimaradt.",
+  "The header {0} for {1} is not a valid header and was skipped.": "A(z) {0} fejléc a(z) {1} számára nem érvényes fejléc, ezért kimaradt.",
   "Skipped the redirect {0} because it holds characters nginx needs quoted.": "Az átirányítás kimaradt, mert olyan karaktereket tartalmaz, amelyeket az nginx idézőjelben vár: {0}",
   "nginx -t runs where nginx is installed; nginx was not found on this machine, so the config was not checked here.": "Az nginx -t ott fut, ahol az nginx telepítve van; ezen a gépen nem található nginx, ezért a konfigurációt itt nem ellenőriztük.",
   "nginx -t did not finish within {0} seconds.": "Az nginx -t nem fejeződött be {0} másodperc alatt.",

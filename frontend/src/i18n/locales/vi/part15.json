@@ -60,6 +60,8 @@
   "Unknown paths return 404 through try_files; the site has no 404.html, so nginx shows its own page.": "Các đường dẫn không xác định trả về 404 qua try_files; trang web không có 404.html, nên nginx hiển thị trang của chính nó.",
   "absolute_redirect is off so redirects keep working behind a port mapping or a proxy.": "absolute_redirect được tắt để các chuyển hướng vẫn hoạt động phía sau ánh xạ cổng hoặc proxy.",
   "The header rule for {0} cannot be written as an nginx location and was skipped.": "Quy tắc tiêu đề cho {0} không thể ghi thành location của nginx và đã bị bỏ qua.",
+  "The header rule for {0} is not a valid path and was skipped.": "Quy tắc header cho {0} không phải là đường dẫn hợp lệ nên đã bị bỏ qua.",
+  "The header {0} for {1} is not a valid header and was skipped.": "Header {0} cho {1} không phải là header hợp lệ nên đã bị bỏ qua.",
   "Skipped the redirect {0} because it holds characters nginx needs quoted.": "Đã bỏ qua chuyển hướng {0} vì nó chứa ký tự mà nginx yêu cầu đặt trong dấu ngoặc kép.",
   "nginx -t runs where nginx is installed; nginx was not found on this machine, so the config was not checked here.": "nginx -t chạy ở nơi đã cài nginx; không tìm thấy nginx trên máy này, nên cấu hình chưa được kiểm tra tại đây.",
   "nginx -t did not finish within {0} seconds.": "nginx -t không hoàn tất trong {0} giây.",

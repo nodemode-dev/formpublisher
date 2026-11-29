@@ -60,6 +60,8 @@
   "Unknown paths return 404 through try_files; the site has no 404.html, so nginx shows its own page.": "Okända sökvägar ger 404 via try_files; webbplatsen har ingen 404.html, så nginx visar sin egen sida.",
   "absolute_redirect is off so redirects keep working behind a port mapping or a proxy.": "absolute_redirect är avstängt så att omdirigeringar fortsätter fungera bakom en portmappning eller en proxy.",
   "The header rule for {0} cannot be written as an nginx location and was skipped.": "Header-regeln för {0} kan inte skrivas som en nginx-location och hoppades över.",
+  "The header rule for {0} is not a valid path and was skipped.": "Huvudregeln för {0} är ingen giltig sökväg och hoppades över.",
+  "The header {0} for {1} is not a valid header and was skipped.": "Huvudet {0} för {1} är inget giltigt huvud och hoppades över.",
   "Skipped the redirect {0} because it holds characters nginx needs quoted.": "Omdirigeringen {0} hoppades över eftersom den innehåller tecken som nginx kräver citerade.",
   "nginx -t runs where nginx is installed; nginx was not found on this machine, so the config was not checked here.": "nginx -t körs där nginx är installerat; nginx hittades inte på den här datorn, så konfigurationen kontrollerades inte här.",
   "nginx -t did not finish within {0} seconds.": "nginx -t blev inte klart inom {0} sekunder.",

@@ -60,6 +60,8 @@
   "Unknown paths return 404 through try_files; the site has no 404.html, so nginx shows its own page.": "Bilinmeyen yollar try_files ile 404 döndürür; sitede 404.html yok, bu yüzden nginx kendi sayfasını gösterir.",
   "absolute_redirect is off so redirects keep working behind a port mapping or a proxy.": "absolute_redirect kapalıdır, böylece yönlendirmeler bağlantı noktası eşlemesi veya vekil sunucu arkasında da çalışmaya devam eder.",
   "The header rule for {0} cannot be written as an nginx location and was skipped.": "Başlık kuralı bir nginx location olarak yazılamadığı için atlandı: {0}",
+  "The header rule for {0} is not a valid path and was skipped.": "{0} için başlık kuralı geçerli bir yol değil ve atlandı.",
+  "The header {0} for {1} is not a valid header and was skipped.": "{1} için {0} başlığı geçerli bir başlık değil ve atlandı.",
   "Skipped the redirect {0} because it holds characters nginx needs quoted.": "nginx'in tırnak içine almayı gerektirdiği karakterler içerdiği için yönlendirme atlandı: {0}",
   "nginx -t runs where nginx is installed; nginx was not found on this machine, so the config was not checked here.": "nginx -t, nginx'in kurulu olduğu yerde çalışır; bu makinede nginx bulunamadı, bu yüzden yapılandırma burada denetlenmedi.",
   "nginx -t did not finish within {0} seconds.": "nginx -t {0} saniye içinde bitmedi.",

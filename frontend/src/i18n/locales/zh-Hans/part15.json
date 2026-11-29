@@ -60,6 +60,8 @@
   "Unknown paths return 404 through try_files; the site has no 404.html, so nginx shows its own page.": "未知路径通过 try_files 返回 404；站点没有 404.html，因此 nginx 会显示它自己的页面。",
   "absolute_redirect is off so redirects keep working behind a port mapping or a proxy.": "absolute_redirect 已关闭，使重定向在端口映射或代理之后仍能正常工作。",
   "The header rule for {0} cannot be written as an nginx location and was skipped.": "{0} 的响应头规则无法写成 nginx location，已跳过。",
+  "The header rule for {0} is not a valid path and was skipped.": "{0} 的标头规则不是有效路径，已跳过。",
+  "The header {0} for {1} is not a valid header and was skipped.": "{1} 的标头 {0} 不是有效标头，已跳过。",
   "Skipped the redirect {0} because it holds characters nginx needs quoted.": "已跳过重定向 {0}，因为它包含 nginx 需要加引号的字符。",
   "nginx -t runs where nginx is installed; nginx was not found on this machine, so the config was not checked here.": "nginx -t 需在已安装 nginx 的环境中运行；此机器上未找到 nginx，因此未在此处检查配置。",
   "nginx -t did not finish within {0} seconds.": "nginx -t 未能在 {0} 秒内完成。",

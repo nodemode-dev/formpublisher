@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from app.targets._common import PreparedInput, PreparedResult, copy_site, is_splat, ordered_redirects, put
+from app.targets._common import CONTROL, PreparedInput, PreparedResult, copy_site, is_splat, ordered_redirects, put
 
 ID = "github-pages"
 NAME = "GitHub Pages"
@@ -226,7 +226,8 @@ def prepare(inp: PreparedInput, out: Path) -> PreparedResult:
     for row in ordered_redirects(inp):
         if is_splat(row):
             continue
-        if not re.match(r"^/[^\s]*$", row["from"]) or row["from"] == "/":
+        segments = row["from"].split("?")[0].split("#")[0].split("/")
+        if not re.match(r"^/[^\s\\]*$", row["from"]) or row["from"] == "/" or CONTROL.search(row["from"] + row["to"]) or any(s in (".", "..") or ":" in s for s in segments):
             result.warnings.append(f"The redirect {row['from']!r} cannot be written as a page and was skipped.")
             continue
         rel = _stub_path(row["from"])

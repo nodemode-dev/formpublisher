@@ -60,6 +60,8 @@
   "Unknown paths return 404 through try_files; the site has no 404.html, so nginx shows its own page.": "Неизвестные пути возвращают 404 через try_files; у сайта нет 404.html, поэтому nginx покажет собственную страницу.",
   "absolute_redirect is off so redirects keep working behind a port mapping or a proxy.": "absolute_redirect отключён, чтобы перенаправления работали и за пробросом портов или прокси.",
   "The header rule for {0} cannot be written as an nginx location and was skipped.": "Правило заголовков для {0} нельзя записать как nginx location, оно пропущено.",
+  "The header rule for {0} is not a valid path and was skipped.": "Правило заголовков для {0} не является допустимым путём и пропущено.",
+  "The header {0} for {1} is not a valid header and was skipped.": "Заголовок {0} для {1} недопустим и пропущен.",
   "Skipped the redirect {0} because it holds characters nginx needs quoted.": "Перенаправление {0} пропущено, так как содержит символы, которые nginx требует заключать в кавычки.",
   "nginx -t runs where nginx is installed; nginx was not found on this machine, so the config was not checked here.": "nginx -t работает там, где установлен nginx; на этом компьютере nginx не найден, поэтому конфигурация здесь не проверялась.",
   "nginx -t did not finish within {0} seconds.": "nginx -t не завершилась за {0} с.",

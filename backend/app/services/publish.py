@@ -90,6 +90,8 @@ def _build_folder(module, inp: PreparedInput, out: Path) -> PreparedResult:
     result = module.prepare(inp, out)
     if not isinstance(result, PreparedResult):
         raise _error(f"target {module.ID} returned an invalid result", 500)
+    if module.ID != "static-zip":
+        result.warnings.extend(inp.header_warnings)
     netlify_forms(inp, result, module.ID, getattr(module, "NAME", module.ID))
     if inp.excluded and module.ID != "static-zip":
         result.notes.append(f"Left out FormWeb's model files ({', '.join(inp.excluded)}). Prepare again with includeModel to keep them in site/.")

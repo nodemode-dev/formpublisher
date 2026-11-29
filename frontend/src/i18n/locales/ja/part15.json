@@ -60,6 +60,8 @@
   "Unknown paths return 404 through try_files; the site has no 404.html, so nginx shows its own page.": "不明なパスは try_files により 404 を返します。サイトに 404.html がないため、nginx は独自のページを表示します。",
   "absolute_redirect is off so redirects keep working behind a port mapping or a proxy.": "ポートマッピングやプロキシの背後でもリダイレクトが動作し続けるよう、absolute_redirect はオフになっています。",
   "The header rule for {0} cannot be written as an nginx location and was skipped.": "{0} 向けのヘッダールールは nginx の location として書き出せないためスキップしました。",
+  "The header rule for {0} is not a valid path and was skipped.": "{0} 向けのヘッダールールは有効なパスではないためスキップしました。",
+  "The header {0} for {1} is not a valid header and was skipped.": "{1} 向けのヘッダー {0} は有効なヘッダーではないためスキップしました。",
   "Skipped the redirect {0} because it holds characters nginx needs quoted.": "リダイレクト {0} は nginx で引用符が必要な文字を含むためスキップしました。",
   "nginx -t runs where nginx is installed; nginx was not found on this machine, so the config was not checked here.": "nginx -t は nginx がインストールされている環境で実行されます。このマシンでは nginx が見つからなかったため、ここでは設定を確認していません。",
   "nginx -t did not finish within {0} seconds.": "nginx -t が {0} 秒以内に完了しませんでした。",
