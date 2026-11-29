@@ -73,27 +73,47 @@ def test_shim_whose_target_climbs_out_of_its_folder_is_not_followed(tmp_path):
     assert argv == ["cmd.exe", "/c", str(path), "--version"]
 
 
-@pytest.mark.parametrize("word", ["one\ntwo", "100%", "%PATH%", 'say "hi"', "a&b", "a|b", "(x)", "a^b", "tab\there\x07"])
+UNSAFE_WORDS = ["a&b", "a|b", "a<b", "a>b", "a^b", "(x)", "x)", "hi!", "100%", "%PATH%", 'say "hi"', "one\ntwo", "tab\there",
+                "bell\x07", "nul\x00", "del\x7f", "fix this & that", "with space (and parens)", "spaced 50% off"]
+
+
+@pytest.mark.parametrize("word", UNSAFE_WORDS)
 def test_word_the_command_interpreter_would_change_is_refused_for_an_unreadable_shim(tmp_path, word):
     path = tmp_path / "claude.bat"
     path.write_text("@echo off\r\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="standard input or a file"):
+        windows_start.start_argv([str(path), "--", word], {"PATH": ""}, "win32")
+
+
+@pytest.mark.parametrize("word", UNSAFE_WORDS)
+def test_word_the_command_interpreter_would_change_is_refused_for_a_cmd_file_that_is_not_an_npm_shim(tmp_path, word):
+    path = tmp_path / "claude.cmd"
+    path.write_text("@echo off\r\nrun.exe %*\r\n", encoding="utf-8")
     with pytest.raises(ValueError):
         windows_start.start_argv([str(path), "--", word], {"PATH": ""}, "win32")
 
 
-def test_spaced_word_with_an_ampersand_is_passed_when_the_program_path_needs_no_quotes(tmp_path):
-    path = tmp_path / "claude.bat"
-    path.write_text("@echo off\r\n", encoding="utf-8")
-    argv = windows_start.start_argv([str(path), "--", "fix this & that"], {"PATH": "", "COMSPEC": "cmd.exe"}, "win32")
-    assert argv == ["cmd.exe", "/c", str(path), "--", "fix this & that"]
-
-
-def test_spaced_word_with_an_ampersand_is_refused_when_the_program_path_is_quoted(tmp_path):
+def test_plain_words_still_go_through_the_command_interpreter_for_an_unreadable_shim(tmp_path):
     path = tmp_path / "Program Files" / "claude.bat"
     path.parent.mkdir()
     path.write_text("@echo off\r\n", encoding="utf-8")
-    with pytest.raises(ValueError):
-        windows_start.start_argv([str(path), "--", "fix this & that"], {"PATH": ""}, "win32")
+    argv = windows_start.start_argv([str(path), "--", "fix this, then stop"], {"PATH": "", "COMSPEC": "cmd.exe"}, "win32")
+    assert argv == ["cmd.exe", "/c", str(path), "--", "fix this, then stop"]
+
+
+@pytest.mark.parametrize("word", UNSAFE_WORDS)
+def test_readable_npm_shim_passes_every_word_unchanged(tmp_path, word):
+    npm = tmp_path / "npm"
+    program = npm / "node_modules" / "tool" / "bin" / "claude.exe"
+    program.parent.mkdir(parents=True)
+    program.write_bytes(b"")
+    path = shim(npm, EXE_SHIM, "node_modules\\tool\\bin\\claude.exe")
+    assert windows_start.start_argv([str(path), "--", word], {"PATH": ""}, "win32") == [str(program), "--", word]
+
+
+def test_words_are_not_checked_off_windows(tmp_path):
+    argv = windows_start.start_argv(["/usr/bin/claude", "--", PROMPT], {"SHELL": "/bin/sh"}, "linux")
+    assert argv[:3] == ["/bin/sh", "-l", "-c"]
 
 
 def test_program_path_holding_an_ampersand_is_refused(tmp_path):
