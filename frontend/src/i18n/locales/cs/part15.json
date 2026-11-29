@@ -60,6 +60,8 @@
   "Unknown paths return 404 through try_files; the site has no 404.html, so nginx shows its own page.": "Neznámé cesty vrací 404 přes try_files; web nemá 404.html, proto nginx zobrazí vlastní stránku.",
   "absolute_redirect is off so redirects keep working behind a port mapping or a proxy.": "absolute_redirect je vypnuto, aby přesměrování fungovala i za mapováním portů nebo proxy.",
   "The header rule for {0} cannot be written as an nginx location and was skipped.": "Pravidlo hlaviček pro {0} nelze zapsat jako nginx location a bylo přeskočeno.",
+  "The header rule for {0} is not a valid path and was skipped.": "Pravidlo hlavičky pro {0} nemá platnou cestu a bylo přeskočeno.",
+  "The header {0} for {1} is not a valid header and was skipped.": "Hlavička {0} pro {1} není platná hlavička a byla přeskočena.",
   "Skipped the redirect {0} because it holds characters nginx needs quoted.": "Přesměrování {0} bylo přeskočeno, protože obsahuje znaky, které nginx vyžaduje v uvozovkách.",
   "nginx -t runs where nginx is installed; nginx was not found on this machine, so the config was not checked here.": "nginx -t běží tam, kde je nginx nainstalován; nginx na tomto počítači nebyl nalezen, proto zde konfigurace nebyla zkontrolována.",
   "nginx -t did not finish within {0} seconds.": "nginx -t nedoběhl do {0} s.",

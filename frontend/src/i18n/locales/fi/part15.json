@@ -60,6 +60,8 @@
   "Unknown paths return 404 through try_files; the site has no 404.html, so nginx shows its own page.": "Tuntemattomat polut palauttavat 404:n try_files-ohjeen kautta; sivustolla ei ole 404.html-tiedostoa, joten nginx näyttää oman sivunsa.",
   "absolute_redirect is off so redirects keep working behind a port mapping or a proxy.": "absolute_redirect on pois päältä, jotta uudelleenohjaukset toimivat edelleen porttiohjauksen tai välityspalvelimen takana.",
   "The header rule for {0} cannot be written as an nginx location and was skipped.": "Otsakesääntöä ei voi kirjoittaa nginx-locationiksi, joten se ohitettiin: {0}",
+  "The header rule for {0} is not a valid path and was skipped.": "Otsakesäännön {0} polku ei ole kelvollinen, joten se ohitettiin.",
+  "The header {0} for {1} is not a valid header and was skipped.": "Otsake {0} kohteelle {1} ei ole kelvollinen otsake, joten se ohitettiin.",
   "Skipped the redirect {0} because it holds characters nginx needs quoted.": "Uudelleenohjaus ohitettiin, koska se sisältää merkkejä, jotka nginx vaatii lainausmerkkeihin: {0}",
   "nginx -t runs where nginx is installed; nginx was not found on this machine, so the config was not checked here.": "nginx -t ajetaan siellä, missä nginx on asennettuna; nginxiä ei löytynyt tältä koneelta, joten asetuksia ei tarkistettu täällä.",
   "nginx -t did not finish within {0} seconds.": "nginx -t ei valmistunut {0} sekunnissa.",

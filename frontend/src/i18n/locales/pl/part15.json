@@ -60,6 +60,8 @@
   "Unknown paths return 404 through try_files; the site has no 404.html, so nginx shows its own page.": "Nieznane ścieżki zwracają 404 przez try_files; witryna nie ma 404.html, więc nginx pokaże własną stronę.",
   "absolute_redirect is off so redirects keep working behind a port mapping or a proxy.": "absolute_redirect jest wyłączone, aby przekierowania działały także za mapowaniem portów lub proxy.",
   "The header rule for {0} cannot be written as an nginx location and was skipped.": "Reguły nagłówków dla {0} nie można zapisać jako nginx location, więc została pominięta.",
+  "The header rule for {0} is not a valid path and was skipped.": "Reguła nagłówka dla {0} nie jest prawidłową ścieżką i została pominięta.",
+  "The header {0} for {1} is not a valid header and was skipped.": "Nagłówek {0} dla {1} nie jest prawidłowym nagłówkiem i został pominięty.",
   "Skipped the redirect {0} because it holds characters nginx needs quoted.": "Pominięto przekierowanie {0}, ponieważ zawiera znaki, które nginx wymaga ująć w cudzysłów.",
   "nginx -t runs where nginx is installed; nginx was not found on this machine, so the config was not checked here.": "nginx -t działa tam, gdzie zainstalowano nginx; nie znaleziono nginx na tym komputerze, więc konfiguracja nie została tu sprawdzona.",
   "nginx -t did not finish within {0} seconds.": "nginx -t nie zakończył się w ciągu {0} s.",

@@ -106,7 +106,11 @@ http {{
 
 
 def _header_lines(values: dict, indent: str) -> list[str]:
-    return [f'{indent}add_header {k} "{v.replace(chr(34), chr(92) + chr(34))}" always;' for k, v in sorted(values.items())]
+    return [f'{indent}add_header {k} "{_quoted(v)}" always;' for k, v in sorted(values.items())]
+
+
+def _quoted(value: str) -> str:
+    return value.replace("\\", "\\\\").replace('"', '\\"')
 
 
 def _cut_rx(text: str) -> str:

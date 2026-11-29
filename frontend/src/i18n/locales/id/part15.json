@@ -60,6 +60,8 @@
   "Unknown paths return 404 through try_files; the site has no 404.html, so nginx shows its own page.": "Path yang tidak dikenal mengembalikan 404 melalui try_files; situs ini tidak memiliki 404.html, sehingga nginx menampilkan halamannya sendiri.",
   "absolute_redirect is off so redirects keep working behind a port mapping or a proxy.": "absolute_redirect dinonaktifkan agar pengalihan tetap berfungsi di balik pemetaan port atau proxy.",
   "The header rule for {0} cannot be written as an nginx location and was skipped.": "Aturan header untuk {0} tidak dapat ditulis sebagai location nginx dan dilewati.",
+  "The header rule for {0} is not a valid path and was skipped.": "Aturan header untuk {0} bukan jalur yang valid dan dilewati.",
+  "The header {0} for {1} is not a valid header and was skipped.": "Header {0} untuk {1} bukan header yang valid dan dilewati.",
   "Skipped the redirect {0} because it holds characters nginx needs quoted.": "Pengalihan {0} dilewati karena berisi karakter yang harus diberi tanda kutip di nginx.",
   "nginx -t runs where nginx is installed; nginx was not found on this machine, so the config was not checked here.": "nginx -t berjalan di tempat nginx terpasang; nginx tidak ditemukan di mesin ini, sehingga konfigurasi tidak diperiksa di sini.",
   "nginx -t did not finish within {0} seconds.": "nginx -t tidak selesai dalam {0} detik.",

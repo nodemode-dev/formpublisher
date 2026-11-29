@@ -7,6 +7,8 @@ from typing import Any
 SAFE_PATH = re.compile(r"^[A-Za-z0-9/_.~%@:+,=-]*$")
 STATUSES = (301, 302, 307, 308)
 CONTROL = re.compile(r"[\x00-\x1f\x7f]")
+HEADER_NAME = re.compile(r"^[!#$%&'*+.^_`|~0-9A-Za-z-]+$")
+HEADER_VALUE = re.compile(r"^[^\x00-\x08\x0a-\x1f\x7f]*$")
 # FormWeb's own model files: they describe how the site was built, a host has no use for them, and they
 # can be large. Prepared host folders leave them out unless the person asks to keep them.
 MODEL_FILES = ("site.formweb.json", "asset-access.json")
@@ -55,15 +57,33 @@ class PreparedInput:
                 out.append({"from": row["from"], "to": row["to"], "status": status})
         return out
 
-    @property
-    def headers(self) -> list[dict]:
+    def _header_rows(self) -> tuple[list[dict], list[str]]:
         rows = self.publish.get("headers")
-        out = []
+        out, skipped = [], []
         for row in rows if isinstance(rows, list) else []:
             values = row.get("values") if isinstance(row, dict) else None
-            if isinstance(row, dict) and isinstance(row.get("for"), str) and isinstance(values, dict):
-                out.append({"for": row["for"], "values": {str(k): str(v) for k, v in sorted(values.items())}})
-        return out
+            if not (isinstance(row, dict) and isinstance(row.get("for"), str) and isinstance(values, dict)):
+                continue
+            if not row["for"] or re.search(r"\s", row["for"]) or CONTROL.search(row["for"]):
+                skipped.append(f"The header rule for {row['for']!r} is not a valid path and was skipped.")
+                continue
+            kept = {}
+            for k, v in sorted((str(k), str(v)) for k, v in values.items()):
+                if HEADER_NAME.match(k) and HEADER_VALUE.match(v):
+                    kept[k] = v
+                else:
+                    skipped.append(f"The header {k!r} for {row['for']} is not a valid header and was skipped.")
+            if kept or not values:
+                out.append({"for": row["for"], "values": kept})
+        return out, skipped
+
+    @property
+    def headers(self) -> list[dict]:
+        return self._header_rows()[0]
+
+    @property
+    def header_warnings(self) -> list[str]:
+        return self._header_rows()[1]
 
     @property
     def route_paths(self) -> list[str]:

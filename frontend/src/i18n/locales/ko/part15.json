@@ -60,6 +60,8 @@
   "Unknown paths return 404 through try_files; the site has no 404.html, so nginx shows its own page.": "알 수 없는 경로는 try_files를 통해 404를 반환합니다. 사이트에 404.html이 없으므로 nginx가 자체 페이지를 보여줍니다.",
   "absolute_redirect is off so redirects keep working behind a port mapping or a proxy.": "포트 매핑이나 프록시 뒤에서도 리디렉션이 계속 동작하도록 absolute_redirect는 꺼져 있습니다.",
   "The header rule for {0} cannot be written as an nginx location and was skipped.": "{0}에 대한 헤더 규칙은 nginx location으로 작성할 수 없어서 건너뛰었습니다.",
+  "The header rule for {0} is not a valid path and was skipped.": "{0}의 헤더 규칙은 올바른 경로가 아니어서 건너뛰었습니다.",
+  "The header {0} for {1} is not a valid header and was skipped.": "{1}의 헤더 {0}은(는) 올바른 헤더가 아니어서 건너뛰었습니다.",
   "Skipped the redirect {0} because it holds characters nginx needs quoted.": "리디렉션 {0}에 nginx에서 따옴표가 필요한 문자가 있어서 건너뛰었습니다.",
   "nginx -t runs where nginx is installed; nginx was not found on this machine, so the config was not checked here.": "nginx -t는 nginx가 설치된 곳에서 실행됩니다. 이 컴퓨터에서 nginx를 찾지 못해 여기서는 설정을 검사하지 않았습니다.",
   "nginx -t did not finish within {0} seconds.": "nginx -t가 {0}초 안에 끝나지 않았습니다.",
