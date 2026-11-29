@@ -6,6 +6,7 @@ from typing import Any
 
 SAFE_PATH = re.compile(r"^[A-Za-z0-9/_.~%@:+,=-]*$")
 STATUSES = (301, 302, 307, 308)
+CONTROL = re.compile(r"[\x00-\x1f\x7f]")
 # FormWeb's own model files: they describe how the site was built, a host has no use for them, and they
 # can be large. Prepared host folders leave them out unless the person asks to keep them.
 MODEL_FILES = ("site.formweb.json", "asset-access.json")
@@ -117,8 +118,16 @@ def copy_site(inp: PreparedInput, dest: Path) -> None:
         (dest / "404.html").write_bytes(re.sub(rb'((?:href|src|poster|action)=")\.\./', rb"\1/", page))
 
 
+def inside(out: Path, rel: str) -> Path:
+    base = out.resolve()
+    target = (base / rel).resolve()
+    if CONTROL.search(rel) or base not in target.parents:
+        raise ValueError(f"{rel!r} is not a path inside the prepared folder")
+    return target
+
+
 def put(out: Path, rel: str, data: Any, mode: int | None = None) -> None:
-    target = out / rel
+    target = inside(out, rel)
     target.parent.mkdir(parents=True, exist_ok=True)
     if isinstance(data, str):
         data = data.replace("\r\n", "\n").encode("utf-8")
