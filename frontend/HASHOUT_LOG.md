@@ -579,7 +579,7 @@ Checked here: tsc and vite build; i18n_check; in Chrome with the CPU at 4x: no r
 
 `docs/images/`: all 33 pictures retaken from the running window (Chrome through Playwright, a scratch data folder, stand-in agent programs, the bundled sample, a stand-in FormWeb on 8240 so Home shows it running), dark in Studio Dark and light in Light, at their old pixel sizes; the splash from `public/splash.html` at the splash window's size. The manual's two trash dialogs and the README's Problems picture have alt text that says what each picture now shows. The scripts are outside the repository.
 
-## Third-party notices in Preferences > About · unreleased
+## Third-party notices in Preferences > About · v0.12.0
 
 `ui/prefs-notices.ts` (new) and `ui/preferences.ts`: the About panel ends with a closed `details`, Third-party notices, whose `pre` shows `THIRD-PARTY-NOTICES.txt` as the engine serves it (`api.notices()`, `GET /api/notices`). The text is about 1.2 MB, so it is fetched the first time the section opens, not with Preferences; the `pre` and the hidden error line are in the markup from the start, so opening it moves nothing else. A failed fetch shows the error line and the next opening asks again. The `pre` is skipped by the translator (it is licence text); the summary and the error line are `i18n/keys/part42.json`, translated in every language. `styles/prefs.css`: `.fp-notices`, a fixed 320 px scrolling box in the mono face on `--bg-secondary`.
 
