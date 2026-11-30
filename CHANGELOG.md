@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.12.0 · 2026-11-30
+
+- A menu that is longer than the room under the menu bar now opens just under its menu name, is at most three quarters of the window tall and scrolls the rest. Before, it kept a minimum height of 160 pixels and could run past the bottom of a short window.
+- Submenus open beside their row and never above the menu bar's bottom edge. Before, a long submenu was pushed up to the top of the window, over the menu bar.
+- A menu cut off this way shows a soft fade and a small pill with a down arrow at its bottom while more rows are below. Both fade out at the last row and come back when you scroll up; a menu that fits shows nothing.
+- The Problems filter menu keeps under the menu bar in a short window, takes the same cap and shows the same hint. Before, when it flipped above its button it could cover the menu bar.
+- Preferences > About ends with Third-party notices: the full licence text of every component FormPublisher ships, read the first time you open it.
+- Agent tabs start their programs through the Form family's finder 1.1.0, which follows npm, pnpm and bun `.cmd` shims on Windows.
+- Not run for this version: the offline demo's data in `demo/data` was not generated again; the menus were not tried in the desktop shell, on macOS or on Windows.
+
 ## 0.11.1 · 2026-11-29
 
 - Prepare for GitHub Pages writes every redirect page inside the prepared folder. A redirect whose old address holds a `.` or `..` segment, a backslash, a colon in a segment or a control character, or whose target holds a control character, is skipped with a warning instead of written as a page.

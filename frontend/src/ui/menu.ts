@@ -25,26 +25,39 @@ function paintKeys(box: HTMLElement, combo: string): void {
   });
   for (let i = caps.length; i < have.length; i++) have[i].remove();
 }
-const MIN_DROP = 160;
+const MENU_SHARE = 0.75, MENU_PAD = 4;
+export const menuCap = (top: number): number => Math.max(0, Math.min(Math.floor(window.innerHeight * MENU_SHARE), Math.floor(window.innerHeight - top - MENU_PAD)));
+export const barFloor = (): number => { const r = document.querySelector('.fp-menubar')?.getBoundingClientRect(); return r && r.height > 0 ? r.bottom + MENU_PAD : MENU_PAD; };
+export const MENU_MORE ='<div class="fp-menu-more" aria-hidden="true"><svg viewBox="0 0 12 8"><path d="M1.5 1.5 6 6l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>';
+
+export function paintMore(card: HTMLElement, list: HTMLElement, instant = false): void {
+  const more = !card.hidden && list.scrollHeight - list.clientHeight - list.scrollTop > 1;
+  if (instant) setClass(card, 'no-fade', true);
+  setClass(card, 'has-more', more);
+  if (instant) { void getComputedStyle(card.lastElementChild ?? card).opacity; setClass(card, 'no-fade', false); }
+}
 const TYPE_AHEAD_MS = 700;
 
 export class PopupMenu {
   readonly panel: HTMLElement;
+  private readonly list: HTMLElement;
   private rows: Array<{ id: string; node: HTMLButtonElement }> = [];
   private subs: Array<{ sub: SubMenu; node: HTMLButtonElement; menu: PopupMenu }> = [];
   private key = '';
   private openSub: PopupMenu | null = null;
   private openRow: HTMLElement | null = null;
   private subTop = 0;
+  private floor: number | null = null;
   onClose: (() => void) | null = null;
   onPick: ((id: string) => void) | null = null;
 
   constructor(private readonly commands: Commands, private readonly parent: PopupMenu | null = null) {
-    this.panel = el('<div class="fp-menu" role="menu" hidden></div>');
+    this.panel = el(`<div class="fp-menu" role="menu" hidden><div class="fp-menu-list" role="none"></div>${MENU_MORE}</div>`);
+    this.list = q(this.panel, '.fp-menu-list');
     document.getElementById('overlay-root')?.appendChild(this.panel);
     this.panel.addEventListener('contextmenu', (e) => e.preventDefault());
     this.panel.addEventListener('pointerdown', (e) => e.preventDefault());
-    this.panel.addEventListener('scroll', () => { if (this.panel.scrollTop !== this.subTop) this.closeSub(); }, { passive: true });
+    this.list.addEventListener('scroll', () => { if (this.list.scrollTop !== this.subTop) this.closeSub(); this.showMore(); }, { passive: true });
   }
 
   get isOpen(): boolean { return !this.panel.hidden; }
@@ -63,12 +76,12 @@ export class PopupMenu {
     this.key = key;
     this.closeSub();
     for (const s of this.subs) s.menu.panel.remove();
-    this.panel.textContent = '';
+    this.list.textContent = '';
     this.rows = [];
     this.subs = [];
     this.panel.classList.toggle('has-checks', items.some((i) => typeof i === 'string' && i !== '-' && !!this.commands.get(i)?.checked));
     for (const item of items) {
-      if (item === '-') { this.panel.appendChild(el('<div class="fp-menu-sep" role="separator"></div>')); continue; }
+      if (item === '-') { this.list.appendChild(el('<div class="fp-menu-sep" role="separator"></div>')); continue; }
       if (isSub(item)) {
         const node = el<HTMLButtonElement>(`<button class="fp-menu-item fp-menu-sub" role="menuitem" aria-haspopup="menu" type="button" tabindex="-1"><span class="fp-menu-check"></span><span class="fp-menu-label"></span><span class="fp-menu-keys">${icon('chevronRight', 12)}</span></button>`);
         setText(q(node, '.fp-menu-label'), item.label);
@@ -77,7 +90,7 @@ export class PopupMenu {
         node.addEventListener('pointerenter', () => this.showSub(menu, node));
         node.addEventListener('click', () => this.showSub(menu, node));
         this.subs.push({ sub: item, node, menu });
-        this.panel.appendChild(node);
+        this.list.appendChild(node);
         continue;
       }
       const cmd = this.commands.get(item);
@@ -87,7 +100,7 @@ export class PopupMenu {
       node.addEventListener('pointerenter', () => this.closeSub());
       node.addEventListener('click', () => this.root().onPick?.(item));
       this.rows.push({ id: item, node });
-      this.panel.appendChild(node);
+      this.list.appendChild(node);
     }
     this.refresh();
   }
@@ -95,7 +108,7 @@ export class PopupMenu {
   root(): PopupMenu { let m: PopupMenu = this; while (m.parent) m = m.parent; return m; }
 
   focusables(): HTMLButtonElement[] {
-    return Array.from(this.panel.querySelectorAll<HTMLButtonElement>(':scope > .fp-menu-item')).filter((b) => !b.disabled);
+    return Array.from(this.list.querySelectorAll<HTMLButtonElement>(':scope > .fp-menu-item')).filter((b) => !b.disabled);
   }
 
   focusAt(at: 'first' | 'last' | 'next' | 'prev'): void {
@@ -121,7 +134,7 @@ export class PopupMenu {
     this.closeSub();
     this.openSub = menu;
     this.openRow = row;
-    this.subTop = this.panel.scrollTop;
+    this.subTop = this.list.scrollTop;
     setClass(row, 'is-open', true);
     menu.onClose = () => setClass(row, 'is-open', false);
     menu.openBeside(row.getBoundingClientRect());
@@ -136,16 +149,18 @@ export class PopupMenu {
 
   focusRow(): HTMLElement | null { return this.openRow; }
 
-  openAt(x: number, y: number): void {
+  openUnder(x: number, y: number): void {
+    this.floor = y;
     this.refresh();
     this.panel.style.visibility = 'hidden';
-    this.panel.style.maxHeight = `${Math.max(MIN_DROP, window.innerHeight - y - 8)}px`;
+    this.panel.style.maxHeight = `${menuCap(y)}px`;
     this.panel.hidden = false;
-    this.panel.scrollTop = 0;
+    this.list.scrollTop = 0;
     const w = this.panel.offsetWidth;
-    const left = Math.max(4, Math.min(x, window.innerWidth - w - 4));
+    const left = Math.max(MENU_PAD, Math.min(x, window.innerWidth - w - MENU_PAD));
     this.panel.style.left = `${Math.round(left)}px`;
     this.panel.style.top = `${Math.round(y)}px`;
+    this.showMore(true);
     this.panel.style.visibility = '';
   }
 
@@ -153,18 +168,22 @@ export class PopupMenu {
     this.refresh();
     this.panel.style.visibility = 'hidden';
     this.panel.hidden = false;
-    this.panel.scrollTop = 0;
+    const floor = this.root().floor, pad = MENU_PAD;
+    this.panel.style.maxHeight = floor === null ? '' : `${menuCap(floor)}px`;
+    this.list.scrollTop = 0;
     const w = this.panel.offsetWidth;
     const h = this.panel.offsetHeight;
-    const pad = 4;
     const right = row.right - 2;
     const left = row.left - w + 2;
     const x = right + w <= window.innerWidth - pad ? right : Math.max(pad, left);
-    const y = Math.max(pad, Math.min(row.top - pad, window.innerHeight - h - pad));
+    const y = Math.max(floor ?? pad, Math.min(row.top - pad, window.innerHeight - h - pad));
     this.panel.style.left = `${Math.round(x)}px`;
     this.panel.style.top = `${Math.round(y)}px`;
+    this.showMore(true);
     this.panel.style.visibility = '';
   }
+
+  private showMore(instant = false): void { paintMore(this.panel, this.list, instant); }
 
   refresh(): void {
     for (const r of this.rows) {
@@ -361,7 +380,7 @@ export class MenuBar {
     this.openIndex = i;
     setClass(m.btn, 'is-open', true);
     m.btn.setAttribute('aria-expanded', 'true');
-    m.menu.openAt(b.left, b.bottom + 4);
+    m.menu.openUnder(b.left, b.bottom + 4);
     if (focus) m.menu.focusAt('first');
   }
 

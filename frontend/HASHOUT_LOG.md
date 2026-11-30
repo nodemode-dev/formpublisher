@@ -579,6 +579,51 @@ Checked here: tsc and vite build; i18n_check; in Chrome with the CPU at 4x: no r
 
 `docs/images/`: all 33 pictures retaken from the running window (Chrome through Playwright, a scratch data folder, stand-in agent programs, the bundled sample, a stand-in FormWeb on 8240 so Home shows it running), dark in Studio Dark and light in Light, at their old pixel sizes; the splash from `public/splash.html` at the splash window's size. The manual's two trash dialogs and the README's Problems picture have alt text that says what each picture now shows. The scripts are outside the repository.
 
-## Third-party notices in Preferences > About · unreleased
+## Third-party notices in Preferences > About · v0.12.0
 
 `ui/prefs-notices.ts` (new) and `ui/preferences.ts`: the About panel ends with a closed `details`, Third-party notices, whose `pre` shows `THIRD-PARTY-NOTICES.txt` as the engine serves it (`api.notices()`, `GET /api/notices`). The text is about 1.2 MB, so it is fetched the first time the section opens, not with Preferences; the `pre` and the hidden error line are in the markup from the start, so opening it moves nothing else. A failed fetch shows the error line and the next opening asks again. The `pre` is skipped by the translator (it is licence text); the summary and the error line are `i18n/keys/part42.json`, translated in every language. `styles/prefs.css`: `.fp-notices`, a fixed 320 px scrolling box in the mono face on `--bg-secondary`.
+
+## Menus keep under the menu bar, take a three-quarter cap and say when rows remain below · v0.12.0 (2026-11-30)
+
+FORM-MENU-OVERLAP-FIX 1.2.0, group B: the bar dropdown already opened at its button, but its cap had a 160 px floor and its submenus clamped to the window top.
+
+### src/ui/menu.ts · menuCap, PopupMenu.openUnder, PopupMenu.openBeside, MenuBar.open
+- refers-to: src/ui/menu.ts :: the constants under `paintKeys`, `PopupMenu.openUnder` (was `openAt`), `PopupMenu.openBeside`, the call in `MenuBar.open`
+- kind: removed-code · rationale
+- logged: v0.12.0 · 2026-11-30
+
+`menuCap(top)` is the smaller of 75% of the window and the room from `top` to 4 px above the bottom. `openUnder(x, y)` (the bar's routine, renamed from `openAt` because it never flips) keeps the menu at `y` and records it as the menu's `floor`. `openBeside` reads the floor of the bar menu it hangs from (`root()`), sets the same cap before measuring and never places a submenu above the floor. The menubar closes on resize, so the cap follows the window.
+
+```ts
+const MIN_DROP = 160;
+this.panel.style.maxHeight = `${Math.max(MIN_DROP, window.innerHeight - y - 8)}px`;
+const pad = 4;
+const y = Math.max(pad, Math.min(row.top - pad, window.innerHeight - h - pad));
+m.menu.openAt(b.left, b.bottom + 4);
+```
+
+The 160 px minimum pushed a menu past the window bottom when less room was left under the bar; the submenu clamp let a long submenu cover the bar.
+
+### src/ui/menu.ts, src/styles/overlays.css, src/ui/panel.ts · the more-below hint
+- refers-to: src/ui/menu.ts :: `MENU_MORE`, `paintMore`, `PopupMenu` constructor, `setItems`, `focusables`, `showSub`, `openUnder`, `openBeside`, `showMore`; src/styles/overlays.css :: the rules after `.fp-menu[hidden]`; src/ui/panel.ts :: `openMenu`
+- kind: rationale · removed-code
+- logged: v0.12.0 · 2026-11-30
+
+The menu card (`.fp-menu`, glass from `base.css`) no longer scrolls; it holds `.fp-menu-list`, which does, and the pill `.fp-menu-more`. The mask goes on the list so the rows fade into the card's own glass; a mask on the card would fade its glass, border and shadow too. `--menu-more` is a registered `@property` so the mask animates: 160 ms out at the last row, 490 ms back in (the transition of the state entered runs). `paintMore(card, list, instant)` sets `has-more` while rows remain below; on opening it runs with `no-fade` while the card is still `visibility: hidden`, so the first painted frame already has the hint and it never fades in. `scroll-padding-block-end` on the list keeps a row focused by the arrow keys out of the fade. Rows, `subTop` and every `scrollTop = 0` moved from the panel to the list; `max-height` stays on the panel. The Problems filter menu in `panel.ts` is a `.fp-menu` too, so its groups go into the same list, with the same pill and `paintMore`. Nothing outside these two files reads a menu's children or `scrollTop`.
+
+```ts
+this.panel = el('<div class="fp-menu" role="menu" hidden></div>');
+this.panel.addEventListener('scroll', () => { if (this.panel.scrollTop !== this.subTop) this.closeSub(); }, { passive: true });
+```
+
+### src/ui/menu.ts, src/ui/panel.ts · menus opened away from the bar
+- refers-to: src/ui/menu.ts :: `barFloor`; src/ui/panel.ts :: `openMenu` (the Problems filter funnel)
+- kind: rationale · removed-code
+- logged: v0.12.0 · 2026-11-30
+
+The window has no right-click menu (the only `contextmenu` listener cancels the browser's own on a menu). The one other menu placed away from the bar is the Problems filter menu, which opens under the funnel or flips above it near the window bottom; flipped in a short window it was clamped to 4 px from the top, over the menu bar. It keeps its placement at the funnel and now takes `barFloor()` (the `.fp-menubar` bottom plus 4 px, or the window top while the bar is hidden for the macOS menus) as its floor and `menuCap(floor)` as its cap, set before measuring. The family dropdown (`dropdown.ts`) is a chooser, not a menu, already holds itself to the room beside its control and caps at 360 px; it is unchanged.
+
+```ts
+menu.style.maxHeight = `${Math.max(120, window.innerHeight - 8)}px`;
+const top = below + h <= window.innerHeight - 4 ? below : Math.max(4, b.top - 4 - h);
+```

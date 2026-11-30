@@ -6,6 +6,7 @@ import { onLanguage, t } from '../i18n';
 import { el, patchList, q, setAttr, setClass, setDisabled, setHidden, setStyleVar, setText } from './dom';
 import { Dropdown, dropdownHtml, type DropdownOption } from './dropdown';
 import { icon } from './icons';
+import { barFloor, MENU_MORE, menuCap, paintMore } from './menu';
 import { refuse } from './notice-step';
 import { openPreferences } from './preferences';
 import { RevisionsView } from './revisions';
@@ -203,10 +204,11 @@ class Panel {
 
   private openMenu(): void {
     if (this.filterMenu) return;
-    const menu = el('<div class="fp-menu fp-pn-filter-menu has-checks" role="menu" translate="no"></div>');
+    const menu = el(`<div class="fp-menu fp-pn-filter-menu has-checks" role="menu" translate="no"><div class="fp-menu-list" role="none"></div>${MENU_MORE}</div>`);
+    const list = q(menu, '.fp-menu-list');
     let focus: HTMLElement | null = null;
     [this.sevSel, this.tierSel].forEach((sel, g) => {
-      if (g) menu.append(el('<div class="fp-menu-sep" role="separator"></div>'));
+      if (g) list.append(el('<div class="fp-menu-sep" role="separator"></div>'));
       const name = t(sel === this.sevSel ? SEV_LABEL : TIER_LABEL);
       const group = el('<div class="fp-pn-menu-group" role="group"></div>');
       setAttr(group, 'aria-label', name);
@@ -225,19 +227,22 @@ class Panel {
         item.addEventListener('click', () => this.pickFilter(sel, o.value));
         group.append(item);
       }
-      menu.append(group);
+      list.append(group);
     });
     menu.addEventListener('keydown', (e) => this.menuKey(e, menu));
+    list.addEventListener('scroll', () => paintMore(menu, list), { passive: true });
     menu.style.visibility = 'hidden';
-    menu.style.maxHeight = `${Math.max(120, window.innerHeight - 8)}px`;
+    const floor = barFloor();
+    menu.style.maxHeight = `${menuCap(floor)}px`;
     document.getElementById('overlay-root')?.append(menu);
     const b = this.filterBtn.getBoundingClientRect();
     const w = menu.offsetWidth;
     const h = menu.offsetHeight;
     const below = b.bottom + 4;
-    const top = below + h <= window.innerHeight - 4 ? below : Math.max(4, b.top - 4 - h);
+    const top = below + h <= window.innerHeight - 4 ? below : Math.max(floor, b.top - 4 - h);
     menu.style.left = `${Math.round(Math.max(4, Math.min(b.left, window.innerWidth - w - 4)))}px`;
     menu.style.top = `${Math.round(top)}px`;
+    paintMore(menu, list, true);
     menu.style.visibility = '';
     this.filterMenu = menu;
     setAttr(this.filterBtn, 'aria-expanded', 'true');
