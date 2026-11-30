@@ -582,3 +582,24 @@ Checked here: tsc and vite build; i18n_check; in Chrome with the CPU at 4x: no r
 ## Third-party notices in Preferences > About · unreleased
 
 `ui/prefs-notices.ts` (new) and `ui/preferences.ts`: the About panel ends with a closed `details`, Third-party notices, whose `pre` shows `THIRD-PARTY-NOTICES.txt` as the engine serves it (`api.notices()`, `GET /api/notices`). The text is about 1.2 MB, so it is fetched the first time the section opens, not with Preferences; the `pre` and the hidden error line are in the markup from the start, so opening it moves nothing else. A failed fetch shows the error line and the next opening asks again. The `pre` is skipped by the translator (it is licence text); the summary and the error line are `i18n/keys/part42.json`, translated in every language. `styles/prefs.css`: `.fp-notices`, a fixed 320 px scrolling box in the mono face on `--bg-secondary`.
+
+## Menus keep under the menu bar, take a three-quarter cap and say when rows remain below · v0.12.0 (2026-11-30)
+
+FORM-MENU-OVERLAP-FIX 1.2.0, group B: the bar dropdown already opened at its button, but its cap had a 160 px floor and its submenus clamped to the window top.
+
+### src/ui/menu.ts · menuCap, PopupMenu.openUnder, PopupMenu.openBeside, MenuBar.open
+- refers-to: src/ui/menu.ts :: the constants under `paintKeys`, `PopupMenu.openUnder` (was `openAt`), `PopupMenu.openBeside`, the call in `MenuBar.open`
+- kind: removed-code · rationale
+- logged: v0.12.0 · 2026-11-30
+
+`menuCap(top)` is the smaller of 75% of the window and the room from `top` to 4 px above the bottom. `openUnder(x, y)` (the bar's routine, renamed from `openAt` because it never flips) keeps the menu at `y` and records it as the menu's `floor`. `openBeside` reads the floor of the bar menu it hangs from (`root()`), sets the same cap before measuring and never places a submenu above the floor. The menubar closes on resize, so the cap follows the window.
+
+```ts
+const MIN_DROP = 160;
+this.panel.style.maxHeight = `${Math.max(MIN_DROP, window.innerHeight - y - 8)}px`;
+const pad = 4;
+const y = Math.max(pad, Math.min(row.top - pad, window.innerHeight - h - pad));
+m.menu.openAt(b.left, b.bottom + 4);
+```
+
+The 160 px minimum pushed a menu past the window bottom when less room was left under the bar; the submenu clamp let a long submenu cover the bar.

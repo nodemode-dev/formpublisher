@@ -25,7 +25,8 @@ function paintKeys(box: HTMLElement, combo: string): void {
   });
   for (let i = caps.length; i < have.length; i++) have[i].remove();
 }
-const MIN_DROP = 160;
+const MENU_SHARE = 0.75, MENU_PAD = 4;
+export const menuCap = (top: number): number => Math.max(0, Math.min(Math.floor(window.innerHeight * MENU_SHARE), Math.floor(window.innerHeight - top - MENU_PAD)));
 const TYPE_AHEAD_MS = 700;
 
 export class PopupMenu {
@@ -36,6 +37,7 @@ export class PopupMenu {
   private openSub: PopupMenu | null = null;
   private openRow: HTMLElement | null = null;
   private subTop = 0;
+  private floor: number | null = null;
   onClose: (() => void) | null = null;
   onPick: ((id: string) => void) | null = null;
 
@@ -136,14 +138,15 @@ export class PopupMenu {
 
   focusRow(): HTMLElement | null { return this.openRow; }
 
-  openAt(x: number, y: number): void {
+  openUnder(x: number, y: number): void {
+    this.floor = y;
     this.refresh();
     this.panel.style.visibility = 'hidden';
-    this.panel.style.maxHeight = `${Math.max(MIN_DROP, window.innerHeight - y - 8)}px`;
+    this.panel.style.maxHeight = `${menuCap(y)}px`;
     this.panel.hidden = false;
     this.panel.scrollTop = 0;
     const w = this.panel.offsetWidth;
-    const left = Math.max(4, Math.min(x, window.innerWidth - w - 4));
+    const left = Math.max(MENU_PAD, Math.min(x, window.innerWidth - w - MENU_PAD));
     this.panel.style.left = `${Math.round(left)}px`;
     this.panel.style.top = `${Math.round(y)}px`;
     this.panel.style.visibility = '';
@@ -153,14 +156,15 @@ export class PopupMenu {
     this.refresh();
     this.panel.style.visibility = 'hidden';
     this.panel.hidden = false;
+    const floor = this.root().floor, pad = MENU_PAD;
+    this.panel.style.maxHeight = floor === null ? '' : `${menuCap(floor)}px`;
     this.panel.scrollTop = 0;
     const w = this.panel.offsetWidth;
     const h = this.panel.offsetHeight;
-    const pad = 4;
     const right = row.right - 2;
     const left = row.left - w + 2;
     const x = right + w <= window.innerWidth - pad ? right : Math.max(pad, left);
-    const y = Math.max(pad, Math.min(row.top - pad, window.innerHeight - h - pad));
+    const y = Math.max(floor ?? pad, Math.min(row.top - pad, window.innerHeight - h - pad));
     this.panel.style.left = `${Math.round(x)}px`;
     this.panel.style.top = `${Math.round(y)}px`;
     this.panel.style.visibility = '';
@@ -361,7 +365,7 @@ export class MenuBar {
     this.openIndex = i;
     setClass(m.btn, 'is-open', true);
     m.btn.setAttribute('aria-expanded', 'true');
-    m.menu.openAt(b.left, b.bottom + 4);
+    m.menu.openUnder(b.left, b.bottom + 4);
     if (focus) m.menu.focusAt('first');
   }
 
