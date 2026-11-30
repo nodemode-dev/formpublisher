@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.11.1 · 2026-11-29
+
+- Prepare for GitHub Pages writes every redirect page inside the prepared folder. A redirect whose old address holds a `.` or `..` segment, a backslash, a colon in a segment or a control character, or whose target holds a control character, is skipped with a warning instead of written as a page.
+- Header rules from `publish.json` are checked before any host file is written. A header name must be a valid HTTP header name, a value may not hold line breaks or other control characters, and a rule's path may not hold spaces. Anything else is skipped with a warning on every host, and the two new warnings are in all 26 languages.
+- The nginx config keeps each header as one quoted string: a backslash in a value is escaped as well as a double quote, and a header name with characters other than letters, digits, `-` and `_` is written quoted.
+- On Windows, an agent tab started from an npm `.cmd` shim now runs the shim's own program directly, so a prompt reaches the agent unchanged. When a `.cmd` or `.bat` file can only start through the command interpreter, a word holding `& | < > ^ ( ) ! %`, a double quote or a control character is refused with a message that suggests standard input or a file for long text.
+- Not run for this version: the offline demo's data in `demo/data` was not generated again; the deep check tier; a real `nginx -t`; the desktop shell; macOS and Windows.
+
 ## 0.11.0 · 2026-11-23
 
 - FormPublisher has a full test suite and a runner. `./formpublisher test` runs two layers: interface logic (vitest with happy-dom, `frontend/tests/unit`) and the engine (pytest against the real FastAPI app, `backend/tests`). `./formpublisher test unit` or `./formpublisher test engine` runs one. `docs/TESTING.md` says how to run them and what a test must do to be accepted.
