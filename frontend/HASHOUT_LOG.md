@@ -603,3 +603,15 @@ m.menu.openAt(b.left, b.bottom + 4);
 ```
 
 The 160 px minimum pushed a menu past the window bottom when less room was left under the bar; the submenu clamp let a long submenu cover the bar.
+
+### src/ui/menu.ts, src/styles/overlays.css, src/ui/panel.ts · the more-below hint
+- refers-to: src/ui/menu.ts :: `MENU_MORE`, `paintMore`, `PopupMenu` constructor, `setItems`, `focusables`, `showSub`, `openUnder`, `openBeside`, `showMore`; src/styles/overlays.css :: the rules after `.fp-menu[hidden]`; src/ui/panel.ts :: `openMenu`
+- kind: rationale · removed-code
+- logged: v0.12.0 · 2026-11-30
+
+The menu card (`.fp-menu`, glass from `base.css`) no longer scrolls; it holds `.fp-menu-list`, which does, and the pill `.fp-menu-more`. The mask goes on the list so the rows fade into the card's own glass; a mask on the card would fade its glass, border and shadow too. `--menu-more` is a registered `@property` so the mask animates: 160 ms out at the last row, 490 ms back in (the transition of the state entered runs). `paintMore(card, list, instant)` sets `has-more` while rows remain below; on opening it runs with `no-fade` while the card is still `visibility: hidden`, so the first painted frame already has the hint and it never fades in. `scroll-padding-block-end` on the list keeps a row focused by the arrow keys out of the fade. Rows, `subTop` and every `scrollTop = 0` moved from the panel to the list; `max-height` stays on the panel. The Problems filter menu in `panel.ts` is a `.fp-menu` too, so its groups go into the same list, with the same pill and `paintMore`. Nothing outside these two files reads a menu's children or `scrollTop`.
+
+```ts
+this.panel = el('<div class="fp-menu" role="menu" hidden></div>');
+this.panel.addEventListener('scroll', () => { if (this.panel.scrollTop !== this.subTop) this.closeSub(); }, { passive: true });
+```
