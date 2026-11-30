@@ -20,6 +20,7 @@ LOCK = os.path.join(REPO, "backend", "requirements.lock")
 NPM_LOCK = os.path.join(REPO, "frontend", "package-lock.json")
 WORKSPACES = ((os.path.join(REPO, "src-tauri"), "formpublisher"), (os.path.join(REPO, "vendor", "formweb-native"), "formweb-core"))
 VENDORED = os.path.join(REPO, "vendor", "formweb-native")
+CRATE_TEXTS = os.path.join(REPO, "setup", "licence_texts", "crate")
 RULE = "=" * 78
 HEADER_LINE = re.compile(r"^(python|npm|crate|runtime|binary): (\S+) (\S+)$")
 INTRO = """FormPublisher third-party notices
@@ -132,7 +133,11 @@ def crate_sections(previous: Dict[Tuple[str, str, str], Section], fetch: bool) -
         if info["state"] == "missing" and kept is not None:
             sections.append(kept)
             continue
-        sections.append(Section("crate", crate[0], crate[1], info["licence"], info["source"], info["files"], CRATE_NOTES.get(info["state"], "")))
+        files, note = info["files"], CRATE_NOTES.get(info["state"], "")
+        vendored = notices_crates.vendored_texts(CRATE_TEXTS, crate) if info["state"] == "no-files" else None
+        if vendored is not None:
+            files, note = vendored
+        sections.append(Section("crate", crate[0], crate[1], info["licence"], info["source"], files, note))
     return sections
 
 
@@ -267,6 +272,8 @@ def check(path: str = OUT) -> List[str]:
             problems.append(f"{section.kind} {section.name} {section.version} has no licence text")
         if not section.files and section.kind == "crate" and "carries no licence file" not in section.note:
             problems.append(f"crate {section.name} {section.version} has no licence text and does not say why")
+        if not section.files and section.kind == "crate" and os.path.isdir(os.path.join(CRATE_TEXTS, f"{section.name}-{section.version}")):
+            problems.append(f"crate {section.name} {section.version} has licence texts in setup/licence_texts but the notice leaves them out")
     return problems
 
 

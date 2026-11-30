@@ -9,7 +9,7 @@ from .support import REPO, run_tool, setup_tool_copy
 
 NOTICES = "THIRD-PARTY-NOTICES.txt"
 PARTS = ["setup/notices_crates.py", "setup/notices_python.py", "backend/requirements.lock", "frontend/package-lock.json",
-         "src-tauri/Cargo.lock", "vendor/formweb-native/Cargo.lock", "vendor/formweb-native/LICENSE", NOTICES]
+         "src-tauri/Cargo.lock", "vendor/formweb-native/Cargo.lock", "vendor/formweb-native/LICENSE", "setup/licence_texts", NOTICES]
 RULE = "=" * 78
 
 
@@ -93,6 +93,36 @@ def test_a_section_without_licence_text_fails_unless_the_crate_ships_none(notice
     assert done.returncode == 1
     assert f"python keyring {lock_pin('keyring')} has no licence text" in done.stdout
     assert "crate objc2 " not in done.stdout
+
+
+def crate_section(text: str, name: str) -> tuple[list[str], int]:
+    parts = sections(text)
+    at = next(i for i, part in enumerate(parts) if re.match(rf"crate: {re.escape(name)} \S+\n", part))
+    return parts, at
+
+
+def test_a_crate_without_a_licence_file_carries_the_vendored_texts_and_their_source(notices):
+    _script, file = notices
+    parts, at = crate_section(file.read_text(encoding="utf-8"), "objc2")
+    section = parts[at]
+    assert "\nNote: The published crate carries no licence file. The texts in setup/licence_texts/crate/objc2-" in section
+    assert "https://github.com/madsmtm/objc2 at " in section
+    assert "[[ begin file SOURCE.txt ]]" in section or "[[ file SOURCE.txt: shared text" in section
+    assert "LICENSE-MIT.txt" in section
+    reconstructed = parts[crate_section(file.read_text(encoding="utf-8"), "selectors")[1]]
+    assert "is reconstructed from the SPDX MPL-2.0 text" in reconstructed
+
+
+def test_a_crate_whose_vendored_texts_are_left_out_is_named(notices):
+    script, file = notices
+    parts, at = crate_section(file.read_text(encoding="utf-8"), "objc2")
+    head = parts[at].split("\n", 1)[0]
+    parts[at] = "\n".join(parts[at].split("\n")[:3]) + "\nNote: The published crate carries no licence file.\n\n"
+    file.write_text((RULE + "\n").join(parts), encoding="utf-8")
+    done = run_tool(script, "--check")
+    assert done.returncode == 1
+    version = head.split(" ")[2]
+    assert f"crate objc2 {version} has licence texts in setup/licence_texts but the notice leaves them out" in done.stdout
 
 
 def test_a_missing_notices_file_fails(notices):

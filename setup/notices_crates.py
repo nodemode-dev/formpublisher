@@ -140,3 +140,33 @@ def describe(crate: Crate, metadata: Dict[Crate, dict], checksum: Optional[str],
         "files": files,
         "state": state,
     }
+
+
+def _source_line(name: str, source: str) -> str:
+    fields = dict(line.split(": ", 1) for line in source.splitlines() if ": " in line and not line.startswith(" "))
+    if source.startswith("reconstructed"):
+        spdx = fields.get("Standard text", "the SPDX licence list")
+        return (f"No licence file exists upstream either; the text in {name} is reconstructed from the SPDX "
+                f"{fields.get('Declared licence', '')} text ({spdx}) with the holders its Cargo.toml names.")
+    refs = [line.split(": ", 1)[1] for line in source.splitlines() if line.startswith("Ref: ")] or ["the published ref"]
+    return f"The texts in {name} are the upstream files from {fields.get('Repository', 'its repository')} at {' and '.join(refs)}."
+
+
+def vendored_texts(texts: str, crate: Crate) -> Optional[Tuple[List[Tuple[str, str]], str]]:
+    """Licence texts kept in the repo for a crate whose published archive carries none."""
+    folder = os.path.join(texts, f"{crate[0]}-{crate[1]}")
+    if not os.path.isdir(folder):
+        return None
+    files = []
+    for name in sorted(os.listdir(folder)):
+        path = os.path.join(folder, name)
+        if os.path.isfile(path):
+            with open(path, "r", encoding="utf-8", errors="replace") as handle:
+                files.append((name, handle.read()))
+    sources = [body for name, body in files if name == "SOURCE.txt"]
+    if not sources or len(files) < 2:
+        return None
+    where = "setup/licence_texts/crate/" + os.path.basename(folder)
+    note = ("The published crate carries no licence file. " + _source_line(where, sources[0])
+            + " SOURCE.txt below names each file's upstream address.")
+    return files, note
