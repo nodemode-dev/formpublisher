@@ -615,3 +615,15 @@ The menu card (`.fp-menu`, glass from `base.css`) no longer scrolls; it holds `.
 this.panel = el('<div class="fp-menu" role="menu" hidden></div>');
 this.panel.addEventListener('scroll', () => { if (this.panel.scrollTop !== this.subTop) this.closeSub(); }, { passive: true });
 ```
+
+### src/ui/menu.ts, src/ui/panel.ts · menus opened away from the bar
+- refers-to: src/ui/menu.ts :: `barFloor`; src/ui/panel.ts :: `openMenu` (the Problems filter funnel)
+- kind: rationale · removed-code
+- logged: v0.12.0 · 2026-11-30
+
+The window has no right-click menu (the only `contextmenu` listener cancels the browser's own on a menu). The one other menu placed away from the bar is the Problems filter menu, which opens under the funnel or flips above it near the window bottom; flipped in a short window it was clamped to 4 px from the top, over the menu bar. It keeps its placement at the funnel and now takes `barFloor()` (the `.fp-menubar` bottom plus 4 px, or the window top while the bar is hidden for the macOS menus) as its floor and `menuCap(floor)` as its cap, set before measuring. The family dropdown (`dropdown.ts`) is a chooser, not a menu, already holds itself to the room beside its control and caps at 360 px; it is unchanged.
+
+```ts
+menu.style.maxHeight = `${Math.max(120, window.innerHeight - 8)}px`;
+const top = below + h <= window.innerHeight - 4 ? below : Math.max(4, b.top - 4 - h);
+```
