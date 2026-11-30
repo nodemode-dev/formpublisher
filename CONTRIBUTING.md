@@ -114,7 +114,11 @@ test never touches your real files, your agents' setup or your password store.
   `frontend/src/styles/tokens.css`, and icons are inline `currentColor` SVG.
 - No emoji anywhere, no em dash in Markdown, no commented-out code.
 - Every dependency that ships gets a row in `NOTICE.md` with its licence before it is
-  used.
+  used, and `python3 setup/notices.py --fetch` writes its full licence text into
+  `THIRD-PARTY-NOTICES.txt`; `python3 setup/notices.py --check` (run in CI) fails until
+  it does. A crate whose published archive carries no licence file gets its upstream
+  texts from `setup/licence_texts/crate/<name>-<version>/`, with a `SOURCE.txt` naming
+  each file's repository and commit.
 - FormPublisher only reads FormWeb. Nothing here calls FormWeb's `/api/load` or writes
   to FormWeb, and the engine stays on loopback.
 - Never commit anything from your data folder (`FORMPUBLISHER_HOME`) or a site you do

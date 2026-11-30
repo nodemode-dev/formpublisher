@@ -7,7 +7,7 @@ import threading
 import time
 from pathlib import Path
 
-from app.services import agent_lookup, paths, terminal, window_key, windows_start
+from app.services import agent_lookup, paths, terminal, window_key
 
 AGENTS = ("claude", "codex", "cursor", "antigravity")
 TITLES = {"claude": "Claude Code", "codex": "Codex", "cursor": "Cursor", "antigravity": "Antigravity"}
@@ -35,7 +35,7 @@ def child_env(path: str | None = None) -> dict:
 
 def _signed_in(path: str) -> bool | None:
     try:
-        out = windows_start.run([path, "auth", "status"], child_env(path), CHECK_WAIT)
+        out = agent_lookup.run([path, "auth", "status"], child_env(path), CHECK_WAIT)
         data = json.loads(out.stdout)
     except (OSError, ValueError, subprocess.SubprocessError):
         return None
@@ -178,7 +178,7 @@ def open_agent(kind: str, cols: int, rows: int, prompt: str | None = None, resum
 
         try:
             env = child_env(found.path)
-            argv = windows_start.start_argv(_argv(kind, found.path, folder, prompt if kind == "claude" else None, resume if kind == "claude" else None), env)
+            argv = agent_lookup.start_argv(_argv(kind, found.path, folder, prompt if kind == "claude" else None, resume if kind == "claude" else None), env)
             title = f"{TITLES[kind]} (resumed)" if resume else TITLES[kind]
             session = terminal.open_session(kind, title, str(folder), argv, env, cols, rows, found.path,
                                             sid=sid, prepare=prepare, on_exit=[ended], on_close=[closed])

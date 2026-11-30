@@ -79,6 +79,11 @@ body.theme-light :is(.fp-keys-status, .fp-path-result).is-error { color: var(--d
 .fp-prefs-group .fp-about-by { margin-bottom: 0; }
 .fp-prefs-group .fp-about-row { grid-template-columns: 150px minmax(0, 1fr); }
 .fp-prefs-group .fp-about-row:last-child { border-bottom: 0; }
+.fp-notices { margin-top: var(--space-3); }
+.fp-notices > summary { color: var(--text-secondary); font-size: var(--fs-13); cursor: pointer; }
+.fp-notices > summary:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 1px; }
+.fp-notices-text { height: 320px; margin: var(--space-2) 0 0; padding: var(--space-2) var(--space-3); overflow: auto; border: 1px solid var(--line-0); border-radius: var(--radius); background: var(--bg-secondary); color: var(--text-muted); font: var(--fs-11)/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.fp-notices-error { margin: var(--space-2) 0 0; color: var(--text-muted); font-size: var(--fs-12); }
 :where(.fp-prefs-railtab, .fp-prefs-fold, .fp-prefs-sechead):focus-visible { outline: 2px solid var(--accent-color); outline-offset: 1px; }
 .fp-prefs-sechead:focus-visible { outline-offset: -2px; }
 @media (max-width: 719px) {

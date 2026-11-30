@@ -70,7 +70,9 @@ if [ ! -f "$core" ]; then
 fi
 [ -f "$core" ] || die "formweb-core not found at $core"
 [ -f "$ROOT/demo/sample-site.zip" ] || die "demo/sample-site.zip is missing"
+[ -f "$ROOT/THIRD-PARTY-NOTICES.txt" ] || die "THIRD-PARTY-NOTICES.txt is missing; run python3 setup/notices.py --fetch"
 data=(--add-data "$ROOT/frontend/dist${sep}frontend_dist" --add-data "$ROOT/backend/app/static${sep}app/static")
+data+=(--add-data "$ROOT/THIRD-PARTY-NOTICES.txt${sep}.")
 [ -d "$ROOT/docs" ] && data+=(--add-data "$ROOT/docs${sep}docs")
 data+=(--add-data "$ROOT/setup/agents.py${sep}setup")
 [ -d "$ROOT/.claude/skills" ] && data+=(--add-data "$ROOT/.claude/skills${sep}.claude/skills")

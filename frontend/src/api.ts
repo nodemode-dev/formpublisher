@@ -153,6 +153,7 @@ export const api = {
     const status = str(o.status).toLowerCase();
     return { ok: o.ok !== false && (status === '' || status === 'ok' || status === 'healthy'), version: str(o.version) };
   },
+  notices: (): Promise<string> => request<string>('/api/notices'),
   settings: (): Promise<Json> => request<Json>('/api/settings'),
   putSettings: (patch: Json): Promise<Json> => request<Json>('/api/settings', json('PUT', patch)),
   async sites(): Promise<Site[]> {

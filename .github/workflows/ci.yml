@@ -129,6 +129,8 @@ jobs:
           cache-dependency-path: backend/requirements-test.lock
       - name: Install
         run: pip install --require-hashes -r backend/requirements-test.lock
+      - name: Third-party notices cover what ships
+        run: python setup/notices.py --check
       - name: Pinned Rust toolchain
         run: |
           source setup/lib.sh
