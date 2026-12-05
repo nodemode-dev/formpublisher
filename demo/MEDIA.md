@@ -90,4 +90,4 @@ The site uses no photograph. Its harbour map and logo are inline SVG written for
 
 ## Pictures linked by code, not stored
 
-In `lowlight.zip`, `assets/components/orbit-constellation.js` and `site.formweb.json` name twelve default picture addresses under `https://media.formai.studio/media/formvfx/` as a fallback. The demo does not use them: the page sets its own pictures (the stored NASA and ESA/Hubble files above), so nothing from those addresses loads or is stored. They are the owner's own captures, linked and not bundled (FormWeb `LICENSES.md`, "Bundled content: section library").
+In `lowlight.zip`, `assets/components/orbit-constellation.js` and `site.formweb.json` name twelve default picture addresses under `https://media.formai.tools/media/formvfx/` as a fallback. The demo does not use them: the page sets its own pictures (the stored NASA and ESA/Hubble files above), so nothing from those addresses loads or is stored. They are the owner's own captures, linked and not bundled (FormWeb `LICENSES.md`, "Bundled content: section library").
