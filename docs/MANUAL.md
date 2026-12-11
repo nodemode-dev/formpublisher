@@ -616,7 +616,7 @@ The engine keeps what it found for 30 seconds, and `GET /api/agent-programs?fres
 | `GET /api/agent-programs` | for Claude Code, Codex, Cursor, Antigravity and Grok: `installed`, `version`, the install line, and whether you are signed in (`signedIn`: asked of Claude Code only, null for the others) |
 | `POST /api/agent-programs/install` | `kind` (`claude`, `codex`, `cursor`, `antigravity` or `grok`), `cols`, `rows`: opens a shell tab titled "Install [Program]" that shows the maker's install command and runs it (PowerShell on Windows, your login shell elsewhere); a second call while it runs gives the same tab. When it ends, the engine looks for the programs again. Needs the window's key, like opening a tab |
 
-The dock was checked with stand-in programs only. No real Claude Code, Codex, Cursor or Antigravity has been started from it yet, and nothing in it has run on Windows or macOS.
+The engine's own tests start the dock's tabs with stand-in programs; they never start a real agent program.
 
 ## Agents
 

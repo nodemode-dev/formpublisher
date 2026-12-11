@@ -24,7 +24,7 @@
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-interface-3178c6?style=flat-square">
   <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-24C8DB?style=flat-square">
   <img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-3a3a3a?style=flat-square">
-  <img alt="Status: in development" src="https://img.shields.io/badge/status-in%20development-d69e2e?style=flat-square">
+  <img alt="Status: Live - v0.13.0" src="https://img.shields.io/badge/status-Live%20--%20v0.13.0-2ea043?style=flat-square">
 </p>
 
 <p align="center">
@@ -180,7 +180,7 @@
   <tr>
     <td width="50%" valign="top">
       <h3>Agent dock</h3>
-      View, Agent Dock (Cmd or Ctrl+J, or the title bar button) opens the family's shared dock at the bottom of the window, or on its right from a window 960 px wide: a shell, and a tab for Claude Code, Codex, Cursor (<code>cursor-agent</code>), Antigravity (<code>agy</code>) and Grok (<code>grok</code>) for each one found on this computer, even when the app was started from the Finder, the Dock or Explorer. The ask line under the tabs hands a request to Claude Code. Each agent tab works in its own folder in the data folder and reaches FormPublisher's tools through an MCP entry named <code>formpublisher_tab</code>, with a key only that tab has, which ends with the tab; a plain shell gets none. Checked with stand-in programs only.
+      View, Agent Dock (Cmd or Ctrl+J, or the title bar button) opens the family's shared dock at the bottom of the window, or on its right from a window 960 px wide: a shell, and a tab for Claude Code, Codex, Cursor (<code>cursor-agent</code>), Antigravity (<code>agy</code>) and Grok (<code>grok</code>) for each one found on this computer, even when the app was started from the Finder, the Dock or Explorer. The ask line under the tabs hands a request to Claude Code. Each agent tab works in its own folder in the data folder and reaches FormPublisher's tools through an MCP entry named <code>formpublisher_tab</code>, with a key only that tab has, which ends with the tab; a plain shell gets none. A program that is missing gets an Install button that runs its maker's installer in a tab, the command in view, and opens the program when it is done.
     </td>
     <td width="50%" valign="top">
       <h3>Preferences and keys</h3>
@@ -396,7 +396,7 @@ Ports and folders:
 `./formpublisher serve` serves a production build from the engine alone, `./formpublisher desktop dev` opens the desktop window, and `./formpublisher doctor` checks the toolchain. `FORMPUBLISHER_HOME` moves the data folder (`~/FormPublisher` by default).
 
 > [!IMPORTANT]
-> **Status:** in development. Importing from the site open in FormWeb needs FormWeb running on the same computer. Publish prepares folders but never uploads. The deep check needs Chrome and the optional `requirements-deep.txt`; `.fweb` projects need `formweb-core`.
+> **Status:** live, built and released for macOS, Windows and Linux. Importing from the site open in FormWeb needs FormWeb running on the same computer. Publish prepares folders but never uploads. The deep check needs Chrome and the optional `requirements-deep.txt`; `.fweb` projects need `formweb-core`.
 
 **Contributing:** changes to FormPublisher come here as pull requests into `main`; changes to how a site is made or exported belong in FormWeb. See [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) and [`AGENTS.md`](AGENTS.md). Report security issues privately as [`SECURITY.md`](SECURITY.md) describes.
 

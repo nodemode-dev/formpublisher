@@ -1,6 +1,6 @@
 # FormPublisher
 
-FormPublisher is the Form family's site publisher. It opens what FormWeb makes (a `site-export.zip`, a publication folder, or the site currently open in a running FormWeb), lists the routes, and shows them in a FormDeck-style window. It previews the site on device sizes, runs checks, builds a deterministic signed package and prepares a folder per host with the commands to run (prepare-only, it never uploads). The desktop build is in development. Vanilla TypeScript and Vite interface, Python 3.12 FastAPI engine, Tauri 2 shell, a command line and an MCP server.
+FormPublisher is the Form family's site publisher. It opens what FormWeb makes (a `site-export.zip`, a publication folder, or the site currently open in a running FormWeb), lists the routes, and shows them in a FormDeck-style window. It previews the site on device sizes, runs checks, builds a deterministic signed package and prepares a folder per host with the commands to run (prepare-only, it never uploads). The desktop app is built and released for macOS, Windows and Linux. Vanilla TypeScript and Vite interface, Python 3.12 FastAPI engine, Tauri 2 shell, a command line and an MCP server.
 
 ## Layout
 
