@@ -205,7 +205,7 @@ def open_agent(kind: str, cols: int, rows: int, prompt: str | None = None, resum
         if kind == "claude" and prompt and not resume:
             running = terminal.live_claude()
             if running is not None:
-                terminal.type_into(running.id, prompt)
+                terminal.paste_into(running.id, prompt)
                 return running.describe()
         found = _usable(kind)
         sid = terminal.new_id()

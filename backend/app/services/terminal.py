@@ -296,10 +296,6 @@ def live_claude() -> Session | None:
     return next((s for s in SESSIONS.values() if s.kind == "claude" and s.alive), None)
 
 
-def type_into(sid: str, text: str) -> None:
-    write(sid, text.replace("\r\n", "\n").replace("\r", "\n") + "\r")
-
-
 def paste_into(sid: str, text: str) -> None:
     write(sid, PASTE[0] + text.replace("\r\n", "\n").replace("\r", "\n").replace(PASTE[1], "") + PASTE[1] + "\r")
 
