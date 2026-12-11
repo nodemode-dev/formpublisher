@@ -21,13 +21,14 @@ except ImportError:
     PtyProcess = None
 
 log = logging.getLogger("formpublisher")
-VERSION = "2.2.1"
-KINDS = ("shell", "claude", "codex", "cursor", "antigravity")
+VERSION = "2.3.1"
+KINDS = ("shell", "claude", "codex", "cursor", "antigravity", "grok")
 SCROLLBACK = 256 * 1024
 MIN_COLS, MIN_ROWS = 10, 4
 MAX_COLS, MAX_ROWS = 500, 200
 QUEUE_LIMIT = 2000
 TICKET_SECONDS = 60.0
+PASTE = ("\x1b[200~", "\x1b[201~")
 SECRET_NAMES = ("FORMPUBLISHER_SHELL_PID", "FORMPUBLISHER_DESKTOP")
 
 
@@ -191,19 +192,34 @@ def scrubbed_env(base: dict | None = None) -> dict:
     return out
 
 
+def windows_shell(env: dict | None = None) -> list[str]:
+    env = os.environ if env is None else env
+    named = (env.get("COMSPEC") or "").strip().strip('"')
+    if named and os.path.isfile(named):
+        return [named]
+    root = env.get("SystemRoot") or env.get("SYSTEMROOT") or "C:\\Windows"
+    powershell = os.path.join(root, "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
+    if os.path.isfile(powershell):
+        return [powershell, "-NoLogo"]
+    command = os.path.join(root, "System32", "cmd.exe")
+    return [command] if os.path.isfile(command) else ["powershell.exe", "-NoLogo"]
+
+
 def login_shell() -> list[str]:
     if os.name == "nt":
-        return [os.environ.get("COMSPEC", "cmd.exe")]
+        return windows_shell()
     return [os.environ.get("SHELL") or shutil.which("bash") or "/bin/sh", "-l"]
 
 
 def open_session(kind: str, title: str, cwd: str, argv: list[str], env: dict, cols: int, rows: int, tip: str = "",
-                 sid: str | None = None, prepare=None, on_exit: list | None = None, on_close: list | None = None) -> Session:
+                 sid: str | None = None, prepare=None, on_exit: list | None = None, on_close: list | None = None, banner: str = "") -> Session:
     session = Session(sid or new_id(), title, kind, cwd, argv, env, tip)
     session.cols, session.rows = clamp(cols, rows)
     session.prepare = prepare
     session.on_exit = list(on_exit or [])
     session.on_close = list(on_close or [])
+    if banner:
+        session.keep(banner)
     _start(session)
     SESSIONS[session.id] = session
     return session
@@ -282,8 +298,8 @@ def live_claude() -> Session | None:
     return next((s for s in SESSIONS.values() if s.kind == "claude" and s.alive), None)
 
 
-def type_into(sid: str, text: str) -> None:
-    write(sid, text.replace("\r\n", "\n").replace("\r", "\n") + "\r")
+def paste_into(sid: str, text: str) -> None:
+    write(sid, PASTE[0] + text.replace("\r\n", "\n").replace("\r", "\n").replace(PASTE[1], "") + PASTE[1] + "\r")
 
 
 def buy_ticket(sid: str) -> str:

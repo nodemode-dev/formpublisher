@@ -96,6 +96,10 @@ body.theme-light .fp-toast.is-error { color: var(--danger-fill); }
 .fp-range-out { min-width: 40px; color: var(--text-secondary); font-family: var(--font-mono); font-size: var(--fs-12); text-align: right; }
 .fp-seg.fp-seg-wide { min-width: 280px; }
 .fp-fw-url-row { display: flex; align-items: center; gap: var(--space-2); }
+.fp-scale-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-2); }
+.fp-scale-row > .fp-seg { flex: 1 1 320px; }
+.fp-scale-custom { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--text-secondary); font-size: var(--fs-12); }
+.fp-scale-input { width: 64px; text-align: right; }
 .fp-fw-url-row > .fp-input { flex: 1 1 auto; min-width: 0; }
 .fp-fw-result { min-height: 18px; color: var(--text-secondary); font-size: var(--fs-12); }
 .fp-fw-result.is-error { color: var(--danger-text); }

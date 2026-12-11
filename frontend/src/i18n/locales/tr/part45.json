@@ -1,0 +1,7 @@
+{
+  "Applications menu": "Uygulama menüsü",
+  "Add to the applications menu (AppImage)": "Uygulama menüsüne ekle (AppImage)",
+  "Keeps FormPublisher in your desktop's applications menu, pointing at this AppImage wherever you move it.": "FormPublisher'ı masaüstünüzün uygulama menüsünde tutar ve nereye taşırsanız taşıyın bu AppImage'ı gösterir.",
+  "FormPublisher was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormPublisher uygulama menünüze eklendi. Şimdi kaldırabilir ya da bunu istediğiniz zaman Tercihler'den kapatabilirsiniz.",
+  "The applications menu entry could not be changed.": "Uygulama menüsü girdisi değiştirilemedi."
+}

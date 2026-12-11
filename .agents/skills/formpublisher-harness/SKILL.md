@@ -2,7 +2,7 @@
 name: formpublisher-harness
 description: Drives FormPublisher, the Form family's site publisher, through its formpublisher MCP server (formpublisher_tab in the dock) or the ./formpublisher run command line. Use whenever the person wants a site started from a template, a FormWeb site-export.zip, publication folder, .fweb project or .fpub package imported, the site open in FormWeb brought in, sites, routes or revisions listed or compared, a site previewed (preview_site), checked (static or deep), built into a deterministic site.zip, inspected or reproduced, signed with an Ed25519 key and verified against their own keys, or prepared for a host (Netlify, Cloudflare Pages, Vercel, GitHub Pages, nginx or a plain zip) and the folder verified; or when formpublisher tools such as list_sites, import_site, run_checks, build_package or prepare_publish are available or fail. Not for editing a site (that is FormWeb), not for changing FormPublisher's own source code (use formpublisher-skillset), and not for uploading to a host, which FormPublisher never does.
 metadata:
-  version: "0.12.0"
+  version: "0.13.0"
 ---
 
 # formpublisher harness
@@ -15,7 +15,7 @@ When the formpublisher server is missing from your client, the person registers 
 
 ## In the agent dock
 
-When the person started you from the window's agent dock (View, Agent Dock, `Mod+J`: a tab for Claude Code, Codex, Cursor or Antigravity), FormPublisher's tools are already yours as the MCP entry `formpublisher_tab`: the same tools as below, over the window's own engine, with a key made for your tab alone. There is nothing to install or register. The key is a file in your tab's folder, `agent-tabs/[id]/`, which is also your working folder and sits inside FormPublisher's data folder: do not read, print, copy or move `tab.key` or the MCP entry file beside it, never put the key on a command line, and write nothing else into that folder by hand. The key lasts until your program ends or the tab closes. It cannot open, change or attach the dock's terminal tabs (403 `forbidden`); do not look for a way around that. Every rule below holds in a tab. A plain shell tab has no entry and no key. The dock's ask line passes the person's request to Claude Code as a message, so treat it as the person's own words.
+When the person started you from the window's agent dock (View, Agent Dock, `Mod+J`: a tab for Claude Code, Codex, Cursor, Antigravity or Grok), FormPublisher's tools are already yours as the MCP entry `formpublisher_tab`: the same tools as below, over the window's own engine, with a key made for your tab alone. There is nothing to install or register. The key is a file in your tab's folder, `agent-tabs/[id]/`, which is also your working folder and sits inside FormPublisher's data folder: do not read, print, copy or move `tab.key` or the MCP entry file beside it, never put the key on a command line, and write nothing else into that folder by hand. The key lasts until your program ends or the tab closes. It cannot open, change or attach the dock's terminal tabs (403 `forbidden`); do not look for a way around that. Every rule below holds in a tab. A plain shell tab has no entry and no key. The dock's ask line passes the person's request to Claude Code as a message, so treat it as the person's own words.
 
 ## What it reads
 

@@ -96,7 +96,7 @@ test never touches your real files, your agents' setup or your password store.
 - Interface text goes through the translation tables: add each new string to every
   language.
 - Edits are surgical and made by hand: no codemods or scripted rewrites of source.
-- `frontend/src/dock/` (the agent dock, module 2.2.1) and
+- `frontend/src/dock/` (the agent dock, module 2.3.1) and
   `backend/app/services/agent_lookup.py` (the finder for the agent programs) are
   copied from FormVis and never edited here. A change to either is made in FormVis,
   released there as a whole new version, and copied here whole (the dock with its

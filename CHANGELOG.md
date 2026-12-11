@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.13.0 · 2026-12-11
+
+### Added
+
+- Grok (xAI's `grok`, Grok Build) is the fifth agent program in the dock, beside Claude Code, Codex, Cursor and Antigravity. Its tab reaches FormPublisher's tools through a `.mcp.json` in the tab's own folder, readable only by you and removed with the tab. `FORMPUBLISHER_GROK_BIN` points at it.
+- Install buttons: a program that is not on this computer gets an Install button in the dock's More agents menu (and in Claude Code's note). One click opens a tab titled "Install [Program]" that shows the maker's own install command and runs it, PowerShell on Windows and your shell elsewhere; when it ends, the dock finds the program and opens it. The command palette has Install Claude Code, Install Codex, Install Cursor, Install Antigravity and Install Grok.
+- The dock opens on Claude Code when it is installed and there is no tab yet. The dock is the family's module 2.3.1, and the agent finder is 1.2.0.
+- 26 themes: the family's set. New are FORM-DARK, AMOLED Black (true black on every surface), Paper, Mist, Sage and Blossom (light), Graphite, Dusk, Fjord, Aurora and Cocoa. New users start in FORM-DARK with FormPublisher's green accent; if you chose a theme or an accent before, you keep it and can switch at any time in Preferences > Interface.
+- Text on an accent-coloured fill is black or white, whichever reads better on the accent you chose.
+- Interface size in Preferences > Interface: 75, 90, 100, 110, 125 or 150%, or any size from 50 to 200%. View has Zoom In, Zoom Out and Actual Size, with Ctrl or Cmd and =, - and 0. In the desktop app it is the window's own zoom, kept and applied before the window first shows, so text stays sharp.
+- Linux AppImage: on its first start it adds FormPublisher to your applications menu, with its icons, and says so once with a Remove button. Preferences > General has the switch Add to the applications menu (AppImage) to turn it off or on at any time. deb and rpm installs keep their own entry.
+- The new words are in all 26 languages.
+
+### Fixed
+
+- Linux AppImage no longer crashes at start on Wayland desktops; it uses the system's Wayland libraries when present; FORMPUBLISHER_BUNDLED_WAYLAND=1 keeps the AppImage's own copies; deb, rpm and Flatpak are not affected.
+- Windows: the installer ends a running `formpublisher-engine.exe` before it replaces or removes its files, so installing over an open copy no longer stops with an error.
+- Windows: an agent tab whose program starts through the command interpreter no longer fails on a space in your user folder or a special character in your request. Paths fall back to their short names, Claude Code's settings file is named relative to its folder, Codex's settings carry no double quotes, and a first request the command interpreter would change is pasted into the tab once it is ready instead of being refused.
+- Windows: the terminal tab starts your shell when `COMSPEC` is quoted, holds spaces or names a missing file, falling back to Windows PowerShell and then the command prompt.
+- The dock's ask line hands a request of several lines to a running Claude Code tab as one message. Before, each line break was typed as Enter.
+- Not run for this version: the offline demo's data in `demo/data` was not generated again; the desktop shell on macOS, Windows or a Wayland desktop; real installs of the five agent programs.
+
 ## 0.12.0 · 2026-11-30
 
 - A menu that is longer than the room under the menu bar now opens just under its menu name, is at most three quarters of the window tall and scrolls the rest. Before, it kept a minimum height of 160 pixels and could run past the bottom of a short window.

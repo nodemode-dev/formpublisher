@@ -64,7 +64,7 @@
   --bg-input: var(--bg-tertiary);
   --bg-hover: rgba(255, 255, 255, 0.06);
   --bg-scrim: rgba(0, 0, 0, 0.6);
-  --text-on-accent: #0b1a10;
+  --accent-contrast: #000000;
   --text-on-danger: #fff;
   --text-on-cta: #000;
   --border-soft: rgba(255, 255, 255, 0.08);
@@ -139,6 +139,15 @@
   --glass-highlight: color-mix(in srgb, var(--text-primary) 12%, transparent);
   --glass-filter: blur(40px) saturate(1.8);
   --glass-shadow: 0 22px 56px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+:root[data-oled] {
+  --surface-1: #000000;
+  --surface-raised: #000000;
+  --group-head: #000000;
+  --line-0: var(--border-color);
+  --glass-bg: #000000;
+  --glass-filter: none;
 }
 
 body.theme-light {

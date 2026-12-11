@@ -15,7 +15,7 @@ PERSON_ONLY = "Terminal tabs belong to the person: an agent's tab key cannot ope
 
 
 class OpenBody(BaseModel):
-    kind: Literal["shell", "claude", "codex", "cursor", "antigravity"] = "shell"
+    kind: Literal["shell", "claude", "codex", "cursor", "antigravity", "grok"] = "shell"
     cols: int = 100
     rows: int = 30
     prompt: str | None = Field(None, max_length=100_000)

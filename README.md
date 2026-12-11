@@ -19,12 +19,12 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.12.0" src="https://img.shields.io/badge/version-0.12.0-4f6bff?style=flat-square">
+  <img alt="version 0.13.0" src="https://img.shields.io/badge/version-0.13.0-4f6bff?style=flat-square">
   <img alt="Python FastAPI engine" src="https://img.shields.io/badge/Python-FastAPI%20engine-3776ab?style=flat-square&logo=python&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-interface-3178c6?style=flat-square">
   <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-24C8DB?style=flat-square">
   <img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-3a3a3a?style=flat-square">
-  <img alt="Status: in development" src="https://img.shields.io/badge/status-in%20development-d69e2e?style=flat-square">
+  <img alt="Status: Live - v0.13.0" src="https://img.shields.io/badge/status-Live%20--%20v0.13.0-2ea043?style=flat-square">
 </p>
 
 <p align="center">
@@ -48,7 +48,7 @@
     <td width="25%" valign="top"><h3>Reads FormWeb</h3>Opens a <code>site-export.zip</code>, a publication folder, or the site currently open in a running FormWeb or one of its saved projects, and never changes it.</td>
     <td width="25%" valign="top"><h3>Every route</h3>Lists the site's routes from its <code>routes.json</code>: path, page, locale, item and stylesheet.</td>
     <td width="25%" valign="top"><h3>FormDeck's window</h3>Home, tabs, a routes strip, an inspector and a status bar, in the Form family's look, with 26 interface languages.</td>
-    <td width="25%" valign="top"><h3>Agent-ready</h3>The window, a command line and an MCP server share one engine, so Claude Code, Codex, Cursor and Antigravity import and list sites the way a person does. The window's agent dock runs all four with those tools connected.</td>
+    <td width="25%" valign="top"><h3>Agent-ready</h3>The window, a command line and an MCP server share one engine, so Claude Code, Codex, Cursor, Antigravity and Grok import and list sites the way a person does. The window's agent dock runs all five with those tools connected.</td>
   </tr>
 </table>
 
@@ -180,7 +180,7 @@
   <tr>
     <td width="50%" valign="top">
       <h3>Agent dock</h3>
-      View, Agent Dock (Cmd or Ctrl+J, or the title bar button) opens the family's shared dock at the bottom of the window, or on its right from a window 960 px wide: a shell, and a tab for Claude Code, Codex, Cursor (<code>cursor-agent</code>) and Antigravity (<code>agy</code>) for each one found on this computer, even when the app was started from the Finder, the Dock or Explorer. The ask line under the tabs hands a request to Claude Code. Each agent tab works in its own folder in the data folder and reaches FormPublisher's tools through an MCP entry named <code>formpublisher_tab</code>, with a key only that tab has, which ends with the tab; a plain shell gets none. Checked with stand-in programs only.
+      View, Agent Dock (Cmd or Ctrl+J, or the title bar button) opens the family's shared dock at the bottom of the window, or on its right from a window 960 px wide: a shell, and a tab for Claude Code, Codex, Cursor (<code>cursor-agent</code>), Antigravity (<code>agy</code>) and Grok (<code>grok</code>) for each one found on this computer, even when the app was started from the Finder, the Dock or Explorer. The ask line under the tabs hands a request to Claude Code. Each agent tab works in its own folder in the data folder and reaches FormPublisher's tools through an MCP entry named <code>formpublisher_tab</code>, with a key only that tab has, which ends with the tab; a plain shell gets none. A program that is missing gets an Install button that runs its maker's installer in a tab, the command in view, and opens the program when it is done.
     </td>
     <td width="50%" valign="top">
       <h3>Preferences and keys</h3>
@@ -340,7 +340,7 @@ An installed app registers its own MCP server: run the engine program inside it 
 
 An AppImage cannot be registered by its path, which changes on every start, and the engine refuses with what to do: extract it once with `--appimage-extract` and run `squashfs-root/usr/lib/FormPublisher/engine/formpublisher-engine agents install`, or install the deb or rpm. From a checkout, `./formpublisher agents install` works as before.
 
-The agent dock (View, Agent Dock) starts Claude Code, Codex, Cursor or Antigravity in a tab with FormPublisher's tools connected as the MCP entry `formpublisher_tab`. The engine finds the programs itself; when one is missing from the list, install it, or point `FORMPUBLISHER_CLAUDE_BIN`, `FORMPUBLISHER_CODEX_BIN`, `FORMPUBLISHER_CURSOR_BIN` or `FORMPUBLISHER_AGY_BIN` at it.
+The agent dock (View, Agent Dock) starts Claude Code, Codex, Cursor, Antigravity or Grok in a tab with FormPublisher's tools connected as the MCP entry `formpublisher_tab`. The engine finds the programs itself; when one is missing from the list, install it, or point `FORMPUBLISHER_CLAUDE_BIN`, `FORMPUBLISHER_CODEX_BIN`, `FORMPUBLISHER_CURSOR_BIN`, `FORMPUBLISHER_AGY_BIN` or `FORMPUBLISHER_GROK_BIN` at it.
 
 Two MCP servers are registered: `formpublisher` and `formmcp`, the Form family hub that reaches every installed Form app's own tools. formMCP is a separate app: when it is not installed, `formmcp` shows as failed or unavailable in your agent and everything else works.
 
@@ -352,7 +352,7 @@ Two MCP servers are registered: `formpublisher` and `formmcp`, the Form family h
 - **Only the window, the command line and the MCP server change things:** every request that is not a read needs a key the engine makes at each start (403 `forbidden` without it). A script in a previewed site cannot change anything, only the engine's own origin may use the desktop shell's commands, and the window is served with a Content-Security-Policy.
 - **Keys in the password store:** a signing key's private half lives in the system password store, listing never touches it, and removing a key deletes its secret. Keys are managed only in Preferences.
 - **A key for each agent tab:** a tab of the agent dock gets its own key, in a file only you can read and never on a command line; it works for the tools but not on the dock's own routes, and it ends with the tab. A plain shell gets none.
-- **Shared modules, never edited here:** `frontend/src/dock/` (the dock, module 2.2.1) and `backend/app/services/agent_lookup.py` (the finder) are copied unchanged from FormVis and checked against their recorded hashes.
+- **Shared modules, never edited here:** `frontend/src/dock/` (the dock, module 2.3.1) and `backend/app/services/agent_lookup.py` (the finder) are copied unchanged from FormVis and checked against their recorded hashes.
 - **Zero flash:** every container exists in its final layout before the first paint, and the window is revealed once it is ready.
 - **Inline icons, no libraries:** icons are inline `currentColor` SVG; colours, sizes and every `z-index` come from tokens.
 
@@ -396,7 +396,7 @@ Ports and folders:
 `./formpublisher serve` serves a production build from the engine alone, `./formpublisher desktop dev` opens the desktop window, and `./formpublisher doctor` checks the toolchain. `FORMPUBLISHER_HOME` moves the data folder (`~/FormPublisher` by default).
 
 > [!IMPORTANT]
-> **Status:** in development. Importing from the site open in FormWeb needs FormWeb running on the same computer. Publish prepares folders but never uploads. The deep check needs Chrome and the optional `requirements-deep.txt`; `.fweb` projects need `formweb-core`.
+> **Status:** live, built and released for macOS, Windows and Linux. Importing from the site open in FormWeb needs FormWeb running on the same computer. Publish prepares folders but never uploads. The deep check needs Chrome and the optional `requirements-deep.txt`; `.fweb` projects need `formweb-core`.
 
 **Contributing:** changes to FormPublisher come here as pull requests into `main`; changes to how a site is made or exported belong in FormWeb. See [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) and [`AGENTS.md`](AGENTS.md). Report security issues privately as [`SECURITY.md`](SECURITY.md) describes.
 

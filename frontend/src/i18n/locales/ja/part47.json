@@ -1,0 +1,11 @@
+{
+  "Interface size": "インターフェースのサイズ",
+  "Makes the whole window larger or smaller. Ctrl or Cmd with + and - changes it, and 0 goes back to 100%.": "ウィンドウ全体を大きくしたり小さくしたりします。Ctrl または Cmd と + や - で変更し、0 で 100% に戻ります。",
+  "Custom interface size in percent": "カスタムのインターフェースサイズ(パーセント)",
+  "Zoom In": "拡大",
+  "Zoom Out": "縮小",
+  "Actual Size": "実際のサイズ",
+  "Make the whole window larger": "ウィンドウ全体を大きくする",
+  "Make the whole window smaller": "ウィンドウ全体を小さくする",
+  "Show the window at 100%": "ウィンドウを 100% で表示"
+}

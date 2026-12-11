@@ -1,0 +1,7 @@
+{
+  "Applications menu": "응용 프로그램 메뉴",
+  "Add to the applications menu (AppImage)": "응용 프로그램 메뉴에 추가 (AppImage)",
+  "Keeps FormPublisher in your desktop's applications menu, pointing at this AppImage wherever you move it.": "FormPublisher를 데스크톱의 응용 프로그램 메뉴에 두고, 이 AppImage를 어디로 옮기든 그 위치를 가리키게 합니다.",
+  "FormPublisher was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormPublisher가 응용 프로그램 메뉴에 추가되었습니다. 지금 제거하거나 환경설정에서 언제든지 끌 수 있습니다.",
+  "The applications menu entry could not be changed.": "응용 프로그램 메뉴 항목을 변경할 수 없습니다."
+}

@@ -109,8 +109,8 @@ content, or something outside the machine, could get further than it should:
 - **Local files**: the data folder (`~/FormPublisher`, or `FORMPUBLISHER_HOME`), with
   `engine.key` and `agent-tabs/` in it, and the Trash that restores from it: anything
   that exposes it, or reads or writes outside it other than where the person points.
-- **The agent dock** (terminal tabs for a shell, Claude Code, Codex, Cursor and
-  Antigravity, opened from the window): each agent tab works in its own folder,
+- **The agent dock** (terminal tabs for a shell, Claude Code, Codex, Cursor,
+  Antigravity and Grok, opened from the window): each agent tab works in its own folder,
   `agent-tabs/[id]/` in the data folder (readable only by the person, mode 0700), and
   gets its own key for FormPublisher's tools, a file `tab.key` there (mode 0600) that
   the program's MCP entry reads with `--tab-key-file`. The key is never on a command

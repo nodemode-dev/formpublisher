@@ -1,0 +1,7 @@
+{
+  "Applications menu": "Меню програм",
+  "Add to the applications menu (AppImage)": "Додати до меню програм (AppImage)",
+  "Keeps FormPublisher in your desktop's applications menu, pointing at this AppImage wherever you move it.": "Тримає FormPublisher у меню програм робочого столу та вказує на цей AppImage, хоч куди ви його перемістите.",
+  "FormPublisher was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormPublisher додано до меню програм. Ви можете вилучити його зараз або вимкнути це будь-коли в налаштуваннях.",
+  "The applications menu entry could not be changed.": "Не вдалося змінити пункт у меню програм."
+}

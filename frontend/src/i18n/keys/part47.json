@@ -1,0 +1,11 @@
+[
+"Interface size",
+"Makes the whole window larger or smaller. Ctrl or Cmd with + and - changes it, and 0 goes back to 100%.",
+"Custom interface size in percent",
+"Zoom In",
+"Zoom Out",
+"Actual Size",
+"Make the whole window larger",
+"Make the whole window smaller",
+"Show the window at 100%"
+]

@@ -1,0 +1,11 @@
+{
+  "Interface size": "Käyttöliittymän koko",
+  "Makes the whole window larger or smaller. Ctrl or Cmd with + and - changes it, and 0 goes back to 100%.": "Suurentaa tai pienentää koko ikkunaa. Ctrl tai Cmd ja + tai - muuttaa sitä, ja 0 palauttaa 100 %:iin.",
+  "Custom interface size in percent": "Oma käyttöliittymän koko prosentteina",
+  "Zoom In": "Lähennä",
+  "Zoom Out": "Loitonna",
+  "Actual Size": "Todellinen koko",
+  "Make the whole window larger": "Suurenna koko ikkunaa",
+  "Make the whole window smaller": "Pienennä koko ikkunaa",
+  "Show the window at 100%": "Näytä ikkuna 100 %:n koossa"
+}

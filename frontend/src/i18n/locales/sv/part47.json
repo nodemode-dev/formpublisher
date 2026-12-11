@@ -1,0 +1,11 @@
+{
+  "Interface size": "Gränssnittsstorlek",
+  "Makes the whole window larger or smaller. Ctrl or Cmd with + and - changes it, and 0 goes back to 100%.": "Gör hela fönstret större eller mindre. Ctrl eller Cmd med + och - ändrar den, och 0 går tillbaka till 100 %.",
+  "Custom interface size in percent": "Egen gränssnittsstorlek i procent",
+  "Zoom In": "Zooma in",
+  "Zoom Out": "Zooma ut",
+  "Actual Size": "Verklig storlek",
+  "Make the whole window larger": "Gör hela fönstret större",
+  "Make the whole window smaller": "Gör hela fönstret mindre",
+  "Show the window at 100%": "Visa fönstret i 100 %"
+}

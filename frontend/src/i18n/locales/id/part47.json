@@ -1,0 +1,11 @@
+{
+  "Interface size": "Ukuran antarmuka",
+  "Makes the whole window larger or smaller. Ctrl or Cmd with + and - changes it, and 0 goes back to 100%.": "Memperbesar atau memperkecil seluruh jendela. Ctrl atau Cmd dengan + dan - mengubahnya, dan 0 kembali ke 100%.",
+  "Custom interface size in percent": "Ukuran antarmuka khusus dalam persen",
+  "Zoom In": "Perbesar",
+  "Zoom Out": "Perkecil",
+  "Actual Size": "Ukuran Sebenarnya",
+  "Make the whole window larger": "Perbesar seluruh jendela",
+  "Make the whole window smaller": "Perkecil seluruh jendela",
+  "Show the window at 100%": "Tampilkan jendela pada 100%"
+}

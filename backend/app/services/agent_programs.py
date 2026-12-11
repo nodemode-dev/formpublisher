@@ -9,16 +9,17 @@ from pathlib import Path
 
 from app.services import agent_lookup, paths, terminal, window_key
 
-AGENTS = ("claude", "codex", "cursor", "antigravity")
-TITLES = {"claude": "Claude Code", "codex": "Codex", "cursor": "Cursor", "antigravity": "Antigravity"}
+AGENTS = ("claude", "codex", "cursor", "antigravity", "grok")
+TITLES = {"claude": "Claude Code", "codex": "Codex", "cursor": "Cursor", "antigravity": "Antigravity", "grok": "Grok"}
 INSTALL = {kind: agent_lookup.install(kind) for kind in AGENTS}
-OVERRIDES = {"claude": ("FORMPUBLISHER_CLAUDE_BIN",), "codex": ("FORMPUBLISHER_CODEX_BIN",), "cursor": ("FORMPUBLISHER_CURSOR_BIN",), "antigravity": ("FORMPUBLISHER_AGY_BIN",)}
+OVERRIDES = {"claude": ("FORMPUBLISHER_CLAUDE_BIN",), "codex": ("FORMPUBLISHER_CODEX_BIN",), "cursor": ("FORMPUBLISHER_CURSOR_BIN",), "antigravity": ("FORMPUBLISHER_AGY_BIN",), "grok": ("FORMPUBLISHER_GROK_BIN",)}
 ENTRY = "formpublisher_tab"
 TABS_FOLDER = "agent-tabs"
 KEY_FILE = "tab.key"
 SHELL_WAIT = 10.0
 CHECK_WAIT = 15.0
 CACHE_SECONDS = 30.0
+READY_WAIT = 45.0
 
 _cache: dict[str, tuple[float, agent_lookup.Found, bool | None]] = {}
 _cache_lock = threading.Lock()
@@ -26,6 +27,10 @@ _open_lock = threading.Lock()
 
 
 class NotInstalled(LookupError):
+    pass
+
+
+class NoInstaller(LookupError):
     pass
 
 
@@ -113,20 +118,38 @@ def _write_private(target: Path, text: str) -> None:
 
 
 def _toml(value: str) -> str:
-    return json.dumps(value)
+    return f"'{value}'" if not any(c in value for c in "'\r\n") else json.dumps(value)
+
+
+def _plain(word: str) -> str:
+    return agent_lookup.short_name(word) if any(c in word for c in " \t") else word
 
 
 def _entry(command: str, args: list[str]) -> dict:
     return {"mcpServers": {ENTRY: {"command": command, "args": args, "env": server_env()}}}
 
 
-def _argv(kind: str, path: str, folder: Path, prompt: str | None, resume: str | None) -> list[str]:
-    command, args = server_command(folder / KEY_FILE)
+def _merge_entry(target: Path, entry: dict) -> None:
+    try:
+        kept = json.loads(target.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        kept = {}
+    if not isinstance(kept, dict):
+        kept = {}
+    servers = kept.get("mcpServers") if isinstance(kept.get("mcpServers"), dict) else {}
+    kept["mcpServers"] = {**servers, **entry["mcpServers"]}
+    _write_private(target, json.dumps(kept, indent=2) + "\n")
+
+
+def _argv(kind: str, path: str, folder: Path, prompt: str | None, resume: str | None, plain: bool = False) -> list[str]:
+    command, args = server_command(Path(_plain(str(folder))) / KEY_FILE if plain else folder / KEY_FILE)
+    if plain:
+        path, command, args = _plain(path), _plain(command), [_plain(a) for a in args]
     config = json.dumps(_entry(command, args), indent=2) + "\n"
     if kind == "claude":
         target = folder / "mcp.json"
         _write_private(target, config)
-        cmd = [path, "--mcp-config", str(target)]
+        cmd = [path, "--mcp-config", target.name if plain else str(target)]
         if resume:
             cmd += ["--resume", resume]
         if prompt:
@@ -135,13 +158,44 @@ def _argv(kind: str, path: str, folder: Path, prompt: str | None, resume: str | 
     if kind == "codex":
         base = f"mcp_servers.{ENTRY}"
         listed = "[" + ", ".join(_toml(a) for a in args) + "]"
-        table = "{" + ", ".join(f"{k} = {_toml(v)}" for k, v in server_env().items()) + "}"
+        table = "{" + ", ".join(f"{k} = {_toml(_plain(v) if plain else v)}" for k, v in server_env().items()) + "}"
         return [path, "-c", f"{base}.command={_toml(command)}", "-c", f"{base}.args={listed}", "-c", f"{base}.env={table}"]
     if kind == "cursor":
         _write_private(folder / ".cursor" / "mcp.json", config)
         return [path]
+    if kind == "grok":
+        _merge_entry(folder / ".mcp.json", _entry(command, args))
+        return [path]
     _write_private(folder / ".agents" / "mcp_config.json", config)
     return [path]
+
+
+def _launch(kind: str, path: str, folder: Path, prompt: str | None, resume: str | None, env: dict) -> tuple[list[str], str | None]:
+    try:
+        return agent_lookup.start_argv(_argv(kind, path, folder, prompt, resume), env), None
+    except agent_lookup.CommandLineRefused:
+        if not agent_lookup.windows():
+            raise
+    try:
+        return agent_lookup.start_argv(_argv(kind, path, folder, prompt, resume, plain=True), env), None
+    except agent_lookup.CommandLineRefused:
+        if not prompt:
+            raise
+    return agent_lookup.start_argv(_argv(kind, path, folder, None, resume, plain=True), env), prompt
+
+
+def type_when_ready(session: terminal.Session, text: str, limit: float = READY_WAIT) -> None:
+    def wait() -> None:
+        started, seen, still = time.monotonic(), "", 0.0
+        while session.alive and time.monotonic() - started < limit:
+            time.sleep(0.3)
+            now = session.snapshot()[0][-2000:]
+            still = still + 0.3 if now and now == seen else 0.0
+            seen = now
+            if still >= 1.5:
+                terminal.paste_into(session.id, text)
+                return
+    threading.Thread(target=wait, name=f"first-message-{session.id}", daemon=True).start()
 
 
 def tabs_root() -> Path:
@@ -155,7 +209,7 @@ def open_agent(kind: str, cols: int, rows: int, prompt: str | None = None, resum
         if kind == "claude" and prompt and not resume:
             running = terminal.live_claude()
             if running is not None:
-                terminal.type_into(running.id, prompt)
+                terminal.paste_into(running.id, prompt)
                 return running.describe()
         found = _usable(kind)
         sid = terminal.new_id()
@@ -178,11 +232,36 @@ def open_agent(kind: str, cols: int, rows: int, prompt: str | None = None, resum
 
         try:
             env = child_env(found.path)
-            argv = agent_lookup.start_argv(_argv(kind, found.path, folder, prompt if kind == "claude" else None, resume if kind == "claude" else None), env)
+            argv, later = _launch(kind, found.path, folder, prompt if kind == "claude" else None, resume if kind == "claude" else None, env)
             title = f"{TITLES[kind]} (resumed)" if resume else TITLES[kind]
             session = terminal.open_session(kind, title, str(folder), argv, env, cols, rows, found.path,
                                             sid=sid, prepare=prepare, on_exit=[ended], on_close=[closed])
         except Exception:
             closed()
             raise
+        if later:
+            type_when_ready(session, later)
         return session.describe()
+
+
+def _forget() -> None:
+    agent_lookup.forget()
+    with _cache_lock:
+        _cache.clear()
+
+
+def install_tab(kind: str, cols: int, rows: int) -> dict:
+    if kind not in AGENTS:
+        raise NoInstaller(f"There is no agent program called {kind}.")
+    env = child_env()
+    argv, line = agent_lookup.install_argv(kind, env), agent_lookup.install(kind)
+    if not argv:
+        raise NoInstaller(f"FormPublisher has no install command for {TITLES[kind]} on this computer.")
+    title = f"Install {TITLES[kind]}"
+    with _open_lock:
+        running = next((s for s in terminal.SESSIONS.values() if s.kind == "shell" and s.alive and s.title == title), None)
+        if running is not None:
+            return running.describe()
+        session = terminal.open_session("shell", title, str(Path.home()), argv, env, cols, rows, line,
+                                        on_exit=[_forget], banner=f"$ {line}\r\n")
+    return session.describe()

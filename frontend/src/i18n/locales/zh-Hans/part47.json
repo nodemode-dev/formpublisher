@@ -1,0 +1,11 @@
+{
+  "Interface size": "界面大小",
+  "Makes the whole window larger or smaller. Ctrl or Cmd with + and - changes it, and 0 goes back to 100%.": "放大或缩小整个窗口。Ctrl 或 Cmd 加 + 和 - 可以调整，0 恢复到 100%。",
+  "Custom interface size in percent": "自定义界面大小（百分比）",
+  "Zoom In": "放大",
+  "Zoom Out": "缩小",
+  "Actual Size": "实际大小",
+  "Make the whole window larger": "放大整个窗口",
+  "Make the whole window smaller": "缩小整个窗口",
+  "Show the window at 100%": "以 100% 显示窗口"
+}
