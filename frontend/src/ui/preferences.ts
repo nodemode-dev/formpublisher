@@ -13,6 +13,7 @@ import { KeysPanel, keysPanelHtml } from './prefs-keys';
 import { bindNotices, noticesHtml } from './prefs-notices';
 import { PrefsShell } from './prefs-shell';
 import { reservePrefs } from './reserve';
+import { readScale, setScale, syncScale, UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS } from './ui-scale';
 import { DEFAULT_ACCENT, PREVIOUS_DEFAULT_ACCENT, applyDensity, applyTheme, readChoice, readDensity, saveChoice, setAccent, setTheme, THEMES, type Density } from './themes';
 
 export type PrefsSection = 'general' | 'interface' | 'formweb' | 'checks' | 'keys' | 'about';
@@ -58,6 +59,8 @@ export class Preferences extends Dialog {
   private readonly themeBtns: HTMLButtonElement[];
   private readonly accentBtns: HTMLButtonElement[];
   private readonly densityBtns: HTMLButtonElement[];
+  private readonly scaleBtns: HTMLButtonElement[];
+  private readonly scaleInput: HTMLInputElement;
   private readonly accentInput: HTMLInputElement;
   private readonly intensity: HTMLInputElement;
   private readonly intensityOut: HTMLElement;
@@ -99,6 +102,10 @@ export class Preferences extends Dialog {
 </section>
 <section class="fp-prefs-group"><h3 class="fp-prefs-label">Density</h3>
 <div class="fp-pref-row"><div class="fp-pref-text"><div class="fp-pref-name">Density</div><div class="fp-pref-hint">How tall the bars and controls are.</div></div><div class="fp-seg fp-seg-wide" role="group" aria-label="Density">${DENSITIES.map(([id, label]) => `<button type="button" data-density="${id}" aria-pressed="false">${label}</button>`).join('')}</div></div>
+</section>
+<section class="fp-prefs-group"><h3 class="fp-prefs-label">Interface size</h3>
+<div class="fp-pref-block"><div class="fp-pref-text"><div class="fp-pref-name">Interface size</div><div class="fp-pref-hint">Makes the whole window larger or smaller. Ctrl or Cmd with + and - changes it, and 0 goes back to 100%.</div></div>
+<div class="fp-scale-row"><div class="fp-seg" role="group" aria-label="Interface size">${UI_SCALE_PRESETS.map((s) => `<button type="button" data-scale="${s}" aria-pressed="false" translate="no">${Math.round(s * 100)}%</button>`).join('')}</div><label class="fp-scale-custom"><span>Custom</span><input class="fp-input fp-scale-input" type="number" min="${UI_SCALE_MIN * 100}" max="${UI_SCALE_MAX * 100}" step="5" data-ctl="scale" aria-label="Custom interface size in percent"><span translate="no">%</span></label></div></div>
 </section>
 </div></section>
 <section class="fp-prefs-page fp-prefs-sec" role="tabpanel" data-section="formweb"><div class="fp-prefs-secbody">
@@ -172,11 +179,21 @@ ${noticesHtml()}
       if (accent) { setAccent(accent); return; }
       const density = target.closest<HTMLElement>('[data-density]')?.dataset.density as Density | undefined;
       if (density) { applyDensity(density); emit('fp:ui-settings-changed', { key: 'density' }); return; }
+      const scale = target.closest<HTMLElement>('[data-scale]')?.dataset.scale;
+      if (scale) { void setScale(Number(scale)); return; }
       const act = target.closest<HTMLElement>('[data-act]')?.dataset.act;
       if (act === 'fw-save') void this.saveFormWeb();
       else if (act === 'fw-test') void this.testFormWeb();
     });
     this.accentInput.addEventListener('input', () => setAccent(this.accentInput.value));
+    this.scaleBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-scale]'));
+    this.scaleInput = q<HTMLInputElement>(root, '[data-ctl="scale"]');
+    this.scaleInput.addEventListener('change', () => {
+      const pct = Number(this.scaleInput.value);
+      if (Number.isFinite(pct) && this.scaleInput.value !== '') void setScale(pct / 100);
+      else this.syncScale(readScale());
+    });
+    document.addEventListener(UI_SCALE_EVENT, (e) => this.syncScale((e as CustomEvent<{ scale: number }>).detail.scale));
     this.intensity.addEventListener('input', () => {
       const value = Number(this.intensity.value);
       saveChoice({ ...readChoice(), intensity: value });
@@ -196,6 +213,7 @@ ${noticesHtml()}
     raiseDialog(this);
     if (section) this.shell.mark(section);
     this.sync();
+    void syncScale().then((s) => this.syncScale(s));
     setText(this.engineValue, this.app.state().engineVersion || '-');
     this.open(this.shell.tab());
     reservePrefs(q(this.panel, '.fp-prefs-pages'), this.foot.querySelector<HTMLElement>('.fp-btn-primary'));
@@ -227,6 +245,16 @@ ${noticesHtml()}
       setClass(b, 'is-on', on);
       setAttr(b, 'aria-pressed', String(on));
     }
+    this.syncScale(readScale());
+  }
+
+  private syncScale(scale: number): void {
+    for (const b of this.scaleBtns) {
+      const on = Math.abs(Number(b.dataset.scale) - scale) < 0.001;
+      setClass(b, 'is-on', on);
+      setAttr(b, 'aria-pressed', String(on));
+    }
+    if (document.activeElement !== this.scaleInput) setValue(this.scaleInput, String(Math.round(scale * 100)));
   }
 
   private result(text: string, error = false): void {

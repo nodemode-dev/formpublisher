@@ -1,0 +1,11 @@
+{
+  "Interface size": "ขนาดอินเทอร์เฟซ",
+  "Makes the whole window larger or smaller. Ctrl or Cmd with + and - changes it, and 0 goes back to 100%.": "ทำให้ทั้งหน้าต่างใหญ่ขึ้นหรือเล็กลง Ctrl หรือ Cmd กับ + และ - ใช้ปรับ และ 0 กลับไปที่ 100%",
+  "Custom interface size in percent": "ขนาดอินเทอร์เฟซที่กำหนดเองเป็นเปอร์เซ็นต์",
+  "Zoom In": "ขยาย",
+  "Zoom Out": "ย่อ",
+  "Actual Size": "ขนาดจริง",
+  "Make the whole window larger": "ขยายทั้งหน้าต่าง",
+  "Make the whole window smaller": "ย่อทั้งหน้าต่าง",
+  "Show the window at 100%": "แสดงหน้าต่างที่ 100%"
+}

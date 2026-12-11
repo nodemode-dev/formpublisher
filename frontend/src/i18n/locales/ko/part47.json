@@ -1,0 +1,11 @@
+{
+  "Interface size": "인터페이스 크기",
+  "Makes the whole window larger or smaller. Ctrl or Cmd with + and - changes it, and 0 goes back to 100%.": "창 전체를 크게 하거나 작게 합니다. Ctrl 또는 Cmd와 +, -로 바꾸고, 0으로 100%로 돌아갑니다.",
+  "Custom interface size in percent": "사용자 지정 인터페이스 크기(퍼센트)",
+  "Zoom In": "확대",
+  "Zoom Out": "축소",
+  "Actual Size": "실제 크기",
+  "Make the whole window larger": "창 전체를 크게",
+  "Make the whole window smaller": "창 전체를 작게",
+  "Show the window at 100%": "창을 100%로 보기"
+}

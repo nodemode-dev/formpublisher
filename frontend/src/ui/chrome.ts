@@ -27,6 +27,7 @@ import { openHosting } from './hosting-sheet';
 import { openManual } from './manual-sheet';
 import { applyDensity, nextToggleTheme, readChoice, readDensity, setTheme, THEMES, type Density } from './themes';
 import { toast } from './toast';
+import { zoomIn, zoomOut, zoomReset } from './ui-scale';
 
 export interface Chrome {
   readonly commands: Commands;
@@ -153,6 +154,9 @@ export function installChrome(app: App): Chrome {
     pane('view.toggle-inspector', 'Inspector', 'panelRight', ['Mod+]'], 'is-props-hidden', 'props', 'Show or hide the inspector'),
     pane('view.toggle-bottom', 'Bottom Panel', 'panelBottom', undefined, 'is-bottom-hidden', 'bottom', 'Show or hide the bottom panel'),
     { id: 'view.agent-dock', label: 'Agent Dock', keys: ['Mod+J'], icon: 'terminal', group: 'View', menu: 'View', description: 'Show or hide the agent dock with its terminals and Claude Code', checked: () => dock?.isOpen() === true, run: () => dock?.toggle() },
+    { id: 'view.zoom-in', label: 'Zoom In', keys: ['Mod+='], icon: 'plus', group: 'View', menu: 'View', description: 'Make the whole window larger', run: () => zoomIn() },
+    { id: 'view.zoom-out', label: 'Zoom Out', keys: ['Mod+-'], icon: 'minus', group: 'View', menu: 'View', description: 'Make the whole window smaller', run: () => zoomOut() },
+    { id: 'view.actual-size', label: 'Actual Size', keys: ['Mod+0'], icon: 'actualSize', group: 'View', menu: 'View', description: 'Show the window at 100%', run: () => zoomReset() },
     ...INSTALLS.map(([kind, name]) => ({ id: `view.install-${kind}`, label: `Install ${name}`, icon: 'download', group: 'View', description: 'Run the program\'s own installer in a new tab of the agent dock', enabled: engineUp, run: async () => { await dock?.install(kind); } })),
     tab('view.problems', 'Problems', 'alert', 'problems'),
     tab('view.console', 'Console', 'terminal', 'console'),
@@ -236,7 +240,7 @@ export function installChrome(app: App): Chrome {
   const menus: MenuDef[] = [
     { label: 'File', items: ['view.home', 'file.templates', '-', 'file.open-zip', 'file.open-folder', 'file.import-formweb', '-', 'file.new-window', 'file.close-tab', '-', 'site.package', 'publish.open', '-', 'app.preferences'] },
     { label: 'Edit', items: ['edit.undo', 'edit.redo', '-', 'edit.cut', 'edit.copy', 'edit.paste', 'edit.select-all'] },
-    { label: 'View', items: ['view.builds', 'view.palette', '-', 'view.theme', { label: 'Density', items: ['view.density-compact', 'view.density-regular', 'view.density-comfortable'] }, ...(isMacDesktop() ? ['view.menus-in-window'] : []), '-', 'view.toggle-routes', 'view.toggle-inspector', 'view.toggle-bottom', 'view.agent-dock', '-', 'view.problems', 'view.console', 'view.network'] },
+    { label: 'View', items: ['view.builds', 'view.palette', '-', 'view.theme', { label: 'Density', items: ['view.density-compact', 'view.density-regular', 'view.density-comfortable'] }, ...(isMacDesktop() ? ['view.menus-in-window'] : []), '-', 'view.toggle-routes', 'view.toggle-inspector', 'view.toggle-bottom', 'view.agent-dock', '-', 'view.zoom-in', 'view.zoom-out', 'view.actual-size', '-', 'view.problems', 'view.console', 'view.network'] },
     { label: 'Site', items: ['site.check', 'site.check-deep', '-', 'site.reload-routes', 'site.reveal-folder', '-', 'site.remove'] },
     { label: 'Window', items: ['window.minimize', 'window.maximize', 'window.fullscreen'] },
     { label: 'Help', items: ['help.docs', 'help.hosting', 'help.shortcuts', { label: 'Demos', items: DEMOS.map(demoCommand) }, '-', 'help.about'] },

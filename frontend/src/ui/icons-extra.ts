@@ -5,6 +5,8 @@ const L = (body: string): string => `<svg viewBox="0 0 24 24" fill="none" stroke
 Object.assign(ICONS, {
   home: L('<path d="M4 11l8-6.5 8 6.5"/><path d="M6 9.5V19h12V9.5"/><path d="M10 19v-5h4v5"/>'),
   search: L('<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.2-4.2"/>'),
+  minus: L('<path d="M5 12h14"/>'),
+  actualSize: L('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M10 9v6M14 9v6"/>'),
   trash: L('<path d="M4.5 7h15M9.5 7V5h5v2M6.5 7l.8 12h9.4l.8-12M10 11v5M14 11v5"/>'),
   keyboard: L('<rect x="3" y="6.5" width="18" height="11" rx="2"/><path d="M7 10.5h.01M10 10.5h.01M13 10.5h.01M16 10.5h.01M8 14h8"/>'),
   cloudOff: L('<path d="M7 18h10a4 4 0 0 0 .8-7.9A5.5 5.5 0 0 0 7.2 8.6 4.8 4.8 0 0 0 7 18z"/><path d="M4 4l16 16"/>'),

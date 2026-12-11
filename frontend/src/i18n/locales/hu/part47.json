@@ -1,0 +1,11 @@
+{
+  "Interface size": "Felület mérete",
+  "Makes the whole window larger or smaller. Ctrl or Cmd with + and - changes it, and 0 goes back to 100%.": "Az egész ablakot nagyobbá vagy kisebbé teszi. A Ctrl vagy Cmd a + és - gombbal módosítja, a 0 visszaállít 100%-ra.",
+  "Custom interface size in percent": "Egyéni felületméret százalékban",
+  "Zoom In": "Nagyítás",
+  "Zoom Out": "Kicsinyítés",
+  "Actual Size": "Tényleges méret",
+  "Make the whole window larger": "Az egész ablak nagyítása",
+  "Make the whole window smaller": "Az egész ablak kicsinyítése",
+  "Show the window at 100%": "Az ablak megjelenítése 100%-on"
+}

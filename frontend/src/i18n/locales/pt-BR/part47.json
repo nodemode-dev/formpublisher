@@ -1,0 +1,11 @@
+{
+  "Interface size": "Tamanho da interface",
+  "Makes the whole window larger or smaller. Ctrl or Cmd with + and - changes it, and 0 goes back to 100%.": "Aumenta ou diminui a janela inteira. Ctrl ou Cmd com + e - o alteram, e 0 volta a 100%.",
+  "Custom interface size in percent": "Tamanho personalizado da interface em porcentagem",
+  "Zoom In": "Ampliar",
+  "Zoom Out": "Reduzir",
+  "Actual Size": "Tamanho real",
+  "Make the whole window larger": "Aumentar a janela inteira",
+  "Make the whole window smaller": "Diminuir a janela inteira",
+  "Show the window at 100%": "Mostrar a janela em 100%"
+}

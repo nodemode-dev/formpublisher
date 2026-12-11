@@ -1,0 +1,11 @@
+{
+  "Interface size": "Interfacegrootte",
+  "Makes the whole window larger or smaller. Ctrl or Cmd with + and - changes it, and 0 goes back to 100%.": "Maakt het hele venster groter of kleiner. Ctrl of Cmd met + en - verandert het, en 0 gaat terug naar 100%.",
+  "Custom interface size in percent": "Eigen interfacegrootte in procent",
+  "Zoom In": "Inzoomen",
+  "Zoom Out": "Uitzoomen",
+  "Actual Size": "Werkelijke grootte",
+  "Make the whole window larger": "Het hele venster groter maken",
+  "Make the whole window smaller": "Het hele venster kleiner maken",
+  "Show the window at 100%": "Het venster op 100% tonen"
+}

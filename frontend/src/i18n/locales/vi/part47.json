@@ -1,0 +1,11 @@
+{
+  "Interface size": "Kích thước giao diện",
+  "Makes the whole window larger or smaller. Ctrl or Cmd with + and - changes it, and 0 goes back to 100%.": "Làm cả cửa sổ to hơn hoặc nhỏ hơn. Ctrl hoặc Cmd với + và - thay đổi nó, và 0 trở về 100%.",
+  "Custom interface size in percent": "Kích thước giao diện tùy chỉnh theo phần trăm",
+  "Zoom In": "Phóng to",
+  "Zoom Out": "Thu nhỏ",
+  "Actual Size": "Kích thước thực",
+  "Make the whole window larger": "Làm cả cửa sổ to hơn",
+  "Make the whole window smaller": "Làm cả cửa sổ nhỏ hơn",
+  "Show the window at 100%": "Hiện cửa sổ ở 100%"
+}

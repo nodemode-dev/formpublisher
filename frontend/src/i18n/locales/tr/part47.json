@@ -1,0 +1,11 @@
+{
+  "Interface size": "Arayüz boyutu",
+  "Makes the whole window larger or smaller. Ctrl or Cmd with + and - changes it, and 0 goes back to 100%.": "Tüm pencereyi büyütür veya küçültür. Ctrl veya Cmd ile + ve - değiştirir, 0 ise %100'e döner.",
+  "Custom interface size in percent": "Yüzde olarak özel arayüz boyutu",
+  "Zoom In": "Yakınlaştır",
+  "Zoom Out": "Uzaklaştır",
+  "Actual Size": "Gerçek Boyut",
+  "Make the whole window larger": "Tüm pencereyi büyüt",
+  "Make the whole window smaller": "Tüm pencereyi küçült",
+  "Show the window at 100%": "Pencereyi %100 göster"
+}

@@ -1,0 +1,11 @@
+{
+  "Interface size": "Розмір інтерфейсу",
+  "Makes the whole window larger or smaller. Ctrl or Cmd with + and - changes it, and 0 goes back to 100%.": "Збільшує або зменшує все вікно. Ctrl або Cmd з + і - змінюють його, а 0 повертає 100 %.",
+  "Custom interface size in percent": "Власний розмір інтерфейсу у відсотках",
+  "Zoom In": "Збільшити",
+  "Zoom Out": "Зменшити",
+  "Actual Size": "Фактичний розмір",
+  "Make the whole window larger": "Збільшити все вікно",
+  "Make the whole window smaller": "Зменшити все вікно",
+  "Show the window at 100%": "Показати вікно в 100 %"
+}

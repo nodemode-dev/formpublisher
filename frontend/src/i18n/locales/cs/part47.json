@@ -1,0 +1,11 @@
+{
+  "Interface size": "Velikost rozhraní",
+  "Makes the whole window larger or smaller. Ctrl or Cmd with + and - changes it, and 0 goes back to 100%.": "Zvětší nebo zmenší celé okno. Ctrl nebo Cmd s + a - ji mění a 0 vrátí 100 %.",
+  "Custom interface size in percent": "Vlastní velikost rozhraní v procentech",
+  "Zoom In": "Přiblížit",
+  "Zoom Out": "Oddálit",
+  "Actual Size": "Skutečná velikost",
+  "Make the whole window larger": "Zvětšit celé okno",
+  "Make the whole window smaller": "Zmenšit celé okno",
+  "Show the window at 100%": "Zobrazit okno na 100 %"
+}
