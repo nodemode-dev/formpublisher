@@ -1,0 +1,7 @@
+{
+  "Applications menu": "Alkalmazásmenü",
+  "Add to the applications menu (AppImage)": "Hozzáadás az alkalmazásmenühöz (AppImage)",
+  "Keeps FormPublisher in your desktop's applications menu, pointing at this AppImage wherever you move it.": "A FormPublishert az asztal alkalmazásmenüjében tartja, és erre az AppImage-re mutat, bárhová is helyezed át.",
+  "FormPublisher was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "A FormPublisher bekerült az alkalmazásmenübe. Most eltávolíthatod, vagy bármikor kikapcsolhatod ezt a Beállításokban.",
+  "The applications menu entry could not be changed.": "Az alkalmazásmenü bejegyzését nem sikerült módosítani."
+}

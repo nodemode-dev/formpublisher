@@ -38,6 +38,8 @@ pub const WINDOW_PERMISSIONS: &[&str] = &[
     "allow-app-ready",
     "allow-open-window",
     "allow-reveal-path",
+    "allow-desktop-entry-status",
+    "allow-desktop-entry-set",
 ];
 
 pub fn window_key(line: &str) -> Option<String> {

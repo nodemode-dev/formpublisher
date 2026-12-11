@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The page talks HTTP to its engine on 127.0.0.1:8280, a remote origin to Tauri, so the capability lists exactly that origin; when the shell had to pick another port it grants that one origin at run time instead. Through Tauri the page tells the shell its first paint is ready, opens extra windows, opens links with the system, and uses the system's open and save panels. No other loopback port, the preview host included, is granted anything.",
+  "description": "The page talks HTTP to its engine on 127.0.0.1:8280, a remote origin to Tauri, so the capability lists exactly that origin; when the shell had to pick another port it grants that one origin at run time instead. Through Tauri the page tells the shell its first paint is ready, opens extra windows, opens links with the system, uses the system's open and save panels, and on Linux asks whether the AppImage keeps its entry in the applications menu. No other loopback port, the preview host included, is granted anything.",
   "windows": ["splash", "main", "extra-*"],
   "remote": { "urls": ["http://127.0.0.1:8280/*"] },
   "permissions": [
@@ -18,6 +18,8 @@
     "dialog:allow-ask",
     "allow-app-ready",
     "allow-open-window",
-    "allow-reveal-path"
+    "allow-reveal-path",
+    "allow-desktop-entry-status",
+    "allow-desktop-entry-set"
   ]
 }

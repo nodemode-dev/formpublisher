@@ -3,6 +3,7 @@ import type { App } from '../app-api';
 import { emit, on } from '../events';
 import { LANGUAGES, language, setLanguage, storedLanguage } from '../i18n';
 import { VERSION } from '../version';
+import { desktopEntry, onDesktopEntry, setDesktopEntry } from './desktop-entry';
 import { Dialog } from './dialogs';
 import { el, escapeHtml, q, setAttr, setClass, setDisabled, setText, setValue } from './dom';
 import { Dropdown, dropdownHtml, type DropdownOption } from './dropdown';
@@ -82,6 +83,9 @@ export class Preferences extends Dialog {
 <section class="fp-prefs-group"><h3 class="fp-prefs-label">Language</h3>
 <div class="fp-pref-row"><div class="fp-pref-text"><div class="fp-pref-name">Language</div><div class="fp-pref-hint">The window changes to the language you choose.</div></div>${langs}</div>
 </section>
+<section class="fp-prefs-group" data-group="desktop-entry"${desktopEntry()?.appimage ? '' : ' hidden'}><h3 class="fp-prefs-label">Applications menu</h3>
+<div class="fp-pref-row"><div class="fp-pref-text"><label class="fp-pref-name" for="fp-desktop-entry">Add to the applications menu (AppImage)</label><div class="fp-pref-hint">Keeps FormPublisher in your desktop's applications menu, pointing at this AppImage wherever you move it.</div></div><input id="fp-desktop-entry" class="fp-pref-check" type="checkbox" data-ctl="desktop-entry"${desktopEntry()?.enabled ? ' checked' : ''}></div>
+</section>
 </div></section>
 <section class="fp-prefs-page fp-prefs-sec" role="tabpanel" data-section="interface"><div class="fp-prefs-secbody">
 <section class="fp-prefs-group"><h3 class="fp-prefs-label">Theme</h3>
@@ -146,6 +150,13 @@ ${noticesHtml()}
     this.keys = new KeysPanel(q(root, '.fp-prefs-sec[data-section="keys"]'), () => this.isOpen);
     this.autoCheck.addEventListener('change', () => { void this.saveFlag('receive.autoCheck', this.autoCheck); });
     this.autoBuild.addEventListener('change', () => { void this.saveFlag('receive.autoBuild', this.autoBuild); });
+    const entryGroup = q(root, '[data-group="desktop-entry"]');
+    const entryBox = q<HTMLInputElement>(root, '[data-ctl="desktop-entry"]');
+    onDesktopEntry((s) => {
+      if (entryGroup.hidden === s.appimage) entryGroup.hidden = !s.appimage;
+      if (entryBox.checked !== s.enabled) entryBox.checked = s.enabled;
+    });
+    entryBox.addEventListener('change', () => { void setDesktopEntry(entryBox.checked); });
     const lang: Dropdown = new Dropdown(q<HTMLButtonElement>(root, '[data-ctl="language"]'), {
       label: LANGUAGE_LABEL,
       options: LANGUAGE_OPTIONS,

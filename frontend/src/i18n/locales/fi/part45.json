@@ -1,0 +1,7 @@
+{
+  "Applications menu": "Sovellusvalikko",
+  "Add to the applications menu (AppImage)": "Lisää sovellusvalikkoon (AppImage)",
+  "Keeps FormPublisher in your desktop's applications menu, pointing at this AppImage wherever you move it.": "Pitää FormPublisherin työpöydän sovellusvalikossa ja osoittaa tähän AppImageen, minne tahansa sen siirrät.",
+  "FormPublisher was added to your applications menu. You can remove it now or turn this off at any time in Preferences.": "FormPublisher lisättiin sovellusvalikkoosi. Voit poistaa sen nyt tai poistaa tämän käytöstä milloin tahansa asetuksissa.",
+  "The applications menu entry could not be changed.": "Sovellusvalikon kohdetta ei voitu muuttaa."
+}

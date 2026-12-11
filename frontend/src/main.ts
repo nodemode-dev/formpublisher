@@ -1,5 +1,6 @@
 import { initLanguage } from './i18n';
 import { installChrome } from './ui/chrome';
+import { startDesktopEntry } from './ui/desktop-entry';
 import { revealApp } from './ui/dom';
 import { loadWindowKey } from './window-key';
 
@@ -15,4 +16,5 @@ void loadWindowKey()
     installChrome(app);
     await Promise.race([app.ready, new Promise<void>((r) => window.setTimeout(r, READY_CAP_MS))]);
     revealApp();
+    startDesktopEntry();
   });
