@@ -576,7 +576,7 @@ Home's Demos section lists the bundled demos, each a card with a cover picture, 
 
 ## The agent dock
 
-The agent dock is a panel of terminal tabs inside the window, where a shell and the agent programs on this computer (Claude Code, Codex, Cursor and Antigravity) can work on your site with FormPublisher's own tools already connected. It is the Form family's shared dock, module 2.2.1, the same in every Form app; FormPublisher supplies its words and its routes. Nothing in it is required: the window, the command line and the MCP server do every step without it.
+The agent dock is a panel of terminal tabs inside the window, where a shell and the agent programs on this computer (Claude Code, Codex, Cursor and Antigravity) can work on your site with FormPublisher's own tools already connected. It is the Form family's shared dock, module 2.3.1, the same in every Form app; FormPublisher supplies its words and its routes. Nothing in it is required: the window, the command line and the MCP server do every step without it.
 
 **Opening it.** View, Agent Dock, `Mod+J` (Cmd+J on macOS, Ctrl+J elsewhere; change it in Keyboard Shortcuts), the button in the title bar, or Agent Dock in the command palette. It opens at the bottom of the window. From a window 960 px wide, a button in its header moves it to the right side, and back; drag its edge to make it larger or smaller. Its side, its size and whether it was open are remembered and are in place in the first frame. Hiding it does not end its tabs: the programs keep running until you close their tabs or the engine ends. A short guide, Show me around, points out the parts.
 

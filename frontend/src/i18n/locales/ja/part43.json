@@ -1,0 +1,5 @@
+{
+  "Install {program}": "{program} をインストール",
+  "Installing {program} in a new tab. It opens here when it is done.": "新しいタブで {program} をインストールしています。完了するとここで開きます。",
+  "{program} is installed. It may ask you to sign in the first time.": "{program} はインストール済みです。初回はサインインを求められることがあります。"
+}

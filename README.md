@@ -352,7 +352,7 @@ Two MCP servers are registered: `formpublisher` and `formmcp`, the Form family h
 - **Only the window, the command line and the MCP server change things:** every request that is not a read needs a key the engine makes at each start (403 `forbidden` without it). A script in a previewed site cannot change anything, only the engine's own origin may use the desktop shell's commands, and the window is served with a Content-Security-Policy.
 - **Keys in the password store:** a signing key's private half lives in the system password store, listing never touches it, and removing a key deletes its secret. Keys are managed only in Preferences.
 - **A key for each agent tab:** a tab of the agent dock gets its own key, in a file only you can read and never on a command line; it works for the tools but not on the dock's own routes, and it ends with the tab. A plain shell gets none.
-- **Shared modules, never edited here:** `frontend/src/dock/` (the dock, module 2.2.1) and `backend/app/services/agent_lookup.py` (the finder) are copied unchanged from FormVis and checked against their recorded hashes.
+- **Shared modules, never edited here:** `frontend/src/dock/` (the dock, module 2.3.1) and `backend/app/services/agent_lookup.py` (the finder) are copied unchanged from FormVis and checked against their recorded hashes.
 - **Zero flash:** every container exists in its final layout before the first paint, and the window is revealed once it is ready.
 - **Inline icons, no libraries:** icons are inline `currentColor` SVG; colours, sizes and every `z-index` come from tokens.
 

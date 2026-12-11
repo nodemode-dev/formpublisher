@@ -1,0 +1,5 @@
+{
+  "Install {program}": "Asenna {program}",
+  "Installing {program} in a new tab. It opens here when it is done.": "{program} asennetaan uudessa välilehdessä. Se avautuu tähän, kun asennus on valmis.",
+  "{program} is installed. It may ask you to sign in the first time.": "{program} on asennettu. Ensimmäisellä kerralla se voi pyytää sinua kirjautumaan."
+}
