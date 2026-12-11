@@ -202,3 +202,10 @@ Checked here: `cargo check --locked --target x86_64-pc-windows-msvc`, clean. Not
 - logged: v0.7.0 · 2026-11-22
 
 Compared with FormDeck 0.46.3 (96b8e0e), the family's fullest splash: `splash.html` is byte for byte the same once the app's name is normalised, and `reveal.rs` differs only by `traffic_lights::place` and the shared `close_splash` this shell's failure dialog uses. The one declaration FormDeck has and this file did not is `alwaysOnTop` on the splash, so the 360 by 200 window is not lost behind another app during the at least 2.6 s it shows; it is added. Only the splash is declared; the main window is built in `open_main` after the engine answers, with the background colour set before it is shown, and a failed engine closes the splash and shows the native dialog. FormVis and FormDeck leave `app.security.csp` unset; this shell keeps the 0.6.0 policy for the splash, and Tauri's codegen gives the splash's inline script and style their nonce and the script its hash at build time (tauri-codegen 2.7.4 `map_core_assets`, tauri 2.12.5 `replace_csp_nonce`), so the page runs under it. Not run: the splash on any desktop (TEST_PLAN.md 1A.1, 2B.3).
+
+## The Windows installer ends a running engine first {#installer-engine-stop}
+- refers-to: windows/hooks.nsh :: NSIS_HOOK_PREINSTALL, NSIS_HOOK_PREUNINSTALL · tauri.conf.json :: bundle.windows.nsis.installerHooks
+- kind: fix
+- logged: v0.13.0 · 2026-12-11
+
+The engine ships as the resource folder `engine/` with `formpublisher-engine.exe` in it, and it runs while the window is open (and for a moment after a crash). Installing over a running copy, or removing it, could not replace or delete those files and left the installer's stray error. Both hooks run `"$SYSDIR\taskkill.exe" /F /T /IM formpublisher-engine.exe` through `nsExec::Exec`, discard its result (`Pop $0`: no engine running is fine) and wait 800 ms for Windows to let the files go. Not run: an NSIS build or an install on Windows.

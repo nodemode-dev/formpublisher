@@ -54,7 +54,10 @@
     },
     "windows": {
       "digestAlgorithm": "sha256",
-      "timestampUrl": "http://timestamp.digicert.com"
+      "timestampUrl": "http://timestamp.digicert.com",
+      "nsis": {
+        "installerHooks": "./windows/hooks.nsh"
+      }
     },
     "createUpdaterArtifacts": false
   }
