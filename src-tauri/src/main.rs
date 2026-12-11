@@ -3,6 +3,8 @@
 mod engine_start;
 mod files;
 mod reveal;
+#[cfg(target_os = "linux")]
+mod system_wayland;
 mod traffic_lights;
 #[cfg(windows)]
 mod win_job;
@@ -373,6 +375,8 @@ fn open_window(app: tauri::AppHandle, path: String, title: Option<String>) -> Re
 }
 
 fn main() {
+    #[cfg(target_os = "linux")]
+    system_wayland::use_system_wayland();
     reveal::mark_launch();
     #[cfg(unix)]
     watch_signals();

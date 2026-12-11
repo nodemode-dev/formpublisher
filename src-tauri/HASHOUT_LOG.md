@@ -209,3 +209,10 @@ Compared with FormDeck 0.46.3 (96b8e0e), the family's fullest splash: `splash.ht
 - logged: v0.13.0 · 2026-12-11
 
 The engine ships as the resource folder `engine/` with `formpublisher-engine.exe` in it, and it runs while the window is open (and for a moment after a crash). Installing over a running copy, or removing it, could not replace or delete those files and left the installer's stray error. Both hooks run `"$SYSDIR\taskkill.exe" /F /T /IM formpublisher-engine.exe` through `nsExec::Exec`, discard its result (`Pop $0`: no engine running is fine) and wait 800 ms for Windows to let the files go. Not run: an NSIS build or an install on Windows.
+
+## The AppImage uses the system's Wayland libraries {#system-wayland}
+- refers-to: src/system_wayland.rs :: use_system_wayland · src/main.rs :: main
+- kind: fix
+- logged: v0.13.0 · 2026-12-11
+
+The AppImage carries libwayland-client, -cursor, -egl and -server from the build machine. A newer system's Mesa EGL driver loads libwayland-client too, and with the bundled copy found first WebKitGTK stops at start with "Could not create default EGL display: EGL_BAD_PARAMETER". `system_wayland.rs` is the family's file from FormVis 2.10.1 with this app's names: inside an AppImage (`APPIMAGE` set) and when the system has its own copies, the shell starts itself once more with them in `LD_PRELOAD` (the loader reads it only at start), and the web view's processes inherit it. `FORMPUBLISHER_BUNDLED_WAYLAND=1` keeps the AppImage's copies; a failed restart prints one line and goes on. `main()` calls it first, before the splash timer and the signal handlers, on Linux only; deb, rpm and Flatpak installs never have `APPIMAGE` set and are unchanged. Checked here: `cargo check --locked` on Linux. Not run: an AppImage on a Wayland desktop.
