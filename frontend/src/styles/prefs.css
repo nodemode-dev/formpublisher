@@ -11,7 +11,7 @@
 .fp-prefs-dlg.is-rail-collapsed .fp-prefs-nav { align-items: center; }
 .fp-prefs-railtab { position: relative; z-index: var(--z-raised); display: flex; align-items: center; gap: 10px; flex: none; width: 100%; height: 40px; padding: 0 10px; border: 1px solid var(--border-soft); border-radius: var(--radius-lg); background: var(--bg-tertiary); box-shadow: var(--shadow-sm); color: var(--text-secondary); font: inherit; font-size: var(--fs-12); font-weight: 500; text-align: left; white-space: nowrap; cursor: pointer; }
 .fp-prefs-railtab:hover { background: var(--bg-hover); color: var(--text-primary); }
-.fp-prefs-railtab.is-active { border-color: var(--accent-color); background: var(--accent-color); color: var(--text-on-accent); }
+.fp-prefs-railtab.is-active { border-color: var(--accent-color); background: var(--accent-color); color: var(--accent-contrast); }
 .fp-prefs-tabicon { display: inline-flex; flex: none; color: var(--accent-ink); }
 .fp-prefs-railtab.is-active .fp-prefs-tabicon { color: currentColor; }
 .fp-prefs-tablabel { overflow: hidden; text-overflow: ellipsis; }

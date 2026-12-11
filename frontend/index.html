@@ -25,12 +25,12 @@
   <script>
 (function () {
   var KEY = 'nodemode_ui_settings';
-  var DEFAULT_THEME = 'studio';
+  var DEFAULT_THEME = 'form-dark';
   var DEFAULT_ACCENT = '#5fe07a';
-  var INK = '#0b1a10';
   var PREVIOUS_ACCENT = '#f97316';
   var MOVED = 'formpublisher.accentMoved';
-  var LIGHT = { 'light': 1, 'sand': 1 };
+  var LIGHT = { 'light': 1, 'sand': 1, 'paper': 1, 'mist': 1, 'sage': 1, 'blossom': 1 };
+  var OLED = { 'form-dark': 1, 'amoled': 1 };
   var PROFILES = {
     'studio':        ['#111111', '#17151b', '#222127', '#2a2a2a', '#34333a', '#f7f7f7', '#a4a4a4', '#8a8a8b', '#1c1b1d', '#5e5e60', '#191919'],
     'nodemode-dark': ['#0a0a0a', '#121218', '#1a1a24', '#2a2a35', '#3a3a48', '#e8e8ee', '#a8a8b8', '#838393', '#0a0a0a', 'rgba(255,255,255,0.04)'],
@@ -46,7 +46,18 @@
     'ocean':         ['#06131c', '#0a1c29', '#10293c', '#1d425e', '#285578', '#e2eef7', '#96b6cc', '#7394aa', '#06131c', 'rgba(150,210,255,0.06)'],
     'rose':          ['#170b10', '#211117', '#301a22', '#4d2b38', '#653a49', '#f5e7ec', '#cfa5b3', '#a87e8d', '#170b10', 'rgba(255,190,215,0.05)'],
     'terminal':      ['#050d05', '#0a140a', '#102010', '#1f3d1f', '#2b522b', '#d8f5d8', '#8fce8f', '#5d925d', '#050d05', 'rgba(120,255,120,0.06)'],
-    'contrast':      ['#000000', '#0a0a0a', '#161616', '#555555', '#777777', '#ffffff', '#d8d8d8', '#9a9a9a', '#000000', 'rgba(255,255,255,0.10)']
+    'contrast':      ['#000000', '#0a0a0a', '#161616', '#555555', '#777777', '#ffffff', '#d8d8d8', '#9a9a9a', '#000000', 'rgba(255,255,255,0.10)'],
+    'form-dark':     ['#000000', '#000000', '#141414', '#262626', '#3a3a3a', '#ededed', '#a6a6a6', '#858585', '#000000', '#262626', '#000000'],
+    'amoled':        ['#000000', '#000000', '#000000', '#1f1f1f', '#333333', '#f2f2f2', '#a6a6a6', '#7a7a7a', '#000000', '#1f1f1f', '#000000'],
+    'paper':         ['#f4f4f2', '#ffffff', '#ebebe8', '#dadad6', '#c6c6c1', '#1d1d1b', '#46463f', '#707067', '#efefec', 'rgba(40,40,30,0.10)', '#fbfbfa'],
+    'mist':          ['#e6eaef', '#f3f6f9', '#dbe1e8', '#c7d0da', '#b2bcc8', '#1c232b', '#3f4955', '#5f6976', '#e1e6ec', 'rgba(30,45,60,0.10)', '#eef2f6'],
+    'sage':          ['#e5ebe2', '#f3f7f1', '#d9e1d5', '#c4cfbf', '#afbca9', '#1d261b', '#3f4b3c', '#606c5c', '#e0e7dc', 'rgba(35,55,30,0.10)', '#edf2ea'],
+    'blossom':       ['#f1e6e8', '#fbf4f5', '#e8dadd', '#dbc6cb', '#c9b0b6', '#2a1d21', '#523f44', '#786469', '#ede1e4', 'rgba(70,35,45,0.10)', '#f7eef0'],
+    'graphite':      ['#16171a', '#1c1d21', '#26282d', '#30333a', '#3d4048', '#eceef1', '#a3a7af', '#81858d', '#1a1b1f', '#3a3d44', '#202226'],
+    'dusk':          ['#15121c', '#1c1826', '#272236', '#352e4a', '#443b5c', '#f0ecf7', '#aaa2bd', '#867e9b', '#19151f', '#3d3552', '#211c2e'],
+    'fjord':         ['#1b212b', '#222936', '#2c3544', '#384356', '#465268', '#e9eef5', '#a7b2c2', '#8490a5', '#1f2531', '#414c60', '#27303e'],
+    'aurora':        ['#0a1716', '#0f1f1e', '#172d2b', '#21403d', '#2c524e', '#e7f5f3', '#9dbdb8', '#6a8c87', '#0d1b1a', '#284a46', '#132625'],
+    'cocoa':         ['#1a1411', '#221a16', '#2e241f', '#3d3029', '#4d3d34', '#f4ece7', '#b9a89e', '#918076', '#1e1714', '#46382f', '#281f1b']
   };
   var NAMES = ['--bg-primary', '--bg-secondary', '--bg-tertiary', '--border-color', '--border-light', '--text-primary', '--text-secondary', '--text-muted', '--canvas-bg', '--grid-color'];
   var theme = DEFAULT_THEME, accent = DEFAULT_ACCENT, intensity = 1, density = '';
@@ -66,7 +77,9 @@
   root.style.setProperty('--accent-color-dim', accent + '33');
   root.style.setProperty('--accent-color-hover', 'color-mix(in srgb, ' + accent + ' 82%, #ffffff)');
   var an = parseInt(accent.replace('#', '').slice(0, 6), 16), lin = function (c) { c = c / 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
-  root.style.setProperty('--text-on-accent', isNaN(an) || 0.2126 * lin((an >> 16) & 255) + 0.7152 * lin((an >> 8) & 255) + 0.0722 * lin(an & 255) > 0.2 ? INK : '#ffffff');
+  var al = isNaN(an) ? 0 : 0.2126 * lin((an >> 16) & 255) + 0.7152 * lin((an >> 8) & 255) + 0.0722 * lin(an & 255);
+  root.style.setProperty('--accent-contrast', !isNaN(an) && (al + 0.05) / 0.05 >= 1.05 / (al + 0.05) ? '#000000' : '#ffffff');
+  if (OLED[theme]) root.setAttribute('data-oled', '');
   var rgb = function (h) { h = String(h).replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&'); if (!/^[0-9a-f]{6}/i.test(h)) return null; var n = parseInt(h.slice(0, 6), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
   var mix = function (a, b, t) { return [0, 1, 2].map(function (k) { return Math.round(a[k] * (1 - t) + b[k] * t); }); };
   var lum = function (c) { return 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]); };
@@ -74,7 +87,7 @@
   var ac = rgb(accent), ink = '#2e6c3b';
   if (ac) {
     var surf = [], c = ac, t, k;
-    ['light', 'sand'].forEach(function (n) { var q = PROFILES[n]; surf.push(rgb(q[0]), rgb(q[1]), rgb(q[2]), mix(rgb(q[10]), ac, 0.3)); });
+    Object.keys(LIGHT).forEach(function (n) { var q = PROFILES[n]; surf.push(rgb(q[0]), rgb(q[1]), rgb(q[2]), mix(rgb(q[10]), ac, 0.3)); });
     for (t = 0; t <= 1; t = Math.round((t + 0.02) * 100) / 100) { c = mix(ac, [0, 0, 0], t); for (k = 0; k < surf.length && ratio(c, surf[k]) >= 4.5; k++); if (k === surf.length) break; }
     if (t > 1) c = [0, 0, 0];
     ink = '#' + ((1 << 24) | (c[0] << 16) | (c[1] << 8) | c[2]).toString(16).slice(1);
