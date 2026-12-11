@@ -628,7 +628,7 @@ menu.style.maxHeight = `${Math.max(120, window.innerHeight - 8)}px`;
 const top = below + h <= window.innerHeight - 4 ? below : Math.max(4, b.top - 4 - h);
 ```
 
-## The Form suite release: Grok, Install buttons, the family's themes, interface size, the menu entry · unreleased
+## The Form suite release: Grok, Install buttons, the family's themes, interface size, the menu entry · v0.13.0 (2026-12-11)
 
 `dock/` is the family's module 2.3.1, the 15 files of the reference copied whole with its `MANIFEST.json` (`setup/dock_check.py` passes, `npm run typecheck:dock` clean); `setup/agents.py` records `DOCK_VERSION = "2.3.1"`. 2.3.0 adds Grok to the module's list, an Install button in More agents and in Claude Code's not-installed note when the adapter gives `install`, and Claude Code as the first tab when the dock opens empty; 2.3.1 gives both Install buttons `classes.button` as well, which this window needs (`fp-btn-primary` is only a modifier of `fp-btn`). The module's sentences go through `t()`: the four it changed are changed in `i18n/keys/part36.json` and every locale, and its three new ones (`install`, `installing`, `installed`) are `part43.json`. Grok's name is not translated.
 
