@@ -40,6 +40,9 @@ pub const WINDOW_PERMISSIONS: &[&str] = &[
     "allow-reveal-path",
     "allow-desktop-entry-status",
     "allow-desktop-entry-set",
+    "allow-ui-scale-get",
+    "allow-ui-scale-set",
+    "core:webview:allow-set-webview-zoom",
 ];
 
 pub fn window_key(line: &str) -> Option<String> {
