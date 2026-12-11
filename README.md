@@ -48,7 +48,7 @@
     <td width="25%" valign="top"><h3>Reads FormWeb</h3>Opens a <code>site-export.zip</code>, a publication folder, or the site currently open in a running FormWeb or one of its saved projects, and never changes it.</td>
     <td width="25%" valign="top"><h3>Every route</h3>Lists the site's routes from its <code>routes.json</code>: path, page, locale, item and stylesheet.</td>
     <td width="25%" valign="top"><h3>FormDeck's window</h3>Home, tabs, a routes strip, an inspector and a status bar, in the Form family's look, with 26 interface languages.</td>
-    <td width="25%" valign="top"><h3>Agent-ready</h3>The window, a command line and an MCP server share one engine, so Claude Code, Codex, Cursor and Antigravity import and list sites the way a person does. The window's agent dock runs all four with those tools connected.</td>
+    <td width="25%" valign="top"><h3>Agent-ready</h3>The window, a command line and an MCP server share one engine, so Claude Code, Codex, Cursor, Antigravity and Grok import and list sites the way a person does. The window's agent dock runs all five with those tools connected.</td>
   </tr>
 </table>
 
@@ -180,7 +180,7 @@
   <tr>
     <td width="50%" valign="top">
       <h3>Agent dock</h3>
-      View, Agent Dock (Cmd or Ctrl+J, or the title bar button) opens the family's shared dock at the bottom of the window, or on its right from a window 960 px wide: a shell, and a tab for Claude Code, Codex, Cursor (<code>cursor-agent</code>) and Antigravity (<code>agy</code>) for each one found on this computer, even when the app was started from the Finder, the Dock or Explorer. The ask line under the tabs hands a request to Claude Code. Each agent tab works in its own folder in the data folder and reaches FormPublisher's tools through an MCP entry named <code>formpublisher_tab</code>, with a key only that tab has, which ends with the tab; a plain shell gets none. Checked with stand-in programs only.
+      View, Agent Dock (Cmd or Ctrl+J, or the title bar button) opens the family's shared dock at the bottom of the window, or on its right from a window 960 px wide: a shell, and a tab for Claude Code, Codex, Cursor (<code>cursor-agent</code>), Antigravity (<code>agy</code>) and Grok (<code>grok</code>) for each one found on this computer, even when the app was started from the Finder, the Dock or Explorer. The ask line under the tabs hands a request to Claude Code. Each agent tab works in its own folder in the data folder and reaches FormPublisher's tools through an MCP entry named <code>formpublisher_tab</code>, with a key only that tab has, which ends with the tab; a plain shell gets none. Checked with stand-in programs only.
     </td>
     <td width="50%" valign="top">
       <h3>Preferences and keys</h3>
@@ -340,7 +340,7 @@ An installed app registers its own MCP server: run the engine program inside it 
 
 An AppImage cannot be registered by its path, which changes on every start, and the engine refuses with what to do: extract it once with `--appimage-extract` and run `squashfs-root/usr/lib/FormPublisher/engine/formpublisher-engine agents install`, or install the deb or rpm. From a checkout, `./formpublisher agents install` works as before.
 
-The agent dock (View, Agent Dock) starts Claude Code, Codex, Cursor or Antigravity in a tab with FormPublisher's tools connected as the MCP entry `formpublisher_tab`. The engine finds the programs itself; when one is missing from the list, install it, or point `FORMPUBLISHER_CLAUDE_BIN`, `FORMPUBLISHER_CODEX_BIN`, `FORMPUBLISHER_CURSOR_BIN` or `FORMPUBLISHER_AGY_BIN` at it.
+The agent dock (View, Agent Dock) starts Claude Code, Codex, Cursor, Antigravity or Grok in a tab with FormPublisher's tools connected as the MCP entry `formpublisher_tab`. The engine finds the programs itself; when one is missing from the list, install it, or point `FORMPUBLISHER_CLAUDE_BIN`, `FORMPUBLISHER_CODEX_BIN`, `FORMPUBLISHER_CURSOR_BIN`, `FORMPUBLISHER_AGY_BIN` or `FORMPUBLISHER_GROK_BIN` at it.
 
 Two MCP servers are registered: `formpublisher` and `formmcp`, the Form family hub that reaches every installed Form app's own tools. formMCP is a separate app: when it is not installed, `formmcp` shows as failed or unavailable in your agent and everything else works.
 

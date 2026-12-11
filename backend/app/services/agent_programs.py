@@ -9,10 +9,10 @@ from pathlib import Path
 
 from app.services import agent_lookup, paths, terminal, window_key
 
-AGENTS = ("claude", "codex", "cursor", "antigravity")
-TITLES = {"claude": "Claude Code", "codex": "Codex", "cursor": "Cursor", "antigravity": "Antigravity"}
+AGENTS = ("claude", "codex", "cursor", "antigravity", "grok")
+TITLES = {"claude": "Claude Code", "codex": "Codex", "cursor": "Cursor", "antigravity": "Antigravity", "grok": "Grok"}
 INSTALL = {kind: agent_lookup.install(kind) for kind in AGENTS}
-OVERRIDES = {"claude": ("FORMPUBLISHER_CLAUDE_BIN",), "codex": ("FORMPUBLISHER_CODEX_BIN",), "cursor": ("FORMPUBLISHER_CURSOR_BIN",), "antigravity": ("FORMPUBLISHER_AGY_BIN",)}
+OVERRIDES = {"claude": ("FORMPUBLISHER_CLAUDE_BIN",), "codex": ("FORMPUBLISHER_CODEX_BIN",), "cursor": ("FORMPUBLISHER_CURSOR_BIN",), "antigravity": ("FORMPUBLISHER_AGY_BIN",), "grok": ("FORMPUBLISHER_GROK_BIN",)}
 ENTRY = "formpublisher_tab"
 TABS_FOLDER = "agent-tabs"
 KEY_FILE = "tab.key"
@@ -120,6 +120,18 @@ def _entry(command: str, args: list[str]) -> dict:
     return {"mcpServers": {ENTRY: {"command": command, "args": args, "env": server_env()}}}
 
 
+def _merge_entry(target: Path, entry: dict) -> None:
+    try:
+        kept = json.loads(target.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        kept = {}
+    if not isinstance(kept, dict):
+        kept = {}
+    servers = kept.get("mcpServers") if isinstance(kept.get("mcpServers"), dict) else {}
+    kept["mcpServers"] = {**servers, **entry["mcpServers"]}
+    _write_private(target, json.dumps(kept, indent=2) + "\n")
+
+
 def _argv(kind: str, path: str, folder: Path, prompt: str | None, resume: str | None) -> list[str]:
     command, args = server_command(folder / KEY_FILE)
     config = json.dumps(_entry(command, args), indent=2) + "\n"
@@ -139,6 +151,9 @@ def _argv(kind: str, path: str, folder: Path, prompt: str | None, resume: str | 
         return [path, "-c", f"{base}.command={_toml(command)}", "-c", f"{base}.args={listed}", "-c", f"{base}.env={table}"]
     if kind == "cursor":
         _write_private(folder / ".cursor" / "mcp.json", config)
+        return [path]
+    if kind == "grok":
+        _merge_entry(folder / ".mcp.json", _entry(command, args))
         return [path]
     _write_private(folder / ".agents" / "mcp_config.json", config)
     return [path]

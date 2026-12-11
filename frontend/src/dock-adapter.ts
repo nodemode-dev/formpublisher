@@ -3,16 +3,16 @@ import type { DockAdapter, DockAgentStatus, DockChannel, DockKind, DockTerminal,
 import type { DockState } from './dock/state';
 import { t } from './i18n';
 
-export type OwnKind = 'antigravity';
+export type OwnKind = 'antigravity' | 'grok';
 type Offered = DockKind | OwnKind;
-type Program = 'claude' | 'codex' | 'cursor' | 'antigravity';
+type Program = 'claude' | 'codex' | 'cursor' | 'antigravity' | 'grok';
 
 export const DOCK_KEY = 'formpublisher.agentDock';
 export const DOCK_SIZES = { minHeight: 120, maxHeightShare: 0.7, defaultHeight: 280, minWidth: 320, maxWidthShare: 0.6, defaultWidth: 440 };
 const RIGHT_FROM = 960;
-const PROGRAMS: readonly Program[] = ['claude', 'codex', 'cursor', 'antigravity'];
-const OFFERS: readonly Offered[] = ['shell', 'claude', 'codex', 'cursor', 'antigravity'];
-const KINDS: ReadonlyArray<PtyKind | OwnKind> = ['shell', 'claude', 'codex', 'cursor', 'agent', 'antigravity'];
+const PROGRAMS: readonly Program[] = ['claude', 'codex', 'cursor', 'antigravity', 'grok'];
+const OFFERS: readonly Offered[] = ['shell', 'claude', 'codex', 'cursor', 'antigravity', 'grok'];
+const KINDS: ReadonlyArray<PtyKind | OwnKind> = ['shell', 'claude', 'codex', 'cursor', 'agent', 'antigravity', 'grok'];
 const WORDS = { app: 'formpublisher', noun: 'site', start: './formpublisher boot' };
 const EXAMPLE = 'check the site and fix what the checks find';
 const NO_PTY = 'This computer gives the engine no terminal, so terminal tabs cannot open here.';

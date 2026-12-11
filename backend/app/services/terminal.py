@@ -22,7 +22,7 @@ except ImportError:
 
 log = logging.getLogger("formpublisher")
 VERSION = "2.2.1"
-KINDS = ("shell", "claude", "codex", "cursor", "antigravity")
+KINDS = ("shell", "claude", "codex", "cursor", "antigravity", "grok")
 SCROLLBACK = 256 * 1024
 MIN_COLS, MIN_ROWS = 10, 4
 MAX_COLS, MAX_ROWS = 500, 200
