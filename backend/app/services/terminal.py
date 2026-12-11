@@ -21,7 +21,7 @@ except ImportError:
     PtyProcess = None
 
 log = logging.getLogger("formpublisher")
-VERSION = "2.2.1"
+VERSION = "2.3.1"
 KINDS = ("shell", "claude", "codex", "cursor", "antigravity", "grok")
 SCROLLBACK = 256 * 1024
 MIN_COLS, MIN_ROWS = 10, 4
@@ -212,12 +212,14 @@ def login_shell() -> list[str]:
 
 
 def open_session(kind: str, title: str, cwd: str, argv: list[str], env: dict, cols: int, rows: int, tip: str = "",
-                 sid: str | None = None, prepare=None, on_exit: list | None = None, on_close: list | None = None) -> Session:
+                 sid: str | None = None, prepare=None, on_exit: list | None = None, on_close: list | None = None, banner: str = "") -> Session:
     session = Session(sid or new_id(), title, kind, cwd, argv, env, tip)
     session.cols, session.rows = clamp(cols, rows)
     session.prepare = prepare
     session.on_exit = list(on_exit or [])
     session.on_close = list(on_close or [])
+    if banner:
+        session.keep(banner)
     _start(session)
     SESSIONS[session.id] = session
     return session

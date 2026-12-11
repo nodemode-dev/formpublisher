@@ -46,6 +46,8 @@ const hasSelection = (): boolean => {
 
 const desktopWindow = async () => (await import('@tauri-apps/api/window')).getCurrentWindow();
 
+const INSTALLS: ReadonlyArray<[string, string]> = [['claude', 'Claude Code'], ['codex', 'Codex'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity'], ['grok', 'Grok']];
+
 export function installChrome(app: App): Chrome {
   const commands = new Commands();
   const notice = (kind: 'info' | 'ok' | 'error', text: string): void => { emit('fp:notice', { kind, text }); };
@@ -151,6 +153,7 @@ export function installChrome(app: App): Chrome {
     pane('view.toggle-inspector', 'Inspector', 'panelRight', ['Mod+]'], 'is-props-hidden', 'props', 'Show or hide the inspector'),
     pane('view.toggle-bottom', 'Bottom Panel', 'panelBottom', undefined, 'is-bottom-hidden', 'bottom', 'Show or hide the bottom panel'),
     { id: 'view.agent-dock', label: 'Agent Dock', keys: ['Mod+J'], icon: 'terminal', group: 'View', menu: 'View', description: 'Show or hide the agent dock with its terminals and Claude Code', checked: () => dock?.isOpen() === true, run: () => dock?.toggle() },
+    ...INSTALLS.map(([kind, name]) => ({ id: `view.install-${kind}`, label: `Install ${name}`, icon: 'download', group: 'View', description: 'Run the program\'s own installer in a new tab of the agent dock', enabled: engineUp, run: async () => { await dock?.install(kind); } })),
     tab('view.problems', 'Problems', 'alert', 'problems'),
     tab('view.console', 'Console', 'terminal', 'console'),
     tab('view.network', 'Network', 'globe', 'network'),

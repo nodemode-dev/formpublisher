@@ -174,6 +174,7 @@ export function formpublisherDock(host: DockHost): DockAdapter<OwnKind> {
         return socketChannel(new WebSocket(`${proto}//${location.host}${path(id)}/stream?ticket=${encodeURIComponent(text(said.ticket))}`));
       },
     },
+    install: async (kind, o) => record(await call<RawTerminal>('/api/agent-programs/install', 'POST', { kind, cols: o.cols, rows: o.rows })),
     agentStatus: async () => {
       let said: unknown;
       try { said = await call<unknown>('/api/agent-programs'); } catch { return null; }

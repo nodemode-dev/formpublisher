@@ -30,6 +30,10 @@ class NotInstalled(LookupError):
     pass
 
 
+class NoInstaller(LookupError):
+    pass
+
+
 def child_env(path: str | None = None) -> dict:
     return agent_lookup.child_env(path, base=terminal.scrubbed_env(), shell_timeout=SHELL_WAIT)
 
@@ -238,3 +242,26 @@ def open_agent(kind: str, cols: int, rows: int, prompt: str | None = None, resum
         if later:
             type_when_ready(session, later)
         return session.describe()
+
+
+def _forget() -> None:
+    agent_lookup.forget()
+    with _cache_lock:
+        _cache.clear()
+
+
+def install_tab(kind: str, cols: int, rows: int) -> dict:
+    if kind not in AGENTS:
+        raise NoInstaller(f"There is no agent program called {kind}.")
+    env = child_env()
+    argv, line = agent_lookup.install_argv(kind, env), agent_lookup.install(kind)
+    if not argv:
+        raise NoInstaller(f"FormPublisher has no install command for {TITLES[kind]} on this computer.")
+    title = f"Install {TITLES[kind]}"
+    with _open_lock:
+        running = next((s for s in terminal.SESSIONS.values() if s.kind == "shell" and s.alive and s.title == title), None)
+        if running is not None:
+            return running.describe()
+        session = terminal.open_session("shell", title, str(Path.home()), argv, env, cols, rows, line,
+                                        on_exit=[_forget], banner=f"$ {line}\r\n")
+    return session.describe()
