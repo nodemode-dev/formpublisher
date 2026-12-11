@@ -19,6 +19,7 @@ KEY_FILE = "tab.key"
 SHELL_WAIT = 10.0
 CHECK_WAIT = 15.0
 CACHE_SECONDS = 30.0
+READY_WAIT = 45.0
 
 _cache: dict[str, tuple[float, agent_lookup.Found, bool | None]] = {}
 _cache_lock = threading.Lock()
@@ -113,7 +114,11 @@ def _write_private(target: Path, text: str) -> None:
 
 
 def _toml(value: str) -> str:
-    return json.dumps(value)
+    return f"'{value}'" if not any(c in value for c in "'\r\n") else json.dumps(value)
+
+
+def _plain(word: str) -> str:
+    return agent_lookup.short_name(word) if any(c in word for c in " \t") else word
 
 
 def _entry(command: str, args: list[str]) -> dict:
@@ -132,13 +137,15 @@ def _merge_entry(target: Path, entry: dict) -> None:
     _write_private(target, json.dumps(kept, indent=2) + "\n")
 
 
-def _argv(kind: str, path: str, folder: Path, prompt: str | None, resume: str | None) -> list[str]:
-    command, args = server_command(folder / KEY_FILE)
+def _argv(kind: str, path: str, folder: Path, prompt: str | None, resume: str | None, plain: bool = False) -> list[str]:
+    command, args = server_command(Path(_plain(str(folder))) / KEY_FILE if plain else folder / KEY_FILE)
+    if plain:
+        path, command, args = _plain(path), _plain(command), [_plain(a) for a in args]
     config = json.dumps(_entry(command, args), indent=2) + "\n"
     if kind == "claude":
         target = folder / "mcp.json"
         _write_private(target, config)
-        cmd = [path, "--mcp-config", str(target)]
+        cmd = [path, "--mcp-config", target.name if plain else str(target)]
         if resume:
             cmd += ["--resume", resume]
         if prompt:
@@ -147,7 +154,7 @@ def _argv(kind: str, path: str, folder: Path, prompt: str | None, resume: str | 
     if kind == "codex":
         base = f"mcp_servers.{ENTRY}"
         listed = "[" + ", ".join(_toml(a) for a in args) + "]"
-        table = "{" + ", ".join(f"{k} = {_toml(v)}" for k, v in server_env().items()) + "}"
+        table = "{" + ", ".join(f"{k} = {_toml(_plain(v) if plain else v)}" for k, v in server_env().items()) + "}"
         return [path, "-c", f"{base}.command={_toml(command)}", "-c", f"{base}.args={listed}", "-c", f"{base}.env={table}"]
     if kind == "cursor":
         _write_private(folder / ".cursor" / "mcp.json", config)
@@ -157,6 +164,34 @@ def _argv(kind: str, path: str, folder: Path, prompt: str | None, resume: str | 
         return [path]
     _write_private(folder / ".agents" / "mcp_config.json", config)
     return [path]
+
+
+def _launch(kind: str, path: str, folder: Path, prompt: str | None, resume: str | None, env: dict) -> tuple[list[str], str | None]:
+    try:
+        return agent_lookup.start_argv(_argv(kind, path, folder, prompt, resume), env), None
+    except agent_lookup.CommandLineRefused:
+        if not agent_lookup.windows():
+            raise
+    try:
+        return agent_lookup.start_argv(_argv(kind, path, folder, prompt, resume, plain=True), env), None
+    except agent_lookup.CommandLineRefused:
+        if not prompt:
+            raise
+    return agent_lookup.start_argv(_argv(kind, path, folder, None, resume, plain=True), env), prompt
+
+
+def type_when_ready(session: terminal.Session, text: str, limit: float = READY_WAIT) -> None:
+    def wait() -> None:
+        started, seen, still = time.monotonic(), "", 0.0
+        while session.alive and time.monotonic() - started < limit:
+            time.sleep(0.3)
+            now = session.snapshot()[0][-2000:]
+            still = still + 0.3 if now and now == seen else 0.0
+            seen = now
+            if still >= 1.5:
+                terminal.paste_into(session.id, text)
+                return
+    threading.Thread(target=wait, name=f"first-message-{session.id}", daemon=True).start()
 
 
 def tabs_root() -> Path:
@@ -193,11 +228,13 @@ def open_agent(kind: str, cols: int, rows: int, prompt: str | None = None, resum
 
         try:
             env = child_env(found.path)
-            argv = agent_lookup.start_argv(_argv(kind, found.path, folder, prompt if kind == "claude" else None, resume if kind == "claude" else None), env)
+            argv, later = _launch(kind, found.path, folder, prompt if kind == "claude" else None, resume if kind == "claude" else None, env)
             title = f"{TITLES[kind]} (resumed)" if resume else TITLES[kind]
             session = terminal.open_session(kind, title, str(folder), argv, env, cols, rows, found.path,
                                             sid=sid, prepare=prepare, on_exit=[ended], on_close=[closed])
         except Exception:
             closed()
             raise
+        if later:
+            type_when_ready(session, later)
         return session.describe()

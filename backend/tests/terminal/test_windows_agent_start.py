@@ -155,7 +155,7 @@ def test_an_agent_tab_refused_by_the_command_interpreter_is_answered_as_a_bad_re
     from app.main import app
     from app.services import agent_programs, terminal, window_key
 
-    path = made(tmp_path / "claude.bat", b"@echo off\r\n")
+    path = made(tmp_path / "a&b" / "claude.bat", b"@echo off\r\n")
     found = agent_lookup.Found(program="claude", title="Claude Code", path=str(path), state="runs")
     monkeypatch.setattr(terminal, "available", lambda: True)
     monkeypatch.setattr(agent_programs, "_usable", lambda kind: found)
@@ -164,5 +164,5 @@ def test_an_agent_tab_refused_by_the_command_interpreter_is_answered_as_a_bad_re
     headers = {"content-type": "application/json", window_key.HEADER: window_key.LOCAL_KEY}
     status, _, raw = asyncio.run(asgi_call(app, "POST", "/api/terminal", body, headers))
     assert status == 400
-    assert "standard input or a file" in json.loads(raw)["detail"]
+    assert "The path of this program" in json.loads(raw)["detail"]
     assert list(agent_programs.tabs_root().iterdir()) == []

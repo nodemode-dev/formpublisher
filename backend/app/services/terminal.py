@@ -28,6 +28,7 @@ MIN_COLS, MIN_ROWS = 10, 4
 MAX_COLS, MAX_ROWS = 500, 200
 QUEUE_LIMIT = 2000
 TICKET_SECONDS = 60.0
+PASTE = ("\x1b[200~", "\x1b[201~")
 SECRET_NAMES = ("FORMPUBLISHER_SHELL_PID", "FORMPUBLISHER_DESKTOP")
 
 
@@ -284,6 +285,10 @@ def live_claude() -> Session | None:
 
 def type_into(sid: str, text: str) -> None:
     write(sid, text.replace("\r\n", "\n").replace("\r", "\n") + "\r")
+
+
+def paste_into(sid: str, text: str) -> None:
+    write(sid, PASTE[0] + text.replace("\r\n", "\n").replace("\r", "\n").replace(PASTE[1], "") + PASTE[1] + "\r")
 
 
 def buy_ticket(sid: str) -> str:
