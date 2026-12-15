@@ -18,7 +18,8 @@ import { Home } from './home';
 import './icons-extra';
 import { MenuBar, type MenuDef } from './menu';
 import { stepFor, type StepHost } from './notice-step';
-import { isMacDesktop, MENUS_IN_WINDOW_KEY, menusInWindow, NativeMenus, wantsNativeMenus } from './native-menu';
+import { NativeMenus, wantsNativeMenus } from './native-menu';
+import { titlebarState, useDesktopTitlebar } from './titlebar';
 import { openPackageSheet } from './package-sheet';
 import { runChecks } from './panel';
 import { bindPreferences, openPreferences } from './preferences';
@@ -48,6 +49,7 @@ const hasSelection = (): boolean => {
 };
 
 const desktopWindow = async () => (await import('@tauri-apps/api/window')).getCurrentWindow();
+const linuxDesktop = (): boolean => inTauri() && /Linux/.test(navigator.platform);
 
 const INSTALLS: ReadonlyArray<[string, string]> = [['claude', 'Claude Code'], ['codex', 'Codex'], ['opencode', 'OpenCode'], ['grok', 'Grok Build'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity'], ['ollama', 'Ollama']];
 
@@ -173,11 +175,10 @@ export function installChrome(app: App): Chrome {
     tab('view.console', 'Console', 'terminal', 'console'),
     tab('view.network', 'Network', 'globe', 'network'),
     {
-      id: 'view.menus-in-window', label: 'Menus in Window', group: 'View', menu: 'View', description: 'Keep the menus in the window instead of the macOS menu bar, from the next start', enabled: isMacDesktop, checked: menusInWindow,
-      run: () => {
-        const next = !menusInWindow();
-        try { localStorage.setItem(MENUS_IN_WINDOW_KEY, next ? '1' : '0'); } catch { return; }
-        notice('info', next ? 'The menus stay in the window from the next start.' : 'The menus go to the menu bar from the next start.');
+      id: 'view.desktop-titlebar', label: 'Use the Desktop\'s Titlebar', group: 'View', menu: 'View', description: 'Use the titlebar your Linux desktop draws, with the menus in a row of their own under it', enabled: () => titlebarState()?.setting === true, checked: () => titlebarState()?.desktop === true,
+      run: async () => {
+        const next = await useDesktopTitlebar(titlebarState()?.desktop !== true);
+        notice('info', next.desktop ? 'The desktop\'s titlebar is in use.' : 'FormPublisher\'s own titlebar is in use.');
       },
     },
 
@@ -251,7 +252,7 @@ export function installChrome(app: App): Chrome {
   const menus: MenuDef[] = [
     { label: 'File', items: ['view.home', 'file.templates', '-', 'file.open-zip', 'file.open-folder', 'file.import-formweb', '-', 'file.new-window', 'file.close-tab', '-', 'site.package', 'publish.open', '-', 'app.preferences'] },
     { label: 'Edit', items: ['edit.undo', 'edit.redo', '-', 'edit.cut', 'edit.copy', 'edit.paste', 'edit.select-all'] },
-    { label: 'View', items: ['view.builds', 'view.palette', '-', 'view.theme', { label: 'Density', items: ['view.density-compact', 'view.density-regular', 'view.density-comfortable'] }, ...(isMacDesktop() ? ['view.menus-in-window'] : []), '-', 'view.toggle-routes', 'view.toggle-inspector', 'view.toggle-bottom', 'view.agent-dock', 'view.assistant', '-', 'view.zoom-in', 'view.zoom-out', 'view.actual-size', '-', 'view.problems', 'view.console', 'view.network'] },
+    { label: 'View', items: ['view.builds', 'view.palette', '-', 'view.theme', { label: 'Density', items: ['view.density-compact', 'view.density-regular', 'view.density-comfortable'] }, ...(linuxDesktop() ? ['view.desktop-titlebar'] : []), '-', 'view.toggle-routes', 'view.toggle-inspector', 'view.toggle-bottom', 'view.agent-dock', 'view.assistant', '-', 'view.zoom-in', 'view.zoom-out', 'view.actual-size', '-', 'view.problems', 'view.console', 'view.network'] },
     { label: 'Site', items: ['site.check', 'site.check-deep', '-', 'site.reload-routes', 'site.reveal-folder', '-', 'site.remove'] },
     { label: 'Window', items: ['window.minimize', 'window.maximize', 'window.fullscreen'] },
     { label: 'Help', items: ['help.docs', 'help.hosting', 'help.shortcuts', { label: 'Demos', items: DEMOS.map(demoCommand) }, '-', 'help.about'] },

@@ -16,6 +16,7 @@ import { Preview, routeKey } from './ui/preview';
 import { LayoutState } from './ui/resizers';
 import { RouteList } from './ui/routes';
 import { SiteTabs } from './ui/tabs';
+import { installTitlebar } from './ui/titlebar';
 import { applyTheme, nextToggleTheme, readChoice, setTheme } from './ui/themes';
 import { Toolbar } from './ui/toolbar';
 import { VERSION } from './version';
@@ -33,7 +34,13 @@ const SHELL = `<div class="fp-app">
 <button class="fp-tt-btn fp-dock-btn" type="button" data-act="dock" title="Agent Dock" aria-label="Agent Dock" aria-pressed="false">${icon('terminal', 16)}</button>
 <button class="fp-tt-btn" type="button" data-act="preferences"title="Preferences" aria-label="Preferences">${icon('settings', 16)}</button>
 </div>
+<div class="fp-caption" role="group" aria-label="Window">
+<button class="fp-cap-btn" type="button" data-cap="minimize" title="Minimize" aria-label="Minimize">${icon('winMin', 16)}</button>
+<button class="fp-cap-btn" type="button" data-cap="maximize" title="Maximize" aria-label="Maximize"><span class="fp-cap-max">${icon('winMax', 16)}</span><span class="fp-cap-restore">${icon('winRestore', 16)}</span></button>
+<button class="fp-cap-btn is-close" type="button" data-cap="close" title="Close" aria-label="Close">${icon('winClose', 16)}</button>
+</div>
 </header>
+<div class="fp-edges" aria-hidden="true"><i data-grow="North"></i><i data-grow="South"></i><i data-grow="West"></i><i data-grow="East"></i><i data-grow="NorthWest"></i><i data-grow="NorthEast"></i><i data-grow="SouthWest"></i><i data-grow="SouthEast"></i></div>
 <div class="fp-tabs" role="tablist" aria-label="Open sites"></div>
 <div class="fp-options"><div class="fp-tb-field">${icon('link', 14)}<input class="fp-route-field" aria-label="Route" title="Route" placeholder="No route selected" spellcheck="false" autocomplete="off"></div></div>
 <div class="fp-main">
@@ -164,9 +171,10 @@ export async function startApp(): Promise<App> {
   };
 
   const docTitle = q<HTMLInputElement>(root, '.fp-doc-title');
-  if (document.documentElement.classList.contains('has-overlay-titlebar')) {
+  if (document.documentElement.classList.contains('has-overlay-titlebar') || document.documentElement.classList.contains('has-own-titlebar')) {
     for (const part of [mounts.titlebar, mounts.menubar, mounts.titleTools, docTitle]) part.setAttribute('data-tauri-drag-region', '');
   }
+  installTitlebar(root);
   const stripCount = q(root, '.fp-strip-count');
   const stripEmpty = q(root, '.fp-strip-empty');
   const stageEmpty = q(root, '.fp-stage-empty');

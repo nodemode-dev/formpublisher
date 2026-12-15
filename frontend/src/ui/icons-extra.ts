@@ -30,5 +30,9 @@ Object.assign(ICONS, {
   compare: L('<path d="M9 4.5v15M15 4.5v15"/><path d="M4.5 8.5L9 4.5l4.5 4M10.5 15.5l4.5 4 4.5-4"/>'),
   spark: L('<path d="M12 3.5l1.9 5.2 5.1 1.9-5.1 1.9L12 17.7l-1.9-5.2L5 10.6l5.1-1.9z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>'),
   send: L('<path d="M4.5 12L19.5 5l-4 14-3.5-5.5z"/><path d="M12 13.5l7.5-8.5"/>'),
+  winMin: L('<path d="M6 12.5h12"/>'),
+  winMax: L('<rect x="6.5" y="6.5" width="11" height="11" rx="1"/>'),
+  winRestore: L('<rect x="5.5" y="8.5" width="10" height="10" rx="1"/><path d="M8.5 8.5V6.5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-2"/>'),
+  winClose: L('<path d="M7 7l10 10M17 7L7 17"/>'),
   plug: L('<path d="M9 3.5v5M15 3.5v5M6.5 8.5h11v3a5.5 5.5 0 0 1-11 0z"/><path d="M12 17v3.5"/>'),
 });

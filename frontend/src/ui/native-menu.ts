@@ -3,14 +3,8 @@ import type { Commands } from './commands';
 import { anyDialogOpen } from './dialogs';
 import { itemsOf, type MenuDef, type MenuItem as MenuSpec } from './menu';
 
-export const MENUS_IN_WINDOW_KEY = 'formpublisher.menusInWindow';
-
-export function menusInWindow(): boolean {
-  try { return localStorage.getItem(MENUS_IN_WINDOW_KEY) === '1'; } catch { return false; }
-}
-
 export const isMacDesktop = (): boolean => '__TAURI_INTERNALS__' in window && /Mac/.test(navigator.platform);
-export const wantsNativeMenus = (): boolean => isMacDesktop() && !menusInWindow();
+export const wantsNativeMenus = isMacDesktop;
 
 const NAMES: Record<string, string> = { Mod: 'CmdOrCtrl', Alt: 'Alt', Shift: 'Shift', Ctrl: 'Ctrl', '=': '=', '-': '-', '[': '[', ']': ']', ',': ',', '.': '.', '/': '/', ';': ';', "'": "'", '\\': '\\', '`': '`', Delete: 'Delete', Backspace: 'Backspace', Escape: 'Escape', Enter: 'Enter', Tab: 'Tab', Space: 'Space', Up: 'Up', Down: 'Down', Left: 'Left', Right: 'Right', Home: 'Home', End: 'End', PageUp: 'PageUp', PageDown: 'PageDown' };
 

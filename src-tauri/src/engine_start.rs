@@ -30,6 +30,8 @@ pub const WINDOW_PERMISSIONS: &[&str] = &[
     "core:window:allow-minimize",
     "core:window:allow-toggle-maximize",
     "core:window:allow-start-dragging",
+    "core:window:allow-start-resize-dragging",
+    "core:window:allow-is-maximized",
     "shell:allow-open",
     "dialog:allow-open",
     "dialog:allow-save",
@@ -42,6 +44,8 @@ pub const WINDOW_PERMISSIONS: &[&str] = &[
     "allow-desktop-entry-set",
     "allow-ui-scale-get",
     "allow-ui-scale-set",
+    "allow-titlebar-get",
+    "allow-titlebar-set",
     "core:webview:allow-set-webview-zoom",
 ];
 
