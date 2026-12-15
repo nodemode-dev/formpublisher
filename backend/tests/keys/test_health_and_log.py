@@ -4,7 +4,7 @@ from logging.handlers import RotatingFileHandler
 
 import pytest
 
-from .support import TempKeyring, call, keys_folder, pem_body
+from .support import TempKeyring, call, keys_folder, pem_body, private_pem
 
 
 @pytest.fixture
@@ -91,7 +91,7 @@ def test_engine_log_never_holds_a_private_key_or_window_key(home, engine_log):
     file_handler(engine_log).flush()
     text = engine_log.read_text(encoding="utf-8")
     assert "marker" in text
-    secret = pem_body((keys_folder(home) / f"{made['id']}.pem").read_bytes())
+    secret = pem_body(private_pem(made["id"]))
     for value in (secret[:32], pem_body(exported["pem"].encode())[:32], window_key.LOCAL_KEY, window_key.WINDOW_KEY, "longenough"):
         assert value not in text
 
@@ -109,12 +109,13 @@ def temp_store(tmp_path, monkeypatch):
 
 
 def test_with_a_password_store_the_private_key_goes_there_and_not_to_a_file(home, temp_store):
-    from app.services import keys
+    from app.services import keys, secret_store
 
     _, _, made, _ = call("POST", "/api/keys", {"name": "Stored"})
     assert made["secret"] == "store"
     assert not (keys_folder(home) / f"{made['id']}.pem").exists()
-    stored = temp_store.entries()[f"{keys.SERVICE}\n{made['id']}"]
+    assert not (home / "secrets.sealed").exists()
+    stored = temp_store.entries()[f"{secret_store.APP_ID}\n{keys.secret_name(made['id'])}"]
     assert "PRIVATE KEY" in stored
     _, _, listing, payload = call("GET", "/api/keys", key=None)
     assert listing["keys"][0]["secret"] == "store"
@@ -122,10 +123,14 @@ def test_with_a_password_store_the_private_key_goes_there_and_not_to_a_file(home
 
 
 def test_removing_a_stored_key_clears_it_from_the_password_store(temp_store):
+    from app.services import keys, secret_store
+
     _, _, made, _ = call("POST", "/api/keys", {"name": "Stored"})
-    assert temp_store.entries()
+    name = f"{secret_store.APP_ID}\n{keys.secret_name(made['id'])}"
+    assert name in temp_store.entries()
     assert call("DELETE", f"/api/keys/{made['id']}")[0] == 200
-    assert temp_store.entries() == {}
+    assert name not in temp_store.entries()
+    assert "signing:" not in "".join(temp_store.entries().values())
 
 
 def test_stored_key_exports_to_the_same_public_key(temp_store):
@@ -144,7 +149,7 @@ def test_stored_key_exports_to_the_same_public_key(temp_store):
 def test_file_kept_key_moves_into_a_password_store_once_one_appears(home, monkeypatch, tmp_path):
     import keyring
 
-    from app.services import keys
+    from app.services import keys, secret_store
 
     _, _, made, _ = call("POST", "/api/keys", {"name": "Mover"})
     assert made["secret"] == "file"
@@ -152,10 +157,12 @@ def test_file_kept_key_moves_into_a_password_store_once_one_appears(home, monkey
     (tmp_path / "later").mkdir()
     store = TempKeyring(tmp_path / "later")
     keyring.set_keyring(store.backend)
+    secret_store.reset()
     try:
         assert call("POST", f"/api/keys/{made['id']}/export", {"passphrase": "longenough"})[0] == 200
-        assert f"{keys.SERVICE}\n{made['id']}" in store.entries()
+        assert f"{secret_store.APP_ID}\n{keys.secret_name(made['id'])}" in store.entries()
         assert not (keys_folder(home) / f"{made['id']}.pem").exists()
         assert call("GET", "/api/keys", key=None)[2]["keys"][0]["secret"] == "store"
     finally:
         keyring.set_keyring(previous)
+        secret_store.reset()

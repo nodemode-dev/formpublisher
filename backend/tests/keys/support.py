@@ -54,6 +54,12 @@ def keys_folder(home: Path) -> Path:
     return home / "keys"
 
 
+def private_pem(key_id: str) -> bytes:
+    from app.services import keys, secret_store
+
+    return secret_store.store().get(keys.secret_name(key_id)).encode("ascii")
+
+
 def host_call(method: str, path: str, headers: dict | None = None, host: str | None = None):
     from app.host import app as host_app
     from app.services import paths

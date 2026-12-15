@@ -1,9 +1,8 @@
 import base64
 import hashlib
-import json
+import logging
 import os
 import re
-import secrets
 import threading
 from pathlib import Path
 
@@ -11,17 +10,23 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 
-from app.services import intake, package, paths, trash
+from app.services import intake, package, paths, secret_store, trash
 from app.services.bus import bus
+from app.services.form_secrets import SecretsError
 
 KEY_ID_RE = re.compile(r"^[0-9a-f]{16}$")
 WRONG_PASSPHRASE = "The passphrase does not unlock this key."
-SERVICE = "FormPublisher signing key"
+LEGACY_SERVICE = "FormPublisher signing key"
 STORE_SILENT = "The system password store did not answer; unlock it and try again."
 _lock = threading.RLock()
+log = logging.getLogger("formpublisher.keys")
 
 
-def _store():
+def secret_name(key_id: str) -> str:
+    return f"signing:{key_id}"
+
+
+def _legacy_store():
     try:
         import keyring
         from keyring.backends import fail, null
@@ -63,6 +68,10 @@ def _kept(row: dict) -> str:
     if "secret" not in row:
         return "file" if isinstance(row.get("id"), str) and _pem_path(row["id"]).is_file() else "none"
     return row["secret"] if row["secret"] in ("store", "file") else "none"
+
+
+def _unusable(exc: SecretsError) -> intake.IntakeError:
+    return _error(f"Saved signing keys cannot be used: {exc}.", 409, "store-unavailable")
 
 
 def _public_view(row: dict) -> dict:
@@ -115,32 +124,12 @@ def _pem_path(key_id: str) -> Path:
     return paths.keys_dir() / f"{key_id}.pem"
 
 
-def _write_private_file(key_id: str, pem: bytes) -> None:
-    target = _pem_path(key_id)
-    tmp = target.with_name(target.name + ".tmp")
-    tmp.unlink(missing_ok=True)
-    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    with os.fdopen(fd, "wb") as handle:
-        handle.write(pem)
-    os.chmod(tmp, 0o600)
-    os.replace(tmp, target)
-
-
-def _store_put(kr, key_id: str, pem: bytes) -> bool:
-    text = pem.decode("ascii")
-    try:
-        kr.set_password(SERVICE, key_id, text)
-        return kr.get_password(SERVICE, key_id) == text
-    except Exception:
-        return False
-
-
 def _keep_secret(key_id: str, pem: bytes) -> str:
-    kr = _store()
-    if kr is not None and _store_put(kr, key_id, pem):
-        return "store"
-    _write_private_file(key_id, pem)
-    return "file"
+    try:
+        secret_store.store().set(secret_name(key_id), pem.decode("ascii"))
+        return secret_store.kept()
+    except SecretsError as exc:
+        raise _unusable(exc) from None
 
 
 def _set_secret(key_id: str, kept: str) -> None:
@@ -151,50 +140,89 @@ def _set_secret(key_id: str, kept: str) -> None:
     _save(rows)
 
 
-def _read_secret(row: dict) -> bytes:
+def _seal_plain(row: dict) -> None:
     key_id = row["id"]
     pem = _pem_path(key_id)
-    if _kept(row) == "store":
-        kr = _store()
-        value, answered = None, False
-        if kr is not None:
+    if not pem.is_file():
+        return
+    try:
+        secret_store.store().migrate_plain(secret_name(key_id), pem.read_text(encoding="ascii"))
+    except SecretsError as exc:
+        raise _unusable(exc) from None
+    except (OSError, UnicodeDecodeError) as exc:
+        raise _error(f"The old key file {pem.name} cannot be read ({type(exc).__name__}); it was left as it is.", 409, "store-unavailable") from None
+    pem.unlink(missing_ok=True)
+    _set_secret(key_id, secret_store.kept())
+
+
+def _move_old_entry(row: dict) -> None:
+    key_id = row["id"]
+    old = _legacy_store()
+    if old is None:
+        return
+    try:
+        value = old.get_password(LEGACY_SERVICE, key_id)
+    except Exception:
+        return
+    if not value:
+        return
+    try:
+        secret_store.store().migrate_plain(secret_name(key_id), value)
+    except SecretsError as exc:
+        raise _unusable(exc) from None
+    try:
+        old.delete_password(LEGACY_SERVICE, key_id)
+    except Exception:
+        log.warning("signing key %s was moved but its old password store entry could not be removed", key_id)
+
+
+def seal_legacy_keys() -> list[str]:
+    problems = []
+    with _lock:
+        for row in _load():
+            if not isinstance(row.get("id"), str) or not KEY_ID_RE.match(row["id"]) or not _pem_path(row["id"]).is_file():
+                continue
             try:
-                value, answered = kr.get_password(SERVICE, key_id), True
-            except Exception:
-                value = None
-        if value:
-            return value.encode("ascii")
-        if pem.is_file():
-            _set_secret(key_id, "file")
-            return pem.read_bytes()
-        if not answered:
-            raise _error(STORE_SILENT, 409, "store-unavailable")
-        raise _error("The system password store has no private key for this key.", 404, "key-missing")
-    if ("secret" in row and row["secret"] is None) or not pem.is_file():
+                _seal_plain(row)
+            except intake.IntakeError as exc:
+                problems.append(exc.message)
+                log.error("signing key %s: %s", row["id"], exc.message)
+    return problems
+
+
+def _read_secret(row: dict) -> bytes:
+    key_id = row["id"]
+    if _kept(row) == "none":
         raise _error("This key can verify but not sign: it has no private key here.", 409, "key-public")
-    data = pem.read_bytes()
-    kr = _store()
-    if kr is not None and _store_put(kr, key_id, data):
-        _set_secret(key_id, "store")
-        pem.unlink(missing_ok=True)
-    elif row.get("secret") != "file":
-        os.chmod(pem, 0o600)
-        _set_secret(key_id, "file")
-    return data
+    _seal_plain(row)
+    _move_old_entry(row)
+    try:
+        value = secret_store.store().get(secret_name(key_id))
+        kept = secret_store.kept()
+    except SecretsError as exc:
+        raise _unusable(exc) from None
+    if not value:
+        if row.get("secret") == "store":
+            raise _error("The system password store has no private key for this key.", 404, "key-missing")
+        raise _error("This key can verify but not sign: its private key is not in the encrypted file.", 404, "key-missing")
+    if row.get("secret") != kept:
+        _set_secret(key_id, kept)
+    return value.encode("ascii")
 
 
 def _forget_secret(row: dict) -> None:
     key_id = row["id"]
-    kr = _store()
-    if kr is not None:
+    try:
+        secret_store.store().delete(secret_name(key_id))
+    except SecretsError as exc:
+        raise _unusable(exc) from None
+    old = _legacy_store()
+    if old is not None:
         try:
-            if kr.get_password(SERVICE, key_id) is not None:
-                kr.delete_password(SERVICE, key_id)
+            if old.get_password(LEGACY_SERVICE, key_id) is not None:
+                old.delete_password(LEGACY_SERVICE, key_id)
         except Exception as exc:
-            if _kept(row) == "store":
-                raise _error(STORE_SILENT, 409, "store-unavailable") from exc
-    elif _kept(row) == "store":
-        raise _error(STORE_SILENT, 409, "store-unavailable")
+            raise _error(STORE_SILENT, 409, "store-unavailable") from exc
     _pem_path(key_id).unlink(missing_ok=True)
 
 

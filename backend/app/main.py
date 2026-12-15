@@ -70,7 +70,9 @@ class LocalAccess:
 async def lifespan(app: FastAPI):
     bus.attach(asyncio.get_running_loop())
     paths.ensure_layout()
-    from app.services import deep, inbox, terminal
+    from app.services import deep, inbox, keys, terminal
+
+    keys.seal_legacy_keys()
 
     deep.attach(asyncio.get_running_loop())
     terminal.bind(asyncio.get_running_loop())
