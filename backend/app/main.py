@@ -21,6 +21,7 @@ from app.services.codes import default_code
 from app.services.compile import CompileError
 from app.services.formweb import FormwebError
 from app.services.intake import IntakeError
+from app.services.providers import ProviderError
 
 log = logging.getLogger("formpublisher")
 CORE = ("health", "settings", "sites", "live")
@@ -115,6 +116,11 @@ async def formweb_error(_request: Request, exc: FormwebError):
 
 @app.exception_handler(CompileError)
 async def compile_error(_request: Request, exc: CompileError):
+    return JSONResponse({"detail": exc.message, "code": exc.code}, status_code=exc.status)
+
+
+@app.exception_handler(ProviderError)
+async def provider_error(_request: Request, exc: ProviderError):
     return JSONResponse({"detail": exc.message, "code": exc.code}, status_code=exc.status)
 
 
