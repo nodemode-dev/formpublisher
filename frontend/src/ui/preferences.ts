@@ -11,12 +11,13 @@ import { raiseDialog } from './key-transfer';
 import { ChecksPanel, checksPanelHtml } from './prefs-checks';
 import { KeysPanel, keysPanelHtml } from './prefs-keys';
 import { bindNotices, noticesHtml } from './prefs-notices';
+import { ProvidersPanel, providersPanelHtml } from './prefs-providers';
 import { PrefsShell } from './prefs-shell';
 import { reservePrefs } from './reserve';
 import { readScale, setScale, syncScale, UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS } from './ui-scale';
 import { DEFAULT_ACCENT, PREVIOUS_DEFAULT_ACCENT, applyDensity, applyTheme, readChoice, readDensity, saveChoice, setAccent, setTheme, THEMES, type Density } from './themes';
 
-export type PrefsSection = 'general' | 'interface' | 'formweb' | 'checks' | 'keys' | 'about';
+export type PrefsSection = 'general' | 'interface' | 'formweb' | 'checks' | 'keys' | 'providers' | 'about';
 
 const SECTIONS: Array<[PrefsSection, string, string]> = [
   ['general', 'General', 'settings'],
@@ -24,6 +25,7 @@ const SECTIONS: Array<[PrefsSection, string, string]> = [
   ['formweb', 'FormWeb', 'link'],
   ['checks', 'Checks', 'shield'],
   ['keys', 'Signing keys', 'key'],
+  ['providers', 'Providers', 'spark'],
   ['about', 'About', 'info'],
 ];
 
@@ -73,6 +75,7 @@ export class Preferences extends Dialog {
   private readonly autoBuild: HTMLInputElement;
   private readonly checks: ChecksPanel;
   private readonly keys: KeysPanel;
+  private readonly providers: ProvidersPanel;
   private saved = '';
 
   constructor(private readonly app: App) {
@@ -121,6 +124,7 @@ export class Preferences extends Dialog {
 </div></section>
 <section class="fp-prefs-page fp-prefs-sec" role="tabpanel" data-section="checks"><div class="fp-prefs-secbody">${checksPanelHtml()}</div></section>
 <section class="fp-prefs-page fp-prefs-sec" role="tabpanel" data-section="keys"><div class="fp-prefs-secbody">${keysPanelHtml()}</div></section>
+<section class="fp-prefs-page fp-prefs-sec" role="tabpanel" data-section="providers"><div class="fp-prefs-secbody">${providersPanelHtml()}</div></section>
 <section class="fp-prefs-page fp-prefs-sec" role="tabpanel" data-section="about"><div class="fp-prefs-secbody">
 <section class="fp-prefs-group">
 <div class="fp-about-name" translate="no">formpublisher</div>
@@ -155,6 +159,7 @@ ${noticesHtml()}
     this.autoBuild = q<HTMLInputElement>(root, '[data-ctl="auto-build"]');
     this.checks = new ChecksPanel(q(root, '.fp-prefs-sec[data-section="checks"]'));
     this.keys = new KeysPanel(q(root, '.fp-prefs-sec[data-section="keys"]'), () => this.isOpen);
+    this.providers = new ProvidersPanel(q(root, '.fp-prefs-sec[data-section="providers"]'), () => this.isOpen);
     this.autoCheck.addEventListener('change', () => { void this.saveFlag('receive.autoCheck', this.autoCheck); });
     this.autoBuild.addEventListener('change', () => { void this.saveFlag('receive.autoBuild', this.autoBuild); });
     const entryGroup = q(root, '[data-group="desktop-entry"]');
@@ -221,6 +226,7 @@ ${noticesHtml()}
     this.shell.draw();
     void this.loadFormWeb();
     this.keys.shown();
+    this.providers.shown();
   }
 
   private sync(): void {

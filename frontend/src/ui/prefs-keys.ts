@@ -5,7 +5,7 @@ import { el, patchList, q, setAttr, setClass, setDisabled, setHidden, setText } 
 import { icon } from './icons';
 import { confirmRemoveKey, exportKeyDialog, importKeyDialog } from './key-transfer';
 
-export const KEPT: Record<KeySecret, string> = { store: 'Password store', file: 'Private file', none: 'Verify only' };
+export const KEPT: Record<KeySecret, string> = { store: 'Password store', file: 'Encrypted file', none: 'Verify only' };
 
 type Tone = '' | 'ok' | 'error';
 

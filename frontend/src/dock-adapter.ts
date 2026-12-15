@@ -2,6 +2,9 @@ import { ApiError } from './api';
 import type { DockAdapter, DockAgentStatus, DockChannel, DockKind, DockTerminal, PtyKind } from './dock/adapter';
 import type { DockState } from './dock/state';
 import { t } from './i18n';
+import { ASSISTANT_LABEL, mountAssistant } from './ui/assistant';
+import type { Commands } from './ui/commands';
+import { icon } from './ui/icons';
 
 export type OwnKind = 'antigravity' | 'grok';
 type Offered = DockKind | OwnKind;
@@ -23,6 +26,8 @@ export interface DockHost {
   chordLabel(): string;
   passKey(event: KeyboardEvent): boolean;
   openSettings(): void;
+  openProviders(): void;
+  commands(): Commands;
   tabsChanged(): void;
 }
 
@@ -124,6 +129,7 @@ function socketChannel(socket: WebSocket): DockChannel {
 
 export function formpublisherDock(host: DockHost): DockAdapter<OwnKind> {
   void listing(host).catch(() => undefined);
+  const assistantTab = { id: 'assistant', label: t(ASSISTANT_LABEL), icon: icon('spark', 14), mount: (box: HTMLElement) => mountAssistant(box, host.commands(), () => host.openProviders()) };
   return {
     words: { ...WORDS, example: t(EXAMPLE), lead: 'Ask Claude Code to work on your site in the line below.' },
     strings: { empty: 'No terminal is open. Start a shell with the plus button, or Claude Code with the agent button.' },
@@ -136,7 +142,7 @@ export function formpublisherDock(host: DockHost): DockAdapter<OwnKind> {
     isDockChord: (e) => host.isChord(e),
     chordLabel: () => host.chordLabel(),
     passKey: (e) => host.passKey(e),
-    tabs: () => ({ builtin: [...offered] }),
+    tabs: () => ({ builtin: [...offered], own: [assistantTab] }),
     classes: { iconButton: 'fp-icon-btn', button: 'fp-btn fp-btn-sm', primaryButton: 'fp-btn-primary', input: 'fp-input', select: 'fp-select', note: 'fp-note' },
     t: (_key, english) => t(english.replace(/\{(app|noun|start)\}/g, (_m, name: 'app' | 'noun' | 'start') => WORDS[name])),
     onTheme: (handler) => { document.addEventListener('fp:ui-settings-changed', handler); },
