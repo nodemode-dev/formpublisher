@@ -1,0 +1,17 @@
+html.fp-form-tablet, html.fp-form-phone { --ctl-sm: 32px; --ctl-md: 36px; --ctl: 40px; --ctl-lg: 44px; --ctl-xl: 48px; --cv-titlebar-h: 48px; --cv-tabs-h: 40px; --cv-options-h: 48px; --cv-status-h: 32px; }
+.is-android .fp-menubar { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; touch-action: pan-x; }
+.is-android .fp-menubar::-webkit-scrollbar { display: none; }
+.is-android .fp-menu-btn { flex: none; }
+.is-android [data-act="open-folder"] { display: none; }
+.fp-form-tablet .fp-menu-btn, .fp-form-phone .fp-menu-btn { padding: 0 var(--space-3); font-size: var(--fs-13); }
+.fp-form-tablet .fp-tt-btn, .fp-form-phone .fp-tt-btn { min-width: var(--ctl); min-height: var(--ctl); }
+.fp-form-phone .fp-titlebar { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--space-2); padding: 0 var(--space-2); }
+.fp-form-phone .fp-brand-name, .fp-form-phone .fp-doc-title { display: none; }
+.fp-form-phone .fp-title-tools { gap: var(--space-1); }
+.fp-form-phone .fp-main, .fp-form-phone .fp-app.is-strip-hidden .fp-main, .fp-form-phone .fp-app.is-props-hidden .fp-main { grid-template-columns: 0 0 minmax(0, 1fr) 0 0; }
+.fp-form-phone .fp-resizer { display: none; }
+.fp-form-phone .fp-main > .fp-strip-col { position: absolute; top: 0; bottom: 0; left: 0; z-index: var(--z-chrome); width: var(--fp-strip-w); max-width: 85vw; box-shadow: var(--shadow-lg); }
+.fp-form-phone .fp-main > .fp-props-col { position: absolute; top: 0; bottom: 0; right: 0; z-index: var(--z-chrome); width: var(--fp-props-w); max-width: 85vw; box-shadow: var(--shadow-lg); }
+.fp-form-phone .fp-main > .fp-strip-hide { left: min(var(--fp-strip-w), 85vw); z-index: var(--z-chrome); }
+.fp-form-phone .fp-main > .fp-props-hide { right: min(var(--fp-props-w), 85vw); z-index: var(--z-chrome); }
+.fp-form-phone .fp-options { padding: 0 var(--space-2); }

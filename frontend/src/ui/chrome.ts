@@ -11,6 +11,7 @@ import { anyDialogOpen, confirmAction } from './dialogs';
 import { Dock } from '../dock/dock';
 import { formpublisherDock, type OwnKind } from '../dock-adapter';
 import { t } from '../i18n';
+import { onAndroid } from './android';
 import { ASSISTANT_LABEL } from './assistant';
 import { inTauri, q, setAttr, setClass } from './dom';
 import { setLibraryOpener } from './builds';
@@ -246,6 +247,9 @@ export function installChrome(app: App): Chrome {
   );
 
   commands.add(...demoCommands(app, engineUp));
+  if (onAndroid()) {
+    for (const id of ['file.new-window', 'file.open-folder', 'site.reveal-folder', 'window.minimize', 'window.maximize', ...INSTALLS.map(([kind]) => `view.install-${kind}`)]) commands.remove(id);
+  }
 
   commands.onError = (_cmd, error) => notice('error', error instanceof Error && error.message ? error.message : 'Request failed');
 

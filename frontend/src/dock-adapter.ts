@@ -2,7 +2,10 @@ import { ApiError } from './api';
 import type { DockAdapter, DockAgentStatus, DockChannel, DockKind, DockTerminal, PtyKind } from './dock/adapter';
 import type { DockState } from './dock/state';
 import { t } from './i18n';
+import { onAndroid } from './ui/android';
 import { ASSISTANT_LABEL, mountAssistant } from './ui/assistant';
+import { mountOllama, OLLAMA_LABEL } from './ui/dock-ollama';
+import { mountTermux, TERMUX_LABEL } from './ui/dock-termux';
 import type { Commands } from './ui/commands';
 import { icon } from './ui/icons';
 
@@ -130,8 +133,11 @@ function socketChannel(socket: WebSocket): DockChannel {
 }
 
 export function formpublisherDock(host: DockHost): DockAdapter<OwnKind> {
-  void listing(host).catch(() => undefined);
+  const android = onAndroid();
+  if (!android) void listing(host).catch(() => undefined);
   const assistantTab = { id: 'assistant', label: t(ASSISTANT_LABEL), icon: icon('spark', 14), mount: (box: HTMLElement) => mountAssistant(box, host.commands(), () => host.openProviders()) };
+  const termuxTab = { id: 'termux', label: t(TERMUX_LABEL), icon: icon('terminal', 14), mount: mountTermux };
+  const ollamaTab = { id: 'ollama', label: t(OLLAMA_LABEL), icon: icon('plug', 14), mount: (box: HTMLElement) => mountOllama(box, () => host.openProviders()) };
   return {
     words: { ...WORDS, example: t(EXAMPLE), lead: 'Ask Claude Code to work on your site in the line below.' },
     strings: {
@@ -149,7 +155,7 @@ export function formpublisherDock(host: DockHost): DockAdapter<OwnKind> {
     isDockChord: (e) => host.isChord(e),
     chordLabel: () => host.chordLabel(),
     passKey: (e) => host.passKey(e),
-    tabs: () => ({ builtin: [...offered], own: [assistantTab] }),
+    tabs: () => (android ? { builtin: [], own: [assistantTab, termuxTab, ollamaTab] } : { builtin: [...offered], own: [assistantTab] }),
     classes: { iconButton: 'fp-icon-btn', button: 'fp-btn fp-btn-sm', primaryButton: 'fp-btn-primary', input: 'fp-input', select: 'fp-select', note: 'fp-note' },
     t: (_key, english) => t(english.replace(/\{(app|noun|start)\}/g, (_m, name: 'app' | 'noun' | 'start') => WORDS[name])),
     onTheme: (handler) => { document.addEventListener('fp:ui-settings-changed', handler); },
@@ -189,6 +195,7 @@ export function formpublisherDock(host: DockHost): DockAdapter<OwnKind> {
     },
     install: async (kind, o) => record(await call<RawTerminal>('/api/agent-programs/install', 'POST', { kind, cols: o.cols, rows: o.rows })),
     agentStatus: async () => {
+      if (android) return null;
       let said: unknown;
       try { said = await call<unknown>('/api/agent-programs'); } catch { return null; }
       if (!isObj(said)) return null;
