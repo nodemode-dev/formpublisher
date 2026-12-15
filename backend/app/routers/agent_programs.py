@@ -11,7 +11,7 @@ router = APIRouter(prefix="/api/agent-programs", tags=["terminal"])
 
 
 class InstallBody(BaseModel):
-    kind: Literal["claude", "codex", "cursor", "antigravity", "grok"]
+    kind: Literal["claude", "codex", "cursor", "antigravity", "grok", "opencode", "ollama"]
     cols: int = 100
     rows: int = 30
 

@@ -49,7 +49,7 @@ const hasSelection = (): boolean => {
 
 const desktopWindow = async () => (await import('@tauri-apps/api/window')).getCurrentWindow();
 
-const INSTALLS: ReadonlyArray<[string, string]> = [['claude', 'Claude Code'], ['codex', 'Codex'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity'], ['grok', 'Grok']];
+const INSTALLS: ReadonlyArray<[string, string]> = [['claude', 'Claude Code'], ['codex', 'Codex'], ['opencode', 'OpenCode'], ['grok', 'Grok Build'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity'], ['ollama', 'Ollama']];
 
 export function installChrome(app: App): Chrome {
   const commands = new Commands();

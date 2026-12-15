@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""./formpublisher agents: driving FormPublisher in plain language with Claude Code, Codex, Cursor and Antigravity.
+"""./formpublisher agents: driving FormPublisher in plain language with Claude Code, Codex, Cursor, Antigravity and OpenCode.
 
-  install [--user] [--dry-run] [claude|codex|cursor|antigravity ...]
-                            set the four up for this user account (all by default; --user says so): the formpublisher MCP server
+  install [--user] [--dry-run] [claude|codex|cursor|antigravity|opencode ...]
+                            set the five up for this user account (all by default; --user says so): the formpublisher MCP server
                             (./formpublisher mcp at this folder's absolute path, or the engine program itself in an installed app),
                             the formMCP hub when it is installed, and every skill that teaches an agent (the skillset for changing
                             FormPublisher's own code stays in the repository); Antigravity gets the MCP servers only, in
-                            ~/.gemini/config/mcp_config.json; files are backed up before changing and running it again changes nothing
-  status                    what this computer has: the four clients, which servers and skills each one has, and formMCP
+                            ~/.gemini/config/mcp_config.json, and OpenCode gets them under mcp in ~/.config/opencode/opencode.json;
+                            files are backed up before changing and running it again changes nothing
+  status                    what this computer has: the five clients, which servers and skills each one has, and formMCP
   sync [--check]            write docs/mcp-tools.json (the MCP tools and the command line's commands), mirror every skill under
                             .claude/skills to .agents/skills, check the skill files against the upload gates and check the tool and
                             command counts the documents state; --check changes nothing and exits 1 when anything drifted or fails (for CI)
@@ -33,7 +34,8 @@ elif os.name == "nt":
 else:
     LAUNCH, ARGS = str(ROOT / "formpublisher"), ["mcp"]
 EMOJI = re.compile("[" + "-".join(chr(c) for c in (0x1F000, 0x1FAFF)) + chr(0x2600) + "-" + chr(0x27BF) + chr(0x2B00) + "-" + chr(0x2BFF) + chr(0xFE0F) + chr(0x200D) + "]")
-CLIENTS = ("claude", "codex", "cursor", "antigravity")
+CLIENTS = ("claude", "codex", "cursor", "antigravity", "opencode")
+OPENCODE_SCHEMA = "https://opencode.ai/config.json"
 ASK_SECONDS = 30
 TOOLS_FILE = ROOT / "docs" / "mcp-tools.json"
 COUNTED = ("README.md", "docs/MANUAL.md", "AGENTS.md", "CLAUDE.md", ".docs/wiki/*.md", ".claude/skills/**/SKILL.md")
@@ -391,6 +393,49 @@ def install_antigravity(home: Path, dry: bool, said: list) -> None:
     said.append("  skills: Antigravity gets the MCP servers only")
 
 
+def opencode_config(home: Path) -> Path:
+    base = Path(os.environ["XDG_CONFIG_HOME"]) if os.environ.get("XDG_CONFIG_HOME") else home / ".config"
+    return base / "opencode" / "opencode.json"
+
+
+def _opencode_ours(entry: object, cmd: str, args: list) -> bool:
+    return isinstance(entry, dict) and isinstance(entry.get("command"), list) and entry["command"][1:] == args and Path(str(entry["command"][0] if entry["command"] else "")).name == Path(cmd).name
+
+
+def install_opencode(home: Path, dry: bool, said: list) -> None:
+    said.append("OpenCode:")
+    cfg = opencode_config(home)
+    try:
+        data = json.loads(cfg.read_text(encoding="utf-8") or "{}") if cfg.exists() else {}
+    except ValueError:
+        data = None
+    if not isinstance(data, dict) or not isinstance(data.get("mcp", {}), dict):
+        said.append(f"  {cfg} is not an OpenCode configuration FormPublisher can read; left alone")
+        return
+    changed = False
+    for name, (cmd, args) in servers().items():
+        entry = {"type": "local", "command": [cmd, *args], "enabled": True}
+        have = data.get("mcp", {}).get(name)
+        if have == entry:
+            said.append(f"  MCP server {name} already in {cfg}")
+            continue
+        if have is not None and not _opencode_ours(have, cmd, args):
+            said.append(f"  {cfg} has a server named {name} that FormPublisher did not write; left alone")
+            continue
+        said.append(f"  MCP server {name} -> {cfg}")
+        data.setdefault("$schema", OPENCODE_SCHEMA)
+        data.setdefault("mcp", {})[name] = entry
+        changed = True
+    if changed and not dry:
+        _backup(cfg, dry)
+        cfg.parent.mkdir(parents=True, exist_ok=True)
+        part = cfg.with_name(cfg.name + f".part-{os.getpid()}")
+        part.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        os.replace(part, cfg)
+    _hub_note(said)
+    _copy_skills(home / ".agents" / "skills", dry, said)
+
+
 def _installed_skills(root: Path) -> int:
     return sum(1 for n in user_skills() if (root / n).is_dir() and _files(root / n) == _files(SKILLS / n))
 
@@ -441,6 +486,20 @@ def status() -> int:
         got = (held.get("mcpServers") or {}).get(name)
         print(f"  MCP {name}: {'set' if got == {'command': want[name][0], 'args': want[name][1]} else 'set to another command' if got else 'not set'} in {agy}")
     print("  skills: none (Antigravity gets the MCP servers only)")
+    oc = opencode_config(home)
+    try:
+        kept = json.loads(oc.read_text(encoding="utf-8") or "{}") if oc.exists() else {}
+    except ValueError:
+        kept = None
+    print("OpenCode:")
+    print(f"  program: {shutil.which('opencode') or 'not installed (https://opencode.ai)'}")
+    for name in want:
+        if not isinstance(kept, dict):
+            print(f"  MCP {name}: unknown, {oc} is not readable JSON")
+            continue
+        got = (kept.get("mcp") or {}).get(name)
+        print(f"  MCP {name}: {'set' if got == {'type': 'local', 'command': [want[name][0], *want[name][1]], 'enabled': True} else 'set to another command' if got else 'not set'} in {oc}")
+    print("  skills: OpenCode reads ~/.agents/skills, counted above")
     if (ROOT / ".mcp.json").is_file():
         print("This repository's own configuration (.mcp.json, .codex/config.toml, .cursor/mcp.json) is used when an agent starts in this folder.")
     return 0
@@ -462,11 +521,11 @@ def main(argv: list[str]) -> int:
         which = [a for a in rest if not a.startswith("--")] or list(CLIENTS)
         bad = [w for w in which if w not in CLIENTS]
         if bad:
-            print(f"agents: unknown client {', '.join(bad)} (claude, codex, cursor or antigravity)", file=sys.stderr)
+            print(f"agents: unknown client {', '.join(bad)} (claude, codex, cursor, antigravity or opencode)", file=sys.stderr)
             return 2
         home, said = Path(os.environ.get("HOME", str(Path.home()))), []
         for w in which:
-            {"claude": install_claude, "codex": install_codex, "cursor": install_cursor, "antigravity": install_antigravity}[w](home, dry, said)
+            {"claude": install_claude, "codex": install_codex, "cursor": install_cursor, "antigravity": install_antigravity, "opencode": install_opencode}[w](home, dry, said)
         print(("Would do (dry run):\n" if dry else "") + "\n".join(said))
         if not dry:
             print("\nRestart the clients. Then ask for a site import, for example: import the site open in FormWeb and list its routes.")
