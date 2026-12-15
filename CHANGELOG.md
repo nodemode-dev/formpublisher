@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.14.0 · 2026-12-15
+
+### Added
+
+- FormPublisher for Android, on Android 14 and newer (64-bit Arm): the same window and engine as the desktop app, laid out for a desktop-class window with a mouse, a tablet or a phone, with the whole menu row on every form factor. Open or share a `.zip`, `.fweb` or `.fpub` to FormPublisher to import it, and downloads go through Android's save sheet. Terminal tabs, deep checks and Open Folder stay on the desktop and say so.
+- On Android the agent dock has a Termux agents tab: Claude Code, Codex, OpenCode and Grok Build run inside Termux, and the tab lists the ones Termux has or shows the two setup steps. An Ollama tab reaches Ollama by its address.
+- Preferences > Providers: OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama, LM Studio and your own OpenAI-compatible addresses, each with its model (typed or picked from List Models) and its key.
+- The Assistant, a tab of the agent dock and View > Assistant: ask in words and it runs FormPublisher's own commands through the provider you chose. It is off until you turn it on in Preferences > Providers.
+- OpenCode and Ollama in the agent dock, its More agents menu and the Install commands. An OpenCode tab reaches FormPublisher's tools; an Ollama tab runs the model chosen for Ollama in Preferences. `./formpublisher agents install` sets up OpenCode too.
+- On Linux and Windows FormPublisher draws its own titlebar with the menus, the site's name, minimise, maximise or restore and close, drag, double-click and resize edges. On Linux, Use the Desktop's Titlebar (Preferences > General and View) gives the titlebar back to your desktop.
+- The new words are in all 26 languages.
+
+### Changed
+
+- Grok is shown as Grok Build.
+- Signing keys and provider keys are kept in the system password store, or, where there is none, in an encrypted file readable only by you whose key is kept apart from it. A key from an earlier version kept as a plain `.pem` file is sealed and the plain file removed. The Signing keys panel says Encrypted file where it said Private file.
+- On macOS the menus are always in the menu bar at the top of the screen; Menus in Window is gone.
+
+### Fixed
+
+- A key store that cannot be opened is reported with its reason and is never read as empty or overwritten.
+- Not run for this version: the Android app was not built or run on a device here, the titlebar was not tried on a real Linux or Windows desktop, and no language model was called with a key.
+
 ## 0.13.0 · 2026-12-11
 
 ### Added
