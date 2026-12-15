@@ -32,7 +32,7 @@ This file is the human list: what each component is and why it is there. The ful
 | pywin32 312 (Windows only) | brought in by mcp for its process handling on Windows | PSF-2.0 |
 | httpx2 2.16.0, with httpcore2 2.16.0 and truststore 0.10.5 (the system's certificate store) | the engine's read-only calls to a running FormWeb; fetching the template list; reading the person's public site in the live-site check | BSD-3-Clause (httpx2, httpcore2); MIT (truststore) |
 | cryptography 50.0.2, with cffi 2.1.1 and pycparser 3.12 | Ed25519 keys, signatures and passphrase encryption of private keys; reading the certificate a site presents in the live-site check | Apache-2.0 OR BSD-3-Clause (cryptography); MIT-0 (cffi); BSD-3-Clause (pycparser) |
-| keyring 25.7.0 | keeps each signing key's private half in the system password store (macOS Keychain, Windows Credential Manager, Secret Service on Linux) | MIT |
+| keyring 25.7.0 | keeps each signing key's private half and each language model provider key in the system password store (macOS Keychain, Windows Credential Manager, Secret Service on Linux); cryptography's AES-GCM seals them where there is none | MIT |
 | jaraco.classes 3.4.0, jaraco.context 6.1.2, jaraco.functools 4.6.0, more-itertools 11.2.1 | brought in by keyring | MIT |
 | SecretStorage 3.5.0 and jeepney 0.9.0 (Linux only) | keyring's way to the Secret Service over D-Bus | BSD-3-Clause (SecretStorage), MIT (jeepney) |
 | pywin32-ctypes 0.2.3 (Windows only) | keyring's way to Credential Manager | BSD-3-Clause |
@@ -53,6 +53,17 @@ The Python rows are every distribution in `backend/requirements.lock` except the
 ## Desktop shell: crates under other licences
 
 The rows above name the crates `src-tauri/Cargo.toml` asks for, at the versions `src-tauri/Cargo.lock` pins. The lock pins 466 packages in all: the others are transitive, come with the direct ones and keep their own licences, as each crate's `Cargo.toml` states. Tauri links its own dependencies unedited (no `[patch]`, no vendored copy), some under MPL-2.0 or LGPL-2.1-or-later terms as their crates state. The Linux bundles use the system's WebKitGTK, GTK and GLib (LGPL-2.1-or-later) as shared libraries.
+
+## Shipped in the Android app
+
+The Android APK carries the engine's Python packages listed in `backend/requirements_android.txt` (the rows above where they ship on the desktop too, with cryptography 42.0.8 and cffi 1.17.1 from Chaquopy's repository), the window's JavaScript, and formweb-core built for `aarch64-linux-android` as its own program. `setup/notices_android.py` writes the APK's own THIRD-PARTY-NOTICES.txt on every build, with the texts kept in `legal/android/` for what publishes none.
+
+| Component | Why | Licence |
+| --- | --- | --- |
+| Chaquopy 17.2.0 | embeds Python 3.13 and runs the engine inside the app | MIT |
+| CPython 3.13, with the OpenSSL 3, SQLite 3, bzip2 1.0.8 and XZ Utils 5.4.6 its Android build links | the engine's runtime | PSF-2.0; Apache-2.0 (OpenSSL); public domain (SQLite); bzip2-1.0.6; 0BSD (XZ Utils) |
+| AndroidX AppCompat, Activity, Core and WebKit | the app shell and its WebView | Apache-2.0 |
+| Kotlin standard library 2.2.21 | the app shell is written in Kotlin | Apache-2.0 |
 
 ## Build and development only (not shipped)
 

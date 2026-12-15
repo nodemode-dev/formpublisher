@@ -230,3 +230,10 @@ The AppImage carries libwayland-client, -cursor, -egl and -server from the build
 - logged: v0.13.0 · 2026-12-11
 
 `ui_scale.rs` is the family's file: the scale (0.5 to 2) is `ui-scale.json` in the app's config folder, `ui_scale_set` writes it and zooms every open web view, `ui_scale_get` reads it. Both window builders call `ui_scale::apply` at the start of `on_page_load`, before the traffic-light step that waits for Finished, so the main window, a reload and every extra window open at the saved size and never paint at 100% first. Page zoom keeps text sharp and each monitor's own scaling applies on top. The page is a remote origin, so both commands are in `build.rs`, and `allow-ui-scale-get`, `allow-ui-scale-set` and `core:webview:allow-set-webview-zoom` are in the capability and in `WINDOW_PERMISSIONS`. Checked here: `cargo check --locked` on Linux. Not run: the zoom on any desktop.
+
+## The own titlebar on Linux and Windows {#titlebar}
+- refers-to: src/titlebar.rs · src/main.rs :: open_main, open_window, main · build.rs :: APP_COMMANDS · capabilities/default.json · src/engine_start.rs :: WINDOW_PERMISSIONS
+- kind: feature
+- logged: v0.14.0 · 2026-12-15
+
+`titlebar::decorated` decides before a window is built: macOS keeps its decorations (the overlay titlebar and the traffic lights), Linux and Windows build the main and extra windows undecorated unless `titlebar.json` in the app config folder says `{"desktop": true}`, which only Linux honours. `titlebar::script` tells the page which (`window.__FORMPUBLISHER_TITLEBAR`), so the boot script marks the page before its first paint. `titlebar_set` writes the file and sets the decorations of the open windows; `titlebar_get` answers `own`, `desktop` and `setting`. The capability and `WINDOW_PERMISSIONS` gain `start-resize-dragging`, `is-maximized` and the two commands.
