@@ -38,7 +38,7 @@ export function mountTermux(host: HTMLElement): void {
     patchList(list, st.agents, {
       key: (a) => a.id,
       create: (a) => {
-        const li = el(`<li><button class="fp-btn" type="button">Start ${escapeHtml(a.label)}</button></li>`);
+        const li = el(`<li><button class="fp-btn" type="button">Start ${escapeHtml(a.label)} in Termux</button></li>`);
         q(li, 'button').addEventListener('click', () => {
           if (!b) return;
           void ask((token) => b.termuxStart(token, a.id)).then((ok) => setText(said, ok ? `${a.label} opened in Termux.` : `Termux did not start ${a.label}.`));
