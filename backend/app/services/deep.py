@@ -317,6 +317,13 @@ def unavailable(reason: str) -> dict:
     return {"problems": [problem], "thumbs": {}, "widths": [], "motion": "auto", "routes": 0, "measures": [], "available": False}
 
 
+def android_unavailable() -> dict:
+    found = unavailable("")
+    found["problems"][0]["message"] = "Deep checks are not available on Android: they drive a desktop Chrome or Edge, which Android does not let an app start."
+    found["problems"][0]["fix"] = "Run the deep check in FormPublisher on a computer; the static checks run here."
+    return found
+
+
 class Collector:
     def __init__(self, route: str, width: int, origin: str) -> None:
         self.route = route
@@ -568,6 +575,8 @@ def thumbnail(browser, origin: str, route: str, target: Path) -> bool:
 
 
 def execute(site: str, revision: str, root: Path, routes: list[str], widths: list[int], motion: str, progress=None) -> dict:
+    if paths.android():
+        return android_unavailable()
     try:
         from playwright.sync_api import sync_playwright
     except Exception as exc:

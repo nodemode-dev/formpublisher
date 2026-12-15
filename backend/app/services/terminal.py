@@ -92,7 +92,7 @@ def bind(loop: asyncio.AbstractEventLoop | None) -> None:
 
 
 def available() -> bool:
-    return PtyProcess is not None
+    return PtyProcess is not None and not paths.android()
 
 
 def _deliver(session: Session, message: tuple) -> None:

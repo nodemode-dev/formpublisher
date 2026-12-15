@@ -39,7 +39,12 @@ def _session(sid: str) -> terminal.Session:
         raise HTTPException(status_code=404, detail="There is no such terminal.")
 
 
+ANDROID_NO_PTY = "Terminal tabs are not on Android. The agent dock's Termux agents tab starts Claude Code, Codex, OpenCode or Grok Build in Termux instead."
+
+
 def _no_pty() -> JSONResponse:
+    if paths.android():
+        return JSONResponse({"detail": ANDROID_NO_PTY, "code": "no-pty"}, status_code=503)
     return JSONResponse({"detail": "This system cannot make a terminal (no PTY is available to the engine).", "code": "no-pty"}, status_code=503)
 
 
