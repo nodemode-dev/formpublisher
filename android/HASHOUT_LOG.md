@@ -43,3 +43,9 @@ The shared bridge, unchanged but for the package line. The window reaches it thr
 kind: fix · the first formai-build run
 
 The family's Android builds all fetch the same Chaquopy runtime zip at once, and Maven Central answered some of them with 429 Too Many Requests and once with 404, so their wheel step stopped. `target()` now tries Maven Central three times, then Google's mirror of Maven Central, which serves the identical file, and refuses any download whose SHA-256 is not `TARGET_SHA256`, the pin for Chaquopy 3.13.16-0.
+
+## 8. packaging in the build venv (setup/build_android, step 2) · _v0.14.1, logged 2026-12-16
+
+kind: fix · the first formai-build run
+
+The notices step runs `setup/notices_android.py` with the staged venv's Python, and it imports `setup/notices_python.py`, which needs `packaging`; the venv had only maturin, so a clean runner stopped with "No module named 'packaging'". Step 2 now installs `packaging==26.4` beside `maturin==1.16.0`.
