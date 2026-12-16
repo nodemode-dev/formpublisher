@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.14.1 · 2026-12-16
+
+A small fix release.
+
+### Fixed
+
+- The Android app builds again: the build fetches Python's Android runtime from Google's mirror when Maven Central turns it away, and checks it against a pinned fingerprint.
+- The Android build's notices step no longer stops on a clean machine with "No module named 'packaging'".
+
 ## 0.14.0 · 2026-12-15
 
 ### Added
