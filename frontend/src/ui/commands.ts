@@ -94,6 +94,11 @@ export class Commands {
 
   get(id: string): Command | undefined { return this.map.get(id); }
 
+  remove(id: string): void {
+    this.map.delete(id);
+    this.defaults.delete(id);
+  }
+
   all(): Command[] { return [...this.map.values()]; }
 
   label(cmd: Command): string { return typeof cmd.label === 'function' ? cmd.label() : cmd.label; }

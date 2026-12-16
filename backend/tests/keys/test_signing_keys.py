@@ -7,7 +7,7 @@ import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from .support import call, fingerprint, keys_folder, pem_body
+from .support import call, fingerprint, keys_folder, pem_body, private_pem
 
 
 def make(name="Studio key", passphrase=None):
@@ -40,17 +40,20 @@ def test_created_key_reply_holds_no_private_key():
     assert made["name"] == "Studio key" and made["encrypted"] is False and made["canSign"] is True
 
 
-def test_without_a_system_keyring_the_private_key_goes_to_a_private_file(home):
+def test_without_a_system_keyring_the_private_key_goes_to_the_encrypted_file(home):
     made = make()
     assert made["secret"] == "file"
-    pem = keys_folder(home) / f"{made['id']}.pem"
-    assert pem.is_file()
-    assert stat.S_IMODE(os.stat(pem).st_mode) == 0o600
+    assert not (keys_folder(home) / f"{made['id']}.pem").exists()
+    sealed = home / "secrets.sealed"
+    assert sealed.is_file()
+    assert stat.S_IMODE(os.stat(sealed).st_mode) == 0o600
+    assert b"PRIVATE" not in sealed.read_bytes()
+    assert pem_body(private_pem(made["id"]))[:24].encode() not in sealed.read_bytes()
 
 
-def test_private_file_holds_the_key_that_matches_the_listed_public_key(home):
+def test_encrypted_file_holds_the_key_that_matches_the_listed_public_key(home):
     made = make()
-    pem = (keys_folder(home) / f"{made['id']}.pem").read_bytes()
+    pem = private_pem(made["id"])
     private = serialization.load_pem_private_key(pem, password=None)
     assert isinstance(private, Ed25519PrivateKey)
     raw = private.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)
@@ -66,7 +69,7 @@ def test_listing_never_returns_the_private_key(home):
     assert sorted(row["name"] for row in data["keys"]) == ["One", "Two"]
     text = payload.decode("utf-8")
     for made in (first, second):
-        body = pem_body((keys_folder(home) / f"{made['id']}.pem").read_bytes())
+        body = pem_body(private_pem(made["id"]))
         assert body not in text
         assert body[:24] not in text
     assert "PRIVATE" not in text
@@ -159,7 +162,7 @@ def test_body_that_is_not_an_object_is_refused():
 def test_passphrase_key_is_marked_encrypted_and_its_file_needs_the_passphrase(home):
     made = make("Locked", passphrase="correct horse")
     assert made["encrypted"] is True
-    pem = (keys_folder(home) / f"{made['id']}.pem").read_bytes()
+    pem = private_pem(made["id"])
     with pytest.raises(TypeError):
         serialization.load_pem_private_key(pem, password=None)
     private = serialization.load_pem_private_key(pem, password=b"correct horse")

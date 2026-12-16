@@ -13,6 +13,26 @@
 .has-native-menus .fp-titlebar { grid-template-columns: auto minmax(0, 1fr) auto; }
 :root.has-overlay-titlebar { --cv-titlebar-h: 38px; }
 .has-overlay-titlebar .fp-titlebar { padding-left: 78px; }
+.fp-caption { display: none; align-items: stretch; align-self: stretch; margin-right: calc(-1 * var(--space-3)); }
+.has-own-titlebar .fp-titlebar { grid-template-columns: auto minmax(0, auto) minmax(0, 1fr) auto auto; }
+.has-own-titlebar .fp-caption { display: flex; }
+.fp-cap-btn { display: inline-grid; place-items: center; width: 46px; padding: 0; border: 0; background: transparent; color: var(--text-secondary); cursor: default; }
+.fp-cap-btn:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+.fp-cap-btn.is-close:hover { background: var(--danger-fill); color: var(--text-on-danger); }
+.fp-cap-btn:focus-visible { outline: 2px solid var(--accent-color); outline-offset: -2px; }
+.fp-cap-restore, .is-window-max .fp-cap-max { display: none; }
+.fp-cap-max, .is-window-max .fp-cap-restore { display: inline-flex; }
+.fp-edges { display: none; }
+.has-own-titlebar:not(.is-window-max) .fp-edges { display: block; }
+.fp-edges i { position: fixed; z-index: var(--z-debug); }
+.fp-edges [data-grow="North"] { top: 0; left: 8px; right: 8px; height: 4px; cursor: n-resize; }
+.fp-edges [data-grow="South"] { bottom: 0; left: 8px; right: 8px; height: 4px; cursor: s-resize; }
+.fp-edges [data-grow="West"] { left: 0; top: 8px; bottom: 8px; width: 4px; cursor: w-resize; }
+.fp-edges [data-grow="East"] { right: 0; top: 8px; bottom: 8px; width: 4px; cursor: e-resize; }
+.fp-edges [data-grow="NorthWest"] { top: 0; left: 0; width: 8px; height: 8px; cursor: nw-resize; }
+.fp-edges [data-grow="NorthEast"] { top: 0; right: 0; width: 8px; height: 8px; cursor: ne-resize; }
+.fp-edges [data-grow="SouthWest"] { bottom: 0; left: 0; width: 8px; height: 8px; cursor: sw-resize; }
+.fp-edges [data-grow="SouthEast"] { bottom: 0; right: 0; width: 8px; height: 8px; cursor: se-resize; }
 .fp-doc-title { justify-self: center; width: min(360px, 100%); min-width: 0; height: var(--ctl-md); padding: 0 var(--space-3); border: 1px solid transparent; border-radius: var(--radius-md); background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--fs-13); font-weight: 500; text-align: center; text-overflow: ellipsis; outline: 0; cursor: default; }
 .fp-doc-title:hover { border-color: var(--line-2); background: var(--surface-1); color: var(--text-primary); }
 .fp-doc-title::placeholder { color: var(--text-muted); }

@@ -32,10 +32,17 @@ def repo_root() -> Path:
 
 
 def resource_dir() -> Path:
+    given = os.environ.get("FORMPUBLISHER_RESOURCES", "").strip()
+    if given:
+        return Path(given)
     meipass = getattr(sys, "_MEIPASS", None)
     if meipass:
         return Path(meipass)
     return repo_root()
+
+
+def android() -> bool:
+    return os.environ.get("FORMPUBLISHER_PLATFORM", "").strip().lower() == "android"
 
 
 def port() -> int:

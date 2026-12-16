@@ -10,13 +10,17 @@ import { DEMOS, demoCommand, demoCommands } from './demos';
 import { anyDialogOpen, confirmAction } from './dialogs';
 import { Dock } from '../dock/dock';
 import { formpublisherDock, type OwnKind } from '../dock-adapter';
+import { t } from '../i18n';
+import { onAndroid } from './android';
+import { ASSISTANT_LABEL } from './assistant';
 import { inTauri, q, setAttr, setClass } from './dom';
 import { setLibraryOpener } from './builds';
 import { Home } from './home';
 import './icons-extra';
 import { MenuBar, type MenuDef } from './menu';
 import { stepFor, type StepHost } from './notice-step';
-import { isMacDesktop, MENUS_IN_WINDOW_KEY, menusInWindow, NativeMenus, wantsNativeMenus } from './native-menu';
+import { NativeMenus, wantsNativeMenus } from './native-menu';
+import { titlebarState, useDesktopTitlebar } from './titlebar';
 import { openPackageSheet } from './package-sheet';
 import { runChecks } from './panel';
 import { bindPreferences, openPreferences } from './preferences';
@@ -46,8 +50,9 @@ const hasSelection = (): boolean => {
 };
 
 const desktopWindow = async () => (await import('@tauri-apps/api/window')).getCurrentWindow();
+const linuxDesktop = (): boolean => inTauri() && /Linux/.test(navigator.platform);
 
-const INSTALLS: ReadonlyArray<[string, string]> = [['claude', 'Claude Code'], ['codex', 'Codex'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity'], ['grok', 'Grok']];
+const INSTALLS: ReadonlyArray<[string, string]> = [['claude', 'Claude Code'], ['codex', 'Codex'], ['opencode', 'OpenCode'], ['grok', 'Grok Build'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity'], ['ollama', 'Ollama']];
 
 export function installChrome(app: App): Chrome {
   const commands = new Commands();
@@ -154,6 +159,15 @@ export function installChrome(app: App): Chrome {
     pane('view.toggle-inspector', 'Inspector', 'panelRight', ['Mod+]'], 'is-props-hidden', 'props', 'Show or hide the inspector'),
     pane('view.toggle-bottom', 'Bottom Panel', 'panelBottom', undefined, 'is-bottom-hidden', 'bottom', 'Show or hide the bottom panel'),
     { id: 'view.agent-dock', label: 'Agent Dock', keys: ['Mod+J'], icon: 'terminal', group: 'View', menu: 'View', description: 'Show or hide the agent dock with its terminals and Claude Code', checked: () => dock?.isOpen() === true, run: () => dock?.toggle() },
+    {
+      id: 'view.assistant', label: 'Assistant', icon: 'spark', group: 'View', menu: 'View', description: 'Show the Assistant tab of the agent dock, which runs these commands through your language model provider',
+      run: () => {
+        if (!dock) return;
+        if (!dock.isOpen()) dock.toggle(true, 'none');
+        const label = t(ASSISTANT_LABEL);
+        Array.from(dock.root.querySelectorAll<HTMLElement>('.ft-dock-tab')).find((tab) => tab.textContent?.trim() === label)?.click();
+      },
+    },
     { id: 'view.zoom-in', label: 'Zoom In', keys: ['Mod+='], icon: 'plus', group: 'View', menu: 'View', description: 'Make the whole window larger', run: () => zoomIn() },
     { id: 'view.zoom-out', label: 'Zoom Out', keys: ['Mod+-'], icon: 'minus', group: 'View', menu: 'View', description: 'Make the whole window smaller', run: () => zoomOut() },
     { id: 'view.actual-size', label: 'Actual Size', keys: ['Mod+0'], icon: 'actualSize', group: 'View', menu: 'View', description: 'Show the window at 100%', run: () => zoomReset() },
@@ -162,11 +176,10 @@ export function installChrome(app: App): Chrome {
     tab('view.console', 'Console', 'terminal', 'console'),
     tab('view.network', 'Network', 'globe', 'network'),
     {
-      id: 'view.menus-in-window', label: 'Menus in Window', group: 'View', menu: 'View', description: 'Keep the menus in the window instead of the macOS menu bar, from the next start', enabled: isMacDesktop, checked: menusInWindow,
-      run: () => {
-        const next = !menusInWindow();
-        try { localStorage.setItem(MENUS_IN_WINDOW_KEY, next ? '1' : '0'); } catch { return; }
-        notice('info', next ? 'The menus stay in the window from the next start.' : 'The menus go to the menu bar from the next start.');
+      id: 'view.desktop-titlebar', label: 'Use the Desktop\'s Titlebar', group: 'View', menu: 'View', description: 'Use the titlebar your Linux desktop draws, with the menus in a row of their own under it', enabled: () => titlebarState()?.setting === true, checked: () => titlebarState()?.desktop === true,
+      run: async () => {
+        const next = await useDesktopTitlebar(titlebarState()?.desktop !== true);
+        notice('info', next.desktop ? 'The desktop\'s titlebar is in use.' : 'FormPublisher\'s own titlebar is in use.');
       },
     },
 
@@ -234,13 +247,16 @@ export function installChrome(app: App): Chrome {
   );
 
   commands.add(...demoCommands(app, engineUp));
+  if (onAndroid()) {
+    for (const id of ['file.new-window', 'file.open-folder', 'site.reveal-folder', 'window.minimize', 'window.maximize', ...INSTALLS.map(([kind]) => `view.install-${kind}`)]) commands.remove(id);
+  }
 
   commands.onError = (_cmd, error) => notice('error', error instanceof Error && error.message ? error.message : 'Request failed');
 
   const menus: MenuDef[] = [
     { label: 'File', items: ['view.home', 'file.templates', '-', 'file.open-zip', 'file.open-folder', 'file.import-formweb', '-', 'file.new-window', 'file.close-tab', '-', 'site.package', 'publish.open', '-', 'app.preferences'] },
     { label: 'Edit', items: ['edit.undo', 'edit.redo', '-', 'edit.cut', 'edit.copy', 'edit.paste', 'edit.select-all'] },
-    { label: 'View', items: ['view.builds', 'view.palette', '-', 'view.theme', { label: 'Density', items: ['view.density-compact', 'view.density-regular', 'view.density-comfortable'] }, ...(isMacDesktop() ? ['view.menus-in-window'] : []), '-', 'view.toggle-routes', 'view.toggle-inspector', 'view.toggle-bottom', 'view.agent-dock', '-', 'view.zoom-in', 'view.zoom-out', 'view.actual-size', '-', 'view.problems', 'view.console', 'view.network'] },
+    { label: 'View', items: ['view.builds', 'view.palette', '-', 'view.theme', { label: 'Density', items: ['view.density-compact', 'view.density-regular', 'view.density-comfortable'] }, ...(linuxDesktop() ? ['view.desktop-titlebar'] : []), '-', 'view.toggle-routes', 'view.toggle-inspector', 'view.toggle-bottom', 'view.agent-dock', 'view.assistant', '-', 'view.zoom-in', 'view.zoom-out', 'view.actual-size', '-', 'view.problems', 'view.console', 'view.network'] },
     { label: 'Site', items: ['site.check', 'site.check-deep', '-', 'site.reload-routes', 'site.reveal-folder', '-', 'site.remove'] },
     { label: 'Window', items: ['window.minimize', 'window.maximize', 'window.fullscreen'] },
     { label: 'Help', items: ['help.docs', 'help.hosting', 'help.shortcuts', { label: 'Demos', items: DEMOS.map(demoCommand) }, '-', 'help.about'] },
@@ -263,6 +279,8 @@ export function installChrome(app: App): Chrome {
     chordLabel: () => { const k = keysOf('view.agent-dock')[0]; return k ? formatKeys(k) : ''; },
     passKey: (e) => passed.some((id) => keysOf(id).includes(comboOf(e))),
     openSettings: () => openPreferences(),
+    openProviders: () => openPreferences('providers'),
+    commands: () => commands,
     tabsChanged: () => agentDock.refresh(),
   }));
   dock = agentDock;

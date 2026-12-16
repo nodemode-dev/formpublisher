@@ -19,12 +19,12 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.13.0" src="https://img.shields.io/badge/version-0.13.0-4f6bff?style=flat-square">
+  <img alt="version 0.14.0" src="https://img.shields.io/badge/version-0.14.0-4f6bff?style=flat-square">
   <img alt="Python FastAPI engine" src="https://img.shields.io/badge/Python-FastAPI%20engine-3776ab?style=flat-square&logo=python&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-interface-3178c6?style=flat-square">
   <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-24C8DB?style=flat-square">
   <img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-3a3a3a?style=flat-square">
-  <img alt="Status: Live - v0.13.0" src="https://img.shields.io/badge/status-Live%20--%20v0.13.0-2ea043?style=flat-square">
+  <img alt="Status: Live - v0.14.0" src="https://img.shields.io/badge/status-Live%20--%20v0.14.0-2ea043?style=flat-square">
 </p>
 
 <p align="center">
@@ -192,6 +192,18 @@
 > [!NOTE]
 > This version imports, previews, checks, packages, signs and prepares a folder per host; it does not upload anywhere. The desktop app is built from this folder with `./build_app`.
 
+## Language model providers and the Assistant
+
+Preferences, Providers holds the language model providers: OpenCode (`https://opencode.ai/inference/openai/v1`, with `gpt-` models on `/responses`, Anthropic-compatible models on `/inference/anthropic/v1/messages` and the rest on chat completions; a stored `https://opencode.ai/zen/v1` keeps working), OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama, LM Studio and your own OpenAI-compatible addresses, each with its model (typed, or picked from List Models) and its key. Keys go to the system keychain, or, where there is none, to an AES-GCM encrypted file readable only by you whose key lives in your config folder; they never go into a settings file and are sent only to the provider you chose. The Assistant, a tab of the agent dock, is off until you turn it on there: you ask in words and it runs FormPublisher's own commands, the ones in the menus, through the provider's tool calls.
+
+## Titlebar and menus
+
+On Linux and Windows FormPublisher draws its own titlebar: the icon, the menus, the site's name, minimise, maximise or restore and close, with drag, double-click and resize edges. On Linux, Preferences, General and View, Use the Desktop's Titlebar hand the titlebar back to your desktop, with the menus in a row of their own under it. On macOS the menus live only in the menu bar at the top of the screen.
+
+## Android
+
+FormPublisher for Android runs on Android 14 and newer (64-bit Arm): the same window and the same engine as the desktop app, inside the app, with formweb-core carried as its own program. It lays out for a desktop-class window with a mouse, a tablet (touch-sized) or a phone (one column), with the whole menu row on every form factor. Open or share a `.zip`, `.fweb` or `.fpub` to it to import a site, and downloads go through Android's save sheet. The agent dock there has the Assistant, Ollama (by its address) and Termux agents: Claude Code, Codex, OpenCode and Grok Build run inside [Termux](https://termux.dev), and the tab lists the ones Termux has or shows the two setup steps. Terminal tabs, deep checks, Open Folder and the stdio MCP server stay on the desktop. `setup/build_android` builds `release-dist/formpublisher-<version>-android-arm64.apk`; `android/README.md` has the details.
+
 ## Screenshots
 
 Taken from the running app on the demo site, at 1600 by 1000, in the dark and the light theme.
@@ -340,7 +352,7 @@ An installed app registers its own MCP server: run the engine program inside it 
 
 An AppImage cannot be registered by its path, which changes on every start, and the engine refuses with what to do: extract it once with `--appimage-extract` and run `squashfs-root/usr/lib/FormPublisher/engine/formpublisher-engine agents install`, or install the deb or rpm. From a checkout, `./formpublisher agents install` works as before.
 
-The agent dock (View, Agent Dock) starts Claude Code, Codex, Cursor, Antigravity or Grok in a tab with FormPublisher's tools connected as the MCP entry `formpublisher_tab`. The engine finds the programs itself; when one is missing from the list, install it, or point `FORMPUBLISHER_CLAUDE_BIN`, `FORMPUBLISHER_CODEX_BIN`, `FORMPUBLISHER_CURSOR_BIN`, `FORMPUBLISHER_AGY_BIN` or `FORMPUBLISHER_GROK_BIN` at it.
+The agent dock (View, Agent Dock) starts Claude Code, Codex, OpenCode, Grok Build, Cursor or Antigravity in a tab with FormPublisher's tools connected as the MCP entry `formpublisher_tab`, and Ollama with the model chosen in Preferences, Providers. The engine finds the programs itself; when one is missing from the list, install it, or point `FORMPUBLISHER_CLAUDE_BIN`, `FORMPUBLISHER_CODEX_BIN`, `FORMPUBLISHER_OPENCODE_BIN`, `FORMPUBLISHER_GROK_BIN`, `FORMPUBLISHER_CURSOR_BIN`, `FORMPUBLISHER_AGY_BIN` or `FORMPUBLISHER_OLLAMA_BIN` at it. `./formpublisher agents install opencode` registers the server for OpenCode in `~/.config/opencode/opencode.json`.
 
 Two MCP servers are registered: `formpublisher` and `formmcp`, the Form family hub that reaches every installed Form app's own tools. formMCP is a separate app: when it is not installed, `formmcp` shows as failed or unavailable in your agent and everything else works.
 
@@ -350,7 +362,7 @@ Two MCP servers are registered: `formpublisher` and `formmcp`, the Form family h
 - **Read-only toward FormWeb:** FormPublisher imports exports and folders and may read a running FormWeb's `/api/export`, `/api/access` and `/api/projects`; it never calls FormWeb's `/api/load` and never writes to FormWeb.
 - **Loopback only:** the engine answers on 127.0.0.1 and refuses any other Host or Origin.
 - **Only the window, the command line and the MCP server change things:** every request that is not a read needs a key the engine makes at each start (403 `forbidden` without it). A script in a previewed site cannot change anything, only the engine's own origin may use the desktop shell's commands, and the window is served with a Content-Security-Policy.
-- **Keys in the password store:** a signing key's private half lives in the system password store, listing never touches it, and removing a key deletes its secret. Keys are managed only in Preferences.
+- **Keys in the password store:** a signing key's private half and every provider key live in the system password store through the family's shared key store, or, with no store, in an AES-GCM encrypted 0600 file whose key is kept apart from it (on Android, wrapped by the Android Keystore). Listing never touches them, a store that will not open is reported and never read as empty, and removing a key deletes its secret. Keys are managed only in Preferences.
 - **A key for each agent tab:** a tab of the agent dock gets its own key, in a file only you can read and never on a command line; it works for the tools but not on the dock's own routes, and it ends with the tab. A plain shell gets none.
 - **Shared modules, never edited here:** `frontend/src/dock/` (the dock, module 2.3.1) and `backend/app/services/agent_lookup.py` (the finder) are copied unchanged from FormVis and checked against their recorded hashes.
 - **Zero flash:** every container exists in its final layout before the first paint, and the window is revealed once it is ready.

@@ -7,12 +7,22 @@ import threading
 import time
 from pathlib import Path
 
-from app.services import agent_lookup, paths, terminal, window_key
+from app.services import agent_lookup, paths, providers, settings, terminal, window_key
 
-AGENTS = ("claude", "codex", "cursor", "antigravity", "grok")
-TITLES = {"claude": "Claude Code", "codex": "Codex", "cursor": "Cursor", "antigravity": "Antigravity", "grok": "Grok"}
+agent_lookup.register("opencode", "OpenCode", ("opencode",), setting="opencodeBin", install="curl -fsSL https://opencode.ai/install | bash",
+                      install_windows="npm install -g opencode-ai", home=(".opencode/bin",), windows=("home:.opencode/bin",))
+agent_lookup.register("ollama", "Ollama", ("ollama",), setting="ollamaBin", install="curl -fsSL https://ollama.com/install.sh | sh",
+                      install_windows="irm https://ollama.com/install.ps1 | iex", windows=("local:Programs/Ollama",),
+                      mac_files=("Ollama.app/Contents/Resources/ollama",))
+agent_lookup.PROGRAMS["grok"]["title"] = "Grok Build"
+
+AGENTS = ("claude", "codex", "opencode", "grok", "cursor", "antigravity", "ollama")
+TITLES = {"claude": "Claude Code", "codex": "Codex", "cursor": "Cursor", "antigravity": "Antigravity", "grok": "Grok Build", "opencode": "OpenCode", "ollama": "Ollama"}
 INSTALL = {kind: agent_lookup.install(kind) for kind in AGENTS}
-OVERRIDES = {"claude": ("FORMPUBLISHER_CLAUDE_BIN",), "codex": ("FORMPUBLISHER_CODEX_BIN",), "cursor": ("FORMPUBLISHER_CURSOR_BIN",), "antigravity": ("FORMPUBLISHER_AGY_BIN",), "grok": ("FORMPUBLISHER_GROK_BIN",)}
+OVERRIDES = {"claude": ("FORMPUBLISHER_CLAUDE_BIN",), "codex": ("FORMPUBLISHER_CODEX_BIN",), "cursor": ("FORMPUBLISHER_CURSOR_BIN",), "antigravity": ("FORMPUBLISHER_AGY_BIN",), "grok": ("FORMPUBLISHER_GROK_BIN",),
+             "opencode": ("FORMPUBLISHER_OPENCODE_BIN",), "ollama": ("FORMPUBLISHER_OLLAMA_BIN",)}
+OPENCODE_SCHEMA = "https://opencode.ai/config.json"
+LIST_WAIT = 15.0
 ENTRY = "formpublisher_tab"
 TABS_FOLDER = "agent-tabs"
 KEY_FILE = "tab.key"
@@ -66,15 +76,22 @@ def located(kind: str, fresh: bool = False) -> tuple[agent_lookup.Found, bool | 
     return found, signed
 
 
+def ollama_setting() -> dict:
+    return providers.find(providers.normalised(settings.section("providers")), "ollama") or {}
+
+
 def status(fresh: bool = False) -> dict:
     out = {}
     for kind in AGENTS:
         found, signed = located(kind, fresh)
         runs = found.state == "runs"
-        record = {"installed": runs, "version": found.version if runs else None, "install": "" if runs else INSTALL[kind], "signedIn": signed if kind != "antigravity" else None}
+        record = {"installed": runs, "version": found.version if runs else None, "install": "" if runs else INSTALL[kind], "signedIn": signed if kind not in ("antigravity", "opencode", "ollama") else None, "label": TITLES[kind]}
         if found.state == "broken":
             record["note"] = agent_lookup.sentence(found, INSTALL[kind])
         out[kind] = record
+    server = ollama_setting()
+    if not out["ollama"]["installed"] and server.get("base_url") and providers.answers(server):
+        out["ollama"]["note"] = f"An Ollama server answers at {server['base_url']}; choose Ollama in Preferences, Providers to use its models in the Assistant."
     return out
 
 
@@ -166,8 +183,26 @@ def _argv(kind: str, path: str, folder: Path, prompt: str | None, resume: str | 
     if kind == "grok":
         _merge_entry(folder / ".mcp.json", _entry(command, args))
         return [path]
+    if kind == "opencode":
+        local = {"type": "local", "command": [command, *args], "environment": server_env(), "enabled": True}
+        _write_private(folder / "opencode.json", json.dumps({"$schema": OPENCODE_SCHEMA, "mcp": {ENTRY: local}}, indent=2) + "\n")
+        return [path]
+    if kind == "ollama":
+        return ollama_argv(path)
     _write_private(folder / ".agents" / "mcp_config.json", config)
     return [path]
+
+
+def ollama_argv(path: str) -> list[str]:
+    model = str(ollama_setting().get("model") or "")
+    if not model:
+        try:
+            listed = agent_lookup.run([path, "list"], child_env(path), LIST_WAIT)
+            rows = [line.split()[0] for line in (listed.stdout or "").splitlines()[1:] if line.strip()]
+            model = rows[0] if rows else ""
+        except (OSError, subprocess.SubprocessError):
+            model = ""
+    return [path, "run", model] if model else [path, "list"]
 
 
 def _launch(kind: str, path: str, folder: Path, prompt: str | None, resume: str | None, env: dict) -> tuple[list[str], str | None]:

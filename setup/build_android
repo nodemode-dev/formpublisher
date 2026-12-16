@@ -1,0 +1,98 @@
+#!/bin/bash
+# Builds FormPublisher for Android, from the repository root:
+#
+#   setup/build_android [VERSION]    ->  release-dist/formpublisher-VERSION-android-arm64.apk
+#
+# The app is the same window and the same engine as the desktop app: Chaquopy runs the engine's Python inside the app on
+# 127.0.0.1, formweb-core (the FormWeb engine crates vendored in vendor/formweb-native) is built for aarch64-linux-android
+# and carried as its own program, lib/arm64-v8a/libformweb_core.so, and an Android WebView shows the window. VERSION
+# defaults to the one in src-tauri/tauri.conf.json.
+#
+# The caller provides: Java 17, the Android SDK (ANDROID_SDK_ROOT or ANDROID_HOME, with sdkmanager on PATH or under
+# cmdline-tools/latest/bin), Node 22 with npm, Python 3.13 as python3.13 (Chaquopy's build Python must match the app's),
+# and Rust with the aarch64-linux-android target. The NDK is installed here unless NDK_HOME already names one.
+#
+# The APK is signed with the family's release key when FORMAI_ANDROID_KEYSTORE (a path), FORMAI_ANDROID_KEYSTORE_PASSWORD,
+# FORMAI_ANDROID_KEY_ALIAS and FORMAI_ANDROID_KEY_PASSWORD are set (FormPDF's FORMPDF_ANDROID_* names still work when a
+# FORMAI_ one is unset), and with Android's debug key otherwise. It installs on Android 14 (API 34) and newer.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+VERSION="${1:-$(python3 -c 'import json; print(json.load(open("src-tauri/tauri.conf.json"))["version"])')}"
+NDK_VERSION="28.2.13676358"
+API=34
+CHAQUOPY_PYTHON="3.13.16"
+STAGE="$ROOT/android/staged"
+SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+
+say() { printf '== %s\n' "$*"; }
+fail() { printf 'STOP: %s\n' "$*" >&2; exit 1; }
+
+[ -n "$SDK" ] && [ -d "$SDK" ] || fail "set ANDROID_SDK_ROOT (or ANDROID_HOME) to the Android SDK"
+command -v python3.13 >/dev/null || fail "python3.13 is not on PATH; Chaquopy builds with the same Python version as the app"
+command -v npm >/dev/null || fail "npm is not on PATH"
+command -v cargo >/dev/null || fail "cargo is not on PATH"
+rustup target list --installed 2>/dev/null | grep -qx aarch64-linux-android || rustup target add aarch64-linux-android
+
+if [ -z "${NDK_HOME:-}" ]; then
+  manager="$(command -v sdkmanager || echo "$SDK/cmdline-tools/latest/bin/sdkmanager")"
+  [ -x "$manager" ] || fail "no sdkmanager to install the NDK with; set NDK_HOME to an NDK instead"
+  if [ ! -d "$SDK/ndk/$NDK_VERSION" ]; then
+    (yes || true) | "$manager" --sdk_root="$SDK" --install "ndk;$NDK_VERSION" | grep -v '^\[' || true
+  fi
+  NDK_HOME="$SDK/ndk/$NDK_VERSION"
+  [ -d "$NDK_HOME/toolchains/llvm/prebuilt" ] || fail "NDK $NDK_VERSION did not install into $NDK_HOME (sdkmanager's lines above say why)"
+fi
+TOOLS="$(echo "$NDK_HOME"/toolchains/llvm/prebuilt/*/bin)"
+
+say "1 of 6: the window (frontend)"
+( cd frontend && { [ -d node_modules ] || npm ci --no-audit --no-fund; } && npm run build )
+
+say "2 of 6: Android wheels that no index publishes"
+rm -rf "$STAGE/python" "$STAGE/site" "$STAGE/jniLibs"
+mkdir -p "$STAGE/wheels" "$STAGE/python" "$STAGE/jniLibs/arm64-v8a"
+[ -d "$STAGE/venv" ] || python3.13 -m venv "$STAGE/venv"
+"$STAGE/venv/bin/python" -m pip install -q --upgrade pip
+"$STAGE/venv/bin/python" -m pip install -q maturin==1.16.0
+PATH="$STAGE/venv/bin:$PATH" "$STAGE/venv/bin/python" setup/android_wheels.py --ndk "$NDK_HOME" --out "$STAGE/wheels"
+
+say "3 of 6: formweb-core for aarch64-linux-android"
+CC_aarch64_linux_android="$TOOLS/aarch64-linux-android$API-clang" \
+AR_aarch64_linux_android="$TOOLS/llvm-ar" \
+CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$TOOLS/aarch64-linux-android$API-clang" \
+CARGO_TARGET_DIR="$STAGE/core-target" \
+  cargo build --locked --release --target aarch64-linux-android --manifest-path vendor/formweb-native/Cargo.toml -p formweb-core
+cp "$STAGE/core-target/aarch64-linux-android/release/formweb-core" "$STAGE/jniLibs/arm64-v8a/libformweb_core.so"
+
+say "4 of 6: the engine, the window, the manual and the demos, staged for Chaquopy"
+tar -C backend --exclude='__pycache__' --exclude='*.pyc' -cf - app formpublisher_android.py | tar -C "$STAGE/python" -xf -
+RES="$STAGE/python/formpublisher_res"
+mkdir -p "$RES/frontend_dist" "$RES/demo"
+: > "$RES/__init__.py"
+tar -C frontend/dist --exclude='*.map' -cf - . | tar -C "$RES/frontend_dist" -xf -
+tar -cf - docs | tar -C "$RES" -xf -
+cp demo/sample-site.zip "$RES/demo/"
+[ -d demo/sites ] && tar -C demo -cf - sites | tar -C "$RES/demo" -xf -
+[ -d demo/licenses ] && tar -C demo -cf - licenses | tar -C "$RES/demo" -xf -
+
+say "5 of 6: the notices for what the APK carries"
+"$STAGE/venv/bin/python" -m pip install -q --target "$STAGE/site" --no-compile \
+  --platform android_24_arm64_v8a --platform android_23_arm64_v8a --platform android_21_arm64_v8a \
+  --python-version 3.13 --implementation cp --abi cp313 --abi abi3 --only-binary=:all: \
+  --find-links "$STAGE/wheels" --extra-index-url https://chaquo.com/pypi-13.1 \
+  -r backend/requirements_android.txt
+"$STAGE/venv/bin/python" setup/notices_android.py --site "$STAGE/site" --python "$CHAQUOPY_PYTHON" --out "$RES/THIRD-PARTY-NOTICES.txt"
+cp LICENSE NOTICE.md "$RES/"
+
+say "6 of 6: the APK"
+export ANDROID_SDK_ROOT="$SDK" ANDROID_HOME="$SDK"
+(
+  cd android
+  PATH="$STAGE/venv/bin:$PATH" ./gradlew --no-daemon -q -PformpublisherVersion="$VERSION" assembleRelease
+)
+apk="android/app/build/outputs/apk/release/app-release.apk"
+[ -f "$apk" ] || fail "no APK was built"
+mkdir -p release-dist
+cp "$apk" "release-dist/formpublisher-$VERSION-android-arm64.apk"
+say "release-dist/formpublisher-$VERSION-android-arm64.apk ($(du -h "$apk" | cut -f1))"

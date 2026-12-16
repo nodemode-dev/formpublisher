@@ -2,17 +2,25 @@ import { ApiError } from './api';
 import type { DockAdapter, DockAgentStatus, DockChannel, DockKind, DockTerminal, PtyKind } from './dock/adapter';
 import type { DockState } from './dock/state';
 import { t } from './i18n';
+import { onAndroid } from './ui/android';
+import { ASSISTANT_LABEL, mountAssistant } from './ui/assistant';
+import { mountOllama, OLLAMA_LABEL } from './ui/dock-ollama';
+import { mountTermux, TERMUX_LABEL } from './ui/dock-termux';
+import type { Commands } from './ui/commands';
+import { icon } from './ui/icons';
 
-export type OwnKind = 'antigravity' | 'grok';
+export type OwnKind = 'antigravity' | 'grok' | 'opencode' | 'ollama';
 type Offered = DockKind | OwnKind;
-type Program = 'claude' | 'codex' | 'cursor' | 'antigravity' | 'grok';
+type Program = 'claude' | 'codex' | 'cursor' | OwnKind;
 
 export const DOCK_KEY = 'formpublisher.agentDock';
 export const DOCK_SIZES = { minHeight: 120, maxHeightShare: 0.7, defaultHeight: 280, minWidth: 320, maxWidthShare: 0.6, defaultWidth: 440 };
 const RIGHT_FROM = 960;
-const PROGRAMS: readonly Program[] = ['claude', 'codex', 'cursor', 'antigravity', 'grok'];
-const OFFERS: readonly Offered[] = ['shell', 'claude', 'codex', 'cursor', 'antigravity', 'grok'];
-const KINDS: ReadonlyArray<PtyKind | OwnKind> = ['shell', 'claude', 'codex', 'cursor', 'agent', 'antigravity', 'grok'];
+const PROGRAMS: readonly Program[] = ['claude', 'codex', 'opencode', 'grok', 'cursor', 'antigravity', 'ollama'];
+const OFFERS: readonly Offered[] = ['shell', 'claude', 'codex', 'opencode', 'grok', 'cursor', 'antigravity', 'ollama'];
+const KINDS: ReadonlyArray<PtyKind | OwnKind> = ['shell', 'claude', 'codex', 'cursor', 'agent', 'antigravity', 'grok', 'opencode', 'ollama'];
+const LABELS: Record<Program, string> = { claude: 'Claude Code', codex: 'Codex', cursor: 'Cursor', antigravity: 'Antigravity', grok: 'Grok Build', opencode: 'OpenCode', ollama: 'Ollama' };
+const ALL_AGENTS = 'Codex, OpenCode, Grok Build, Cursor, Antigravity and Ollama each get a button of their own here when they are on this computer, and More agents installs any that are missing.';
 const WORDS = { app: 'formpublisher', noun: 'site', start: './formpublisher boot' };
 const EXAMPLE = 'check the site and fix what the checks find';
 const NO_PTY = 'This computer gives the engine no terminal, so terminal tabs cannot open here.';
@@ -23,6 +31,8 @@ export interface DockHost {
   chordLabel(): string;
   passKey(event: KeyboardEvent): boolean;
   openSettings(): void;
+  openProviders(): void;
+  commands(): Commands;
   tabsChanged(): void;
 }
 
@@ -123,10 +133,19 @@ function socketChannel(socket: WebSocket): DockChannel {
 }
 
 export function formpublisherDock(host: DockHost): DockAdapter<OwnKind> {
-  void listing(host).catch(() => undefined);
+  const android = onAndroid();
+  if (!android) void listing(host).catch(() => undefined);
+  const assistantTab = { id: 'assistant', label: t(ASSISTANT_LABEL), icon: icon('spark', 14), mount: (box: HTMLElement) => mountAssistant(box, host.commands(), () => host.openProviders()) };
+  const termuxTab = { id: 'termux', label: t(TERMUX_LABEL), icon: icon('terminal', 14), mount: mountTermux };
+  const ollamaTab = { id: 'ollama', label: t(OLLAMA_LABEL), icon: icon('plug', 14), mount: (box: HTMLElement) => mountOllama(box, () => host.openProviders()) };
   return {
     words: { ...WORDS, example: t(EXAMPLE), lead: 'Ask Claude Code to work on your site in the line below.' },
-    strings: { empty: 'No terminal is open. Start a shell with the plus button, or Claude Code with the agent button.' },
+    strings: {
+      empty: 'No terminal is open. Start a shell with the plus button, or Claude Code with the agent button.',
+      grok: 'Grok Build',
+      tourInstalledBody: `Claude Code is installed. The robot button here opens it; the first time, it may ask you to sign in. ${ALL_AGENTS}`,
+      tourReadyBody: `Claude Code is installed and signed in. The robot button here opens it when you want it to take on a bigger job. ${ALL_AGENTS}`,
+    },
     placement: {
       mode: 'own',
       storage: { key: DOCK_KEY },
@@ -136,7 +155,7 @@ export function formpublisherDock(host: DockHost): DockAdapter<OwnKind> {
     isDockChord: (e) => host.isChord(e),
     chordLabel: () => host.chordLabel(),
     passKey: (e) => host.passKey(e),
-    tabs: () => ({ builtin: [...offered] }),
+    tabs: () => (android ? { builtin: [], own: [assistantTab, termuxTab, ollamaTab] } : { builtin: [...offered], own: [assistantTab] }),
     classes: { iconButton: 'fp-icon-btn', button: 'fp-btn fp-btn-sm', primaryButton: 'fp-btn-primary', input: 'fp-input', select: 'fp-select', note: 'fp-note' },
     t: (_key, english) => t(english.replace(/\{(app|noun|start)\}/g, (_m, name: 'app' | 'noun' | 'start') => WORDS[name])),
     onTheme: (handler) => { document.addEventListener('fp:ui-settings-changed', handler); },
@@ -176,6 +195,7 @@ export function formpublisherDock(host: DockHost): DockAdapter<OwnKind> {
     },
     install: async (kind, o) => record(await call<RawTerminal>('/api/agent-programs/install', 'POST', { kind, cols: o.cols, rows: o.rows })),
     agentStatus: async () => {
+      if (android) return null;
       let said: unknown;
       try { said = await call<unknown>('/api/agent-programs'); } catch { return null; }
       if (!isObj(said)) return null;
@@ -188,6 +208,7 @@ export function formpublisherDock(host: DockHost): DockAdapter<OwnKind> {
           version: text(s.version) || null,
           install: text(s.install),
           signedIn: typeof s.signedIn === 'boolean' ? s.signedIn : null,
+          label: t(LABELS[kind]),
           ...(text(s.note) ? { note: t(text(s.note)) } : {}),
         };
       }

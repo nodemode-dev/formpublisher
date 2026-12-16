@@ -7,6 +7,7 @@ mod files;
 mod reveal;
 #[cfg(target_os = "linux")]
 mod system_wayland;
+mod titlebar;
 mod traffic_lights;
 mod ui_scale;
 #[cfg(windows)]
@@ -272,6 +273,8 @@ fn open_main(handle: &tauri::AppHandle) {
     let Ok(url) = engine_url().parse() else { return };
     let builder = WebviewWindowBuilder::new(handle, "main", WebviewUrl::External(url))
         .title("FormPublisher")
+        .decorations(titlebar::decorated(handle))
+        .initialization_script(titlebar::script(handle))
         .initialization_script(key_script(handle))
         .visible(reveal::BUILD_VISIBLE)
         .background_color(reveal::BACKGROUND)
@@ -390,6 +393,8 @@ fn open_window(app: tauri::AppHandle, path: String, title: Option<String>) -> Re
     );
     let builder = WebviewWindowBuilder::new(&app, label, WebviewUrl::External(url))
         .title(title.unwrap_or_else(|| "FormPublisher".to_string()))
+        .decorations(titlebar::decorated(&app))
+        .initialization_script(titlebar::script(&app))
         .initialization_script(key_script(&app))
         .visible(reveal::BUILD_VISIBLE)
         .background_color(reveal::BACKGROUND)
@@ -442,7 +447,7 @@ fn main() {
                 traffic_lights::place(window);
             }
         })
-        .invoke_handler(tauri::generate_handler![reveal::app_ready, open_window, files::reveal_path, desktop_entry_status, desktop_entry_set, ui_scale::ui_scale_get, ui_scale::ui_scale_set])
+        .invoke_handler(tauri::generate_handler![reveal::app_ready, open_window, files::reveal_path, desktop_entry_status, desktop_entry_set, ui_scale::ui_scale_get, ui_scale::ui_scale_set, titlebar::titlebar_get, titlebar::titlebar_set])
         .setup(|app| {
             #[cfg(target_os = "linux")]
             desktop_entry::sync(app.handle(), &DESKTOP);

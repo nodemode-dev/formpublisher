@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FormPublisher</string>
+    <string name="engine_failed">FormPublisher could not start its engine: %1$s</string>
+    <string name="webview_old">FormPublisher needs a newer Android System WebView. Update it from the Play Store, then open FormPublisher again.</string>
+    <string name="open_failed">FormPublisher could not read that file. It opens FormWeb site exports (.zip), projects (.fweb) and packages (.fpub).</string>
+    <string name="saved">Saved %1$s.</string>
+    <string name="save_failed">FormPublisher could not save that file.</string>
+</resources>

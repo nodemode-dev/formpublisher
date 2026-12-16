@@ -68,8 +68,10 @@
   } catch (e) {}
   var p = PROFILES[theme], root = document.documentElement, i;
   if (density) root.classList.add('fp-density-' + density);
-  if ('__TAURI_INTERNALS__' in window && /Mac/.test(navigator.platform)) root.classList.add('has-overlay-titlebar');
-  try { if ('__TAURI_INTERNALS__' in window && /Mac/.test(navigator.platform) && localStorage.getItem('formpublisher.menusInWindow') !== '1') root.classList.add('has-native-menus'); } catch (e) {}
+  if ('__TAURI_INTERNALS__' in window && /Mac/.test(navigator.platform)) root.classList.add('has-overlay-titlebar', 'has-native-menus');
+  else if ('__TAURI_INTERNALS__' in window && window.__FORMPUBLISHER_TITLEBAR === 'own') root.classList.add('has-own-titlebar');
+  var fp = window.__FORM_PLATFORM__;
+  if (fp && fp.os === 'android') root.classList.add('is-android', 'fp-form-' + (fp.form === 'phone' || fp.form === 'tablet' ? fp.form : 'desktop'));
   for (i = 0; i < NAMES.length; i++) root.style.setProperty(NAMES[i], p[i]);
   root.style.setProperty('--bg-node', p[10] || p[1]);
   root.style.setProperty('--shadow-lg', LIGHT[theme] ? '0 4px 14px rgba(96, 90, 70, 0.16)' : '0 8px 32px rgba(0, 0, 0, 0.5)');

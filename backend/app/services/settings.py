@@ -9,6 +9,7 @@ from app.services.bus import bus
 
 KEYS = ("theme", "language", "density", "formwebUrl", "checks.chromePath", "receive.autoCheck", "receive.autoBuild")
 FLAGS = ("receive.autoCheck", "receive.autoBuild")
+SECTIONS = ("providers", "assistant")
 LOOPBACK_URL = re.compile(r"^https?://(localhost|127\.0\.0\.1|\[::1\])(:\d{1,5})?/?$")
 _lock = threading.Lock()
 
@@ -24,19 +25,40 @@ def defaults() -> dict[str, Any]:
     }
 
 
-def _read() -> dict:
+def _read_all() -> dict:
     try:
         data = json.loads(paths.settings_file().read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
-    return {k: v for k, v in data.items() if k in KEYS} if isinstance(data, dict) else {}
+    return data if isinstance(data, dict) else {}
+
+
+def _read() -> dict:
+    return {k: v for k, v in _read_all().items() if k in KEYS}
 
 
 def _write(data: dict) -> None:
+    kept = {k: v for k, v in _read_all().items() if k in SECTIONS}
     target = paths.settings_file()
     tmp = target.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps(data, indent=2, sort_keys=True), encoding="utf-8")
+    tmp.write_text(json.dumps({**kept, **data}, indent=2, sort_keys=True), encoding="utf-8")
     os.replace(tmp, target)
+
+
+def section(name: str) -> dict:
+    if name not in SECTIONS:
+        raise ValueError(f"unknown settings section: {name}")
+    with _lock:
+        found = _read_all().get(name)
+    return found if isinstance(found, dict) else {}
+
+
+def set_section(name: str, value: dict) -> None:
+    if name not in SECTIONS or not isinstance(value, dict):
+        raise ValueError(f"unknown settings section: {name}")
+    with _lock:
+        _write({**_read(), name: value})
+    bus.emit("settings.changed", section=name)
 
 
 def _check(key: str, value: Any) -> Any:

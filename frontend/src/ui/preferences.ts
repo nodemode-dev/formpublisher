@@ -11,12 +11,14 @@ import { raiseDialog } from './key-transfer';
 import { ChecksPanel, checksPanelHtml } from './prefs-checks';
 import { KeysPanel, keysPanelHtml } from './prefs-keys';
 import { bindNotices, noticesHtml } from './prefs-notices';
+import { ProvidersPanel, providersPanelHtml } from './prefs-providers';
 import { PrefsShell } from './prefs-shell';
 import { reservePrefs } from './reserve';
+import { onTitlebar, useDesktopTitlebar } from './titlebar';
 import { readScale, setScale, syncScale, UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS } from './ui-scale';
 import { DEFAULT_ACCENT, PREVIOUS_DEFAULT_ACCENT, applyDensity, applyTheme, readChoice, readDensity, saveChoice, setAccent, setTheme, THEMES, type Density } from './themes';
 
-export type PrefsSection = 'general' | 'interface' | 'formweb' | 'checks' | 'keys' | 'about';
+export type PrefsSection = 'general' | 'interface' | 'formweb' | 'checks' | 'keys' | 'providers' | 'about';
 
 const SECTIONS: Array<[PrefsSection, string, string]> = [
   ['general', 'General', 'settings'],
@@ -24,6 +26,7 @@ const SECTIONS: Array<[PrefsSection, string, string]> = [
   ['formweb', 'FormWeb', 'link'],
   ['checks', 'Checks', 'shield'],
   ['keys', 'Signing keys', 'key'],
+  ['providers', 'Providers', 'spark'],
   ['about', 'About', 'info'],
 ];
 
@@ -73,6 +76,7 @@ export class Preferences extends Dialog {
   private readonly autoBuild: HTMLInputElement;
   private readonly checks: ChecksPanel;
   private readonly keys: KeysPanel;
+  private readonly providers: ProvidersPanel;
   private saved = '';
 
   constructor(private readonly app: App) {
@@ -85,6 +89,9 @@ export class Preferences extends Dialog {
 <section class="fp-prefs-page fp-prefs-sec" role="tabpanel" data-section="general"><div class="fp-prefs-secbody">
 <section class="fp-prefs-group"><h3 class="fp-prefs-label">Language</h3>
 <div class="fp-pref-row"><div class="fp-pref-text"><div class="fp-pref-name">Language</div><div class="fp-pref-hint">The window changes to the language you choose.</div></div>${langs}</div>
+</section>
+<section class="fp-prefs-group" data-group="titlebar" hidden><h3 class="fp-prefs-label">Titlebar</h3>
+<div class="fp-pref-row"><div class="fp-pref-text"><label class="fp-pref-name" for="fp-desktop-titlebar">Use the desktop's titlebar</label><div class="fp-pref-hint">Your Linux desktop draws the titlebar and its buttons, and the menus sit in a row of their own under it. Off, FormPublisher draws its own titlebar with the menus inside it.</div></div><input id="fp-desktop-titlebar" class="fp-pref-check" type="checkbox" data-ctl="desktop-titlebar"></div>
 </section>
 <section class="fp-prefs-group" data-group="desktop-entry"${desktopEntry()?.appimage ? '' : ' hidden'}><h3 class="fp-prefs-label">Applications menu</h3>
 <div class="fp-pref-row"><div class="fp-pref-text"><label class="fp-pref-name" for="fp-desktop-entry">Add to the applications menu (AppImage)</label><div class="fp-pref-hint">Keeps FormPublisher in your desktop's applications menu, pointing at this AppImage wherever you move it.</div></div><input id="fp-desktop-entry" class="fp-pref-check" type="checkbox" data-ctl="desktop-entry"${desktopEntry()?.enabled ? ' checked' : ''}></div>
@@ -121,6 +128,7 @@ export class Preferences extends Dialog {
 </div></section>
 <section class="fp-prefs-page fp-prefs-sec" role="tabpanel" data-section="checks"><div class="fp-prefs-secbody">${checksPanelHtml()}</div></section>
 <section class="fp-prefs-page fp-prefs-sec" role="tabpanel" data-section="keys"><div class="fp-prefs-secbody">${keysPanelHtml()}</div></section>
+<section class="fp-prefs-page fp-prefs-sec" role="tabpanel" data-section="providers"><div class="fp-prefs-secbody">${providersPanelHtml()}</div></section>
 <section class="fp-prefs-page fp-prefs-sec" role="tabpanel" data-section="about"><div class="fp-prefs-secbody">
 <section class="fp-prefs-group">
 <div class="fp-about-name" translate="no">formpublisher</div>
@@ -155,6 +163,7 @@ ${noticesHtml()}
     this.autoBuild = q<HTMLInputElement>(root, '[data-ctl="auto-build"]');
     this.checks = new ChecksPanel(q(root, '.fp-prefs-sec[data-section="checks"]'));
     this.keys = new KeysPanel(q(root, '.fp-prefs-sec[data-section="keys"]'), () => this.isOpen);
+    this.providers = new ProvidersPanel(q(root, '.fp-prefs-sec[data-section="providers"]'), () => this.isOpen);
     this.autoCheck.addEventListener('change', () => { void this.saveFlag('receive.autoCheck', this.autoCheck); });
     this.autoBuild.addEventListener('change', () => { void this.saveFlag('receive.autoBuild', this.autoBuild); });
     const entryGroup = q(root, '[data-group="desktop-entry"]');
@@ -164,6 +173,19 @@ ${noticesHtml()}
       if (entryBox.checked !== s.enabled) entryBox.checked = s.enabled;
     });
     entryBox.addEventListener('change', () => { void setDesktopEntry(entryBox.checked); });
+    const barGroup = q(root, '[data-group="titlebar"]');
+    const barBox = q<HTMLInputElement>(root, '[data-ctl="desktop-titlebar"]');
+    onTitlebar((s) => {
+      if (barGroup.hidden === s.setting) barGroup.hidden = !s.setting;
+      if (barBox.checked !== s.desktop) barBox.checked = s.desktop;
+    });
+    barBox.addEventListener('change', () => {
+      const wanted = barBox.checked;
+      void useDesktopTitlebar(wanted).catch((e: unknown) => {
+        barBox.checked = !wanted;
+        emit('fp:notice', { kind: 'error', text: e instanceof Error ? e.message : String(e) });
+      });
+    });
     const lang: Dropdown = new Dropdown(q<HTMLButtonElement>(root, '[data-ctl="language"]'), {
       label: LANGUAGE_LABEL,
       options: LANGUAGE_OPTIONS,
@@ -221,6 +243,7 @@ ${noticesHtml()}
     this.shell.draw();
     void this.loadFormWeb();
     this.keys.shown();
+    this.providers.shown();
   }
 
   private sync(): void {
