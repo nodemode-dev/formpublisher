@@ -37,3 +37,9 @@ Every download in the window is a link to the engine (`/api/builds/{id}/download
 ## 6. Termux (Termux.kt, Bridge)
 
 The shared bridge, unchanged but for the package line. The window reaches it through `FormpublisherAndroid.termuxProbe`, `termuxAllow` and `termuxStart`, each answered through `window.__formpublisherAndroidDone(token, value)`, and only while the WebView shows the engine's own page.
+
+## 7. The Chaquopy runtime's second source (setup/android_wheels.py :: target) · _v0.14.1, logged 2026-12-16
+
+kind: fix · the first formai-build run
+
+The family's Android builds all fetch the same Chaquopy runtime zip at once, and Maven Central answered some of them with 429 Too Many Requests and once with 404, so their wheel step stopped. `target()` now tries Maven Central three times, then Google's mirror of Maven Central, which serves the identical file, and refuses any download whose SHA-256 is not `TARGET_SHA256`, the pin for Chaquopy 3.13.16-0.
