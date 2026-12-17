@@ -1,12 +1,35 @@
-- [Home](Home)
-- [Getting Started](Getting-Started)
-- [Templates](Templates)
-- [Importing Sites](Importing-Sites)
-- [Preview](Preview)
-- [Checks](Checks)
-- [Packages and Signatures](Packages-and-Signatures)
-- [Publishing](Publishing)
-- [Hosting](Hosting)
-- [Agents](Agents)
-- [Architecture](Architecture)
-- [Releasing](Releasing)
+**FormPublisher**
+
+- [[Home]]
+- [[Getting-Started]]
+- [[Architecture]]
+
+**User Manual**
+
+- [[User-Manual]]
+- [[Manual-Workspace]]
+- [[Manual-Sites-and-Templates]]
+- [[Manual-Preview-and-Checks]]
+- [[Manual-Packages-and-Publishing]]
+- [[Manual-Assistant-and-Agents]]
+- [[Manual-Settings]]
+- [[Manual-Android-and-Touch]]
+- [[Manual-Keyboard-Shortcuts]]
+
+**Subsystems**
+
+- [[Templates]]
+- [[Importing-Sites]]
+- [[Preview]]
+- [[Checks]]
+- [[Packages-and-Signatures]]
+- [[Publishing]]
+- [[Hosting]]
+- [[Agents-and-MCP]]
+- [[Android]]
+
+**Operations**
+
+- [[Development-Workflow]]
+- [[Releasing]]
+- [[Troubleshooting]]
