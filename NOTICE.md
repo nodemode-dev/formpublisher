@@ -69,7 +69,7 @@ The Android APK carries the engine's Python packages listed in `backend/requirem
 
 | Component | Use | License |
 | --- | --- | --- |
-| Vite 8.3.5 | builds the interface | MIT |
+| Vite 8.3.8 | builds the interface | MIT |
 | TypeScript 7.0.2 | type checks the interface | Apache-2.0 |
 | `@tauri-apps/cli` 2.12.5 | builds the desktop app (`build_app` runs the copy in `frontend/node_modules`) | Apache-2.0 OR MIT |
 | PyInstaller 6.22.3 | freezes the engine folder (`setup/freeze_backend`) | GPL-2.0-or-later with the bootloader exception, which permits distributing the frozen program under its own licence |

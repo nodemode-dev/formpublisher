@@ -4,20 +4,20 @@ Templates starts a new site from a whole FormWeb site. FormPublisher has no edit
 
 ## The sheet
 
-Open it from Home, or from File, Start from a Template. Nothing is fetched until you press Get the templates. The list is then kept in `templates/index.json` in the data folder with the time it was read, and Check again reads it anew.
+Open it from Home, or from File, Start from a Template. Nothing is fetched until you press Get the templates. The list is then kept in the data folder (index.json in its templates folder) with the time it was read, and Check again reads it anew.
 
 Each card shows the preview, the site type, the name, the description, the size, the licence and the credit. The list holds eight starters today. Parts for FormWeb's own library are not whole sites, so they are counted in the status line and not offered.
 
 ## Where the list comes from
 
-The list is `index.json` in the public formai-templates repository on GitHub, read at one fixed release. `TEMPLATES_REF` in `backend/app/services/templates.py` names it (`v0.2.0` in this version), so a version of FormPublisher always reads the same list. `FORMPUBLISHER_TEMPLATES_URL` points the engine at another copy.
+The list is index.json in the public formai-templates repository on GitHub, read at one fixed release. `TEMPLATES_REF` in `backend/app/services/templates.py` names it (`v0.2.0` in this version), so a version of FormPublisher always reads the same list. `FORMPUBLISHER_TEMPLATES_URL` points the engine at another copy.
 
-The engine keeps only the FormWeb items of an index with format `formai-templates`, format version 1. Every path in it must be a relative path under `apps/formweb/`, with no `..`. The index may be 4 MB at most, a template 128 MB and a preview 2 MB. Redirects are not followed.
+The engine keeps only the FormWeb items of an index with format `formai-templates`, format version 1. Every path in it must be a relative path under apps/formweb in that repository, with no `..`. The index may be 4 MB at most, a template 128 MB and a preview 2 MB. Redirects are not followed.
 
 ## Hash checks
 
-- **Files.** The index gives each template's size and SHA-256. A download is kept only when both match, in `templates/files/` under its hash. A copy already there is hashed again before it is used.
-- **Previews.** A preview is shown only when the index gives its SHA-256 and the bytes match. It is a `.webp`, `.png` or `.jpg`, kept in `templates/previews/` under its hash.
+- **Files.** The index gives each template's size and SHA-256. A download is kept only when both match, in the data folder's templates files folder under its hash. A copy already there is hashed again before it is used.
+- **Previews.** A preview is shown only when the index gives its SHA-256 and the bytes match. It is a `.webp`, `.png` or `.jpg`, kept in the templates previews folder under its hash.
 
 When something does not match, nothing is kept and the sheet says so.
 
@@ -42,4 +42,4 @@ When the site is edited, bring it back one of the ways in [Importing Sites](Impo
 
 ## The same steps for agents
 
-`./formpublisher run templates` prints the kept list and `templates --fetch` reads it now. `start TEMPLATE --to FOLDER [--name N]` makes the project. The MCP tools are `list_templates`, which fetches nothing, and `start_from_template`, which writes to the folder the person named. See [Agents](Agents).
+`./formpublisher run templates` prints the kept list and `templates --fetch` reads it now. `start TEMPLATE --to FOLDER [--name N]` makes the project. The MCP tools are `list_templates`, which fetches nothing, and `start_from_template`, which writes to the folder the person named. See [[Agents-and-MCP]].

@@ -6,7 +6,7 @@ You pay your host and your domain, nothing else. No host is recommended over ano
 
 ## The parts of the guide
 
-- **Before you start.** Check, build and Prepare, where the folder is, what `site/` holds, and how connecting a domain works on every host.
+- **Before you start.** Check, build and Prepare, where the folder is, what the prepared site folder holds, and how connecting a domain works on every host.
 - **Each host.** One part each for Static zip, Netlify, Cloudflare Pages, Vercel, GitHub Pages and nginx on your own server: the commands to run, your domain's DNS records and HTTPS.
 - **Updating the site later.** Edit in FormWeb, send the site again, check, build, Prepare the same host and run the same deploy commands. The domain and HTTPS stay as they are.
 - **Forms.** A static host serves files, so something has to receive a form. On Netlify that can be Netlify itself. On every other host it is a form service you choose. The checks flag a form that would send nothing.
@@ -33,10 +33,10 @@ After you deployed a folder yourself, the live-site check reads your public site
 | `live.404` | whether a missing page answers 404 |
 | `live.build` | whether the files online are this build's |
 
-Every warning and error has Read the guide, which opens `docs/HOSTING.md` at the part to read for that host. The last result of each site is kept in `live/SITE.json` in the data folder.
+Every warning and error has Read the guide, which opens `docs/HOSTING.md` at the part to read for that host. The last result of each site is kept in the data folder's live folder, one JSON file per site.
 
 **What it does not do.** It uploads nothing, sends no form and no cookie, signs in nowhere and changes no DNS record.
 
 ## The same steps for agents
 
-`./formpublisher run live-check SITE-ID --address DOMAIN [--build B] [--target T]` prints one line per finding and exits 1 on a warning or error. The MCP tool is `check_live_site`. Both read only the address the person gave. See [Agents](Agents) and [Publishing](Publishing).
+`./formpublisher run live-check SITE-ID --address DOMAIN [--build B] [--target T]` prints one line per finding and exits 1 on a warning or error. The MCP tool is `check_live_site`. Both read only the address the person gave. See [[Agents-and-MCP]] and [Publishing](Publishing).

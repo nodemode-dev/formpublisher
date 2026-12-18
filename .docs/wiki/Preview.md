@@ -1,12 +1,12 @@
 # Preview
 
-Opening a site mounts a revision on the site host, a second listener at 127.0.0.1:8281 (`FORMPUBLISHER_HOST_PORT`). It serves the files the way a production static host does, on its own origin, so the site has its own storage and cannot call the engine's `/api` routes. One site is mounted at a time. If 8281 is taken (by a second engine, say), the engine binds a free port instead and reports it as `hostPort` in `/api/health` and `engine.json`.
+Opening a site mounts a revision on the site host, a second listener at 127.0.0.1:8281 (`FORMPUBLISHER_HOST_PORT`). It serves the files the way a production static host does, on its own origin, so the site has its own storage and cannot call the engine's `/api` routes. One site is mounted at a time. If 8281 is taken (by a second engine, say), the engine binds a free port instead and reports it as `hostPort` in `/api/health` and in engine.json in the data folder.
 
 ## What the host does
 
-- Resolves `/a/b` to the file, then `a/b/index.html`, then `a/b.html`; `/` is `index.html`.
+- Resolves a path such as /a/b to the file, then a/b/index.html, then a/b.html; the root is index.html.
 - Applies `redirects.json` when no file matches (301, 302, 307, 308, or a 200 rewrite; a trailing `*` maps to `:splat`).
-- Answers a missing path with the root `404.html`, or with `404/index.html` when there is no `404.html`. For that fallback it makes the page's URLs root-absolute, as the publish targets do.
+- Answers a missing path with the root 404.html, or with 404/index.html when there is no 404.html. For that fallback it makes the page's URLs root-absolute, as the publish targets do.
 - Supports single-range requests, sets `Cache-Control: no-store`, and accepts only `GET` and `HEAD` for its own Host.
 
 ## The options toolbar
