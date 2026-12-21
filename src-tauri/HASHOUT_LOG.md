@@ -237,3 +237,7 @@ The AppImage carries libwayland-client, -cursor, -egl and -server from the build
 - logged: v0.14.0 · 2026-12-15
 
 `titlebar::decorated` decides before a window is built: macOS keeps its decorations (the overlay titlebar and the traffic lights), Linux and Windows build the main and extra windows undecorated unless `titlebar.json` in the app config folder says `{"desktop": true}`, which only Linux honours. `titlebar::script` tells the page which (`window.__FORMPUBLISHER_TITLEBAR`), so the boot script marks the page before its first paint. `titlebar_set` writes the file and sets the decorations of the open windows; `titlebar_get` answers `own`, `desktop` and `setting`. The capability and `WINDOW_PERMISSIONS` gain `start-resize-dragging`, `is-maximized` and the two commands.
+
+## The window's own storage lasts on another port {#window-store}
+
+`window_store.rs` (from FormPath) · v0.15.0 (2026-12-21). The engine takes port 8280 when it is free and another when it is not, and the page's localStorage belongs to the port, so the theme, the panel sizes and the dock's layout were lost on such a start. The script puts the saved entries back before any page script of the main window and copies every later change to `window-store.json` in the config folder. Extra windows share the origin and need no script of their own. `window_store_set` is in the handler list, `build.rs`, the capability and `WINDOW_PERMISSIONS`. No secret is in localStorage.

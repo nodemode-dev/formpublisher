@@ -46,6 +46,7 @@ pub const WINDOW_PERMISSIONS: &[&str] = &[
     "allow-ui-scale-set",
     "allow-titlebar-get",
     "allow-titlebar-set",
+    "allow-window-store-set",
     "core:webview:allow-set-webview-zoom",
 ];
 

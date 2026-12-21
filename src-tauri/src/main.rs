@@ -12,6 +12,7 @@ mod traffic_lights;
 mod ui_scale;
 #[cfg(windows)]
 mod win_job;
+mod window_store;
 
 use std::io::{BufRead, BufReader, Read};
 use std::net::TcpListener;
@@ -274,6 +275,7 @@ fn open_main(handle: &tauri::AppHandle) {
     let builder = WebviewWindowBuilder::new(handle, "main", WebviewUrl::External(url))
         .title("FormPublisher")
         .decorations(titlebar::decorated(handle))
+        .initialization_script(window_store::script(handle, &engine_url()))
         .initialization_script(titlebar::script(handle))
         .initialization_script(key_script(handle))
         .visible(reveal::BUILD_VISIBLE)
@@ -447,7 +449,7 @@ fn main() {
                 traffic_lights::place(window);
             }
         })
-        .invoke_handler(tauri::generate_handler![reveal::app_ready, open_window, files::reveal_path, desktop_entry_status, desktop_entry_set, ui_scale::ui_scale_get, ui_scale::ui_scale_set, titlebar::titlebar_get, titlebar::titlebar_set])
+        .invoke_handler(tauri::generate_handler![reveal::app_ready, open_window, files::reveal_path, desktop_entry_status, desktop_entry_set, ui_scale::ui_scale_get, ui_scale::ui_scale_set, titlebar::titlebar_get, titlebar::titlebar_set, window_store::window_store_set])
         .setup(|app| {
             #[cfg(target_os = "linux")]
             desktop_entry::sync(app.handle(), &DESKTOP);
