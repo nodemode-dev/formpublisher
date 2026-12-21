@@ -7,7 +7,9 @@ from pathlib import Path
 from app.services import form_secrets, paths, secret_store
 
 FILE_NAME = "keys.json"
+ADOPTED = ".adopted"
 
+_asked: set[str] = set()
 _held: dict[tuple[str, str], str] = {}
 _lock = threading.RLock()
 
@@ -57,7 +59,6 @@ def _drop(name: str) -> None:
 
 def put(name: str, value: str) -> None:
     with _lock:
-        adopt()
         secret_store.store().set(name, value)
         _note(name, value)
 
@@ -82,14 +83,23 @@ def delete(name: str) -> None:
 
 
 def summary(name: str) -> tuple[bool, str]:
+    home = str(paths.home())
+    if home not in _asked:
+        _asked.add(home)
+        try:
+            adopt()
+        except (form_secrets.SecretsError, OSError):
+            pass
     entry = _read().get(name)
     return isinstance(entry, dict), str(entry.get("last4", "")) if isinstance(entry, dict) else ""
 
 
 def adopt() -> None:
     with _lock:
-        if not _path().exists():
-            _write({name: {"last4": ""} for name in secret_store.store().names() if name.startswith("provider:")})
+        data = _read()
+        if data.get(ADOPTED) is not True:
+            found = {name: {"last4": ""} for name in secret_store.store().names() if name.startswith("provider:")}
+            _write({**found, **data, ADOPTED: True})
 
 
 def store() -> str:
