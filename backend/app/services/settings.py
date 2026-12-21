@@ -7,8 +7,8 @@ from typing import Any
 from app.services import paths
 from app.services.bus import bus
 
-KEYS = ("theme", "language", "density", "formwebUrl", "checks.chromePath", "receive.autoCheck", "receive.autoBuild")
-FLAGS = ("receive.autoCheck", "receive.autoBuild")
+KEYS = ("theme", "language", "density", "formwebUrl", "checks.chromePath", "receive.autoCheck", "receive.autoBuild", "dock.tourSeen")
+FLAGS = ("receive.autoCheck", "receive.autoBuild", "dock.tourSeen")
 SECTIONS = ("providers", "assistant")
 LOOPBACK_URL = re.compile(r"^https?://(localhost|127\.0\.0\.1|\[::1\])(:\d{1,5})?/?$")
 _lock = threading.Lock()
