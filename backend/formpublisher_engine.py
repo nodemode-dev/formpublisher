@@ -14,6 +14,8 @@ if sys.stdout is None:
 if sys.stderr is None:
     sys.stderr = open(os.devnull, "w", encoding="utf-8")
 
+import engine_start  # noqa: E402
+
 
 def resource_dir() -> str:
     return getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
@@ -143,6 +145,7 @@ def agents(argv: list[str]) -> int:
 
 
 def serve() -> int:
+    starting = engine_start.watch_start("formpublisher")
     bundled = os.path.join(resource_dir(), "frontend_dist")
     if os.path.isdir(bundled):
         os.environ.setdefault("FORMPUBLISHER_DIST", bundled)
@@ -157,11 +160,14 @@ def serve() -> int:
     kept = enginelog.attach()
     logging.getLogger("formpublisher").info("engine %s starting on %s:%s, log %s", fastapi_app.version, host, paths.port(), kept)
     watch_parent()
+    starting.set()
     server.run()
     return 0 if server.started else 3
 
 
 def main() -> int:
+    if engine_start.prepare():
+        return passthrough("app.mcp", sys.argv[2:])
     args = sys.argv[1:]
     if "--version" in args:
         from app import __version__
@@ -172,8 +178,6 @@ def main() -> int:
         return selfcheck()
     if args and args[0] == "cli":
         return passthrough("app.cli", args[1:])
-    if args and args[0] == "mcp":
-        return passthrough("app.mcp", args[1:])
     if args and args[0] == "agents":
         console()
         return agents(args[1:])

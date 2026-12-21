@@ -269,7 +269,7 @@ The window, the command line and the MCP server call one engine, so an agent and
 ./formpublisher run sign BUILD-ID --key NAME   # an Ed25519 signature; verify BUILD-ID checks it against your own keys
 ./formpublisher run targets                    # the six hosts
 ./formpublisher run prepare BUILD-ID --target netlify --target nginx
-./formpublisher mcp                            # MCP server on stdio
+./formpublisher run mcp                        # MCP server on stdio; run mcp --check says what it offers
 ```
 
 | Command | Does |

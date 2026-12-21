@@ -9,7 +9,8 @@
                             ~/.gemini/config/mcp_config.json, and OpenCode gets them under mcp in ~/.config/opencode/opencode.json;
                             files are backed up before changing and running it again changes nothing
   status                    what this computer has: the five clients, which servers and skills each one has, and formMCP
-  sync [--check]            write docs/mcp-tools.json (the MCP tools and the command line's commands), mirror every skill under
+  sync [--check]            write docs/mcp-tools.json (the MCP tools and the command line's commands) and agents/manifest.json
+                            (what FormPublisher offers agents, and the line that starts its tools), mirror every skill under
                             .claude/skills to .agents/skills, check the skill files against the upload gates and check the tool and
                             command counts the documents state; --check changes nothing and exits 1 when anything drifted or fails (for CI)
 """
@@ -28,11 +29,11 @@ ROOT = Path(__file__).resolve().parent.parent
 SKILLS = ROOT / ".claude" / "skills"
 MIRRORS = ROOT / ".agents" / "skills"
 if os.environ.get("FORMPUBLISHER_LAUNCHER"):
-    LAUNCH, ARGS = os.environ["FORMPUBLISHER_LAUNCHER"], [*json.loads(os.environ.get("FORMPUBLISHER_LAUNCHER_ARGS") or "[]"), "mcp"]
+    LAUNCH, ARGS = os.environ["FORMPUBLISHER_LAUNCHER"], [*json.loads(os.environ.get("FORMPUBLISHER_LAUNCHER_ARGS") or "[]"), "run", "mcp"]
 elif os.name == "nt":
     LAUNCH, ARGS = "node", [str(ROOT / "setup" / "mcp_launch.mjs")]
 else:
-    LAUNCH, ARGS = str(ROOT / "formpublisher"), ["mcp"]
+    LAUNCH, ARGS = str(ROOT / "formpublisher"), ["run", "mcp"]
 EMOJI = re.compile("[" + "-".join(chr(c) for c in (0x1F000, 0x1FAFF)) + chr(0x2600) + "-" + chr(0x27BF) + chr(0x2B00) + "-" + chr(0x2BFF) + chr(0xFE0F) + chr(0x200D) + "]")
 CLIENTS = ("claude", "codex", "cursor", "antigravity", "opencode")
 OPENCODE_SCHEMA = "https://opencode.ai/config.json"
@@ -52,6 +53,12 @@ HUB_CANDIDATES = (
     "/opt/homebrew/bin/formmcp",
     "/usr/bin/formmcp",
 )
+MANIFEST = ROOT / "agents" / "manifest.json"
+DOCK = {
+    "present": True,
+    "positions": ["bottom", "right"],
+    "tabs": ["shell", "claude", "codex", "cursor", "antigravity", "grok", "opencode", "ollama"],
+}
 DOCK_VERSION = "2.3.1"
 LOOKUP = ROOT / "backend" / "app" / "services" / "agent_lookup.py"
 LOOKUP_HASHES = {"1.0.1": "62667f9b68b7d101e1896ce617240424e33b7e498c560bc79d45f0ab26c77d51", "1.1.0": "313fcd40541199c920314516026a0b225aeb4915e9a5dc26bf51d1ba05f1da8e", "1.2.0": "83cce4f6826747d70ade7f0340e69602187ca27b8e386e0f913ac06b5bfd911b"}
@@ -208,6 +215,49 @@ def _files(folder: Path) -> dict:
     return {str(p.relative_to(folder)): p.read_bytes() for p in sorted(folder.rglob("*")) if p.is_file()}
 
 
+def skill_entries() -> list[dict]:
+    found = []
+    for name in skill_names():
+        subs = SKILLS / name / "sub-skills"
+        found.append({"name": name, "sub_skills": sorted(p.name for p in subs.iterdir() if (p / "SUB-SKILL.md").is_file()) if subs.is_dir() else []})
+    return found
+
+
+def launch_line() -> dict | None:
+    sys.path.insert(0, str(ROOT / "backend"))
+    import engine_start
+
+    try:
+        resources = json.loads((ROOT / "src-tauri" / "tauri.conf.json").read_text(encoding="utf-8"))["bundle"]["resources"]
+        entry = (ROOT / "backend" / "formpublisher_engine.py").read_text(encoding="utf-8")
+        freeze = (ROOT / "setup" / "freeze_backend").read_text(encoding="utf-8")
+    except (OSError, ValueError, KeyError):
+        return None
+    program = re.search(r"--onedir --name (\S+-engine)\b", freeze)
+    answers = re.search(r"if engine_start\.prepare\(\):\n\s+return passthrough\(\"app\.mcp\"", entry)
+    return {"binary": program.group(1), "args": list(engine_start.MCP_WORDS[0])} if "engine" in resources and program and answers else None
+
+
+def manifest_text(tools: list[dict]) -> str:
+    launch = launch_line()
+    body = {
+        "format": "form-agent-manifest",
+        "version": 1,
+        "app": NAME,
+        "mcp": {
+            "tools": [t["name"] for t in tools],
+            "read_only": [t["name"] for t in tools if t["class"] == "read"],
+            "approval_gated": [],
+            "transports": ["stdio"],
+            **({"launch": launch} if launch else {}),
+        },
+        "skills": skill_entries(),
+        "dock": DOCK,
+        "extensions": None,
+    }
+    return json.dumps(body, indent=2) + "\n"
+
+
 def sync(check: bool) -> int:
     drift, notes = [], []
     try:
@@ -221,6 +271,12 @@ def sync(check: bool) -> int:
                 TOOLS_FILE.parent.mkdir(parents=True, exist_ok=True)
                 TOOLS_FILE.write_text(want, encoding="utf-8")
         made = json.loads(want)
+        offered = manifest_text(made["tools"])
+        if not MANIFEST.is_file() or MANIFEST.read_text(encoding="utf-8") != offered:
+            drift.append(str(MANIFEST.relative_to(ROOT)))
+            if not check:
+                MANIFEST.parent.mkdir(parents=True, exist_ok=True)
+                MANIFEST.write_text(offered, encoding="utf-8")
         notes += count_problems(made["counts"]["tools"], made["commandCount"])
     names = skill_names()
     for name in names:
@@ -353,8 +409,12 @@ def antigravity_config(home: Path) -> Path:
     return home / ".gemini" / "config" / "mcp_config.json"
 
 
+def _spellings(args: list) -> list[list]:
+    return [args, [*args[:-2], "mcp"]] if args[-2:] == ["run", "mcp"] else [args]
+
+
 def _ours(entry: object, cmd: str, args: list) -> bool:
-    return isinstance(entry, dict) and entry.get("args") == args and Path(str(entry.get("command", ""))).name == Path(cmd).name
+    return isinstance(entry, dict) and entry.get("args") in _spellings(args) and Path(str(entry.get("command", ""))).name == Path(cmd).name
 
 
 def install_antigravity(home: Path, dry: bool, said: list) -> None:
@@ -399,7 +459,7 @@ def opencode_config(home: Path) -> Path:
 
 
 def _opencode_ours(entry: object, cmd: str, args: list) -> bool:
-    return isinstance(entry, dict) and isinstance(entry.get("command"), list) and entry["command"][1:] == args and Path(str(entry["command"][0] if entry["command"] else "")).name == Path(cmd).name
+    return isinstance(entry, dict) and isinstance(entry.get("command"), list) and entry["command"][1:] in _spellings(args) and Path(str(entry["command"][0] if entry["command"] else "")).name == Path(cmd).name
 
 
 def install_opencode(home: Path, dry: bool, said: list) -> None:

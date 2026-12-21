@@ -78,7 +78,7 @@ backend/app/services (paths, settings, site intake, the FormWeb reader)
 ./formpublisher boot           # engine on 127.0.0.1:8280 and interface on localhost:5280
 ./formpublisher serve          # the built interface served by the engine on 8280
 ./formpublisher run status     # the command line
-./formpublisher mcp            # the MCP server on stdio
+./formpublisher run mcp        # the MCP server on stdio (run mcp --check says what it offers)
 ./formpublisher doctor         # toolchain, installs, ports and the vendor row
 FORMPUBLISHER_HOME=/tmp/fp ./formpublisher run sites   # a scratch data folder
 ```

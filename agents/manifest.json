@@ -1,0 +1,97 @@
+{
+  "format": "form-agent-manifest",
+  "version": 1,
+  "app": "formpublisher",
+  "mcp": {
+    "tools": [
+      "build_package",
+      "check_live_site",
+      "compare_builds",
+      "diff_revisions",
+      "formpublisher_status",
+      "get_checks",
+      "get_prepared",
+      "import_formweb_current",
+      "import_site",
+      "inspect_build",
+      "list_builds",
+      "list_formweb_projects",
+      "list_keys",
+      "list_revisions",
+      "list_sites",
+      "list_targets",
+      "list_templates",
+      "list_trash",
+      "prepare_publish",
+      "preview_site",
+      "receive_status",
+      "reproduce_build",
+      "restore_from_trash",
+      "run_checks",
+      "save_fpub",
+      "sign_build",
+      "site_routes",
+      "start_from_template",
+      "verify_build",
+      "verify_prepared"
+    ],
+    "read_only": [
+      "compare_builds",
+      "diff_revisions",
+      "formpublisher_status",
+      "get_checks",
+      "get_prepared",
+      "inspect_build",
+      "list_builds",
+      "list_formweb_projects",
+      "list_keys",
+      "list_revisions",
+      "list_sites",
+      "list_targets",
+      "list_templates",
+      "list_trash",
+      "receive_status",
+      "site_routes",
+      "verify_build"
+    ],
+    "approval_gated": [],
+    "transports": [
+      "stdio"
+    ],
+    "launch": {
+      "binary": "formpublisher-engine",
+      "args": [
+        "run",
+        "mcp"
+      ]
+    }
+  },
+  "skills": [
+    {
+      "name": "formpublisher-harness",
+      "sub_skills": []
+    },
+    {
+      "name": "formpublisher-skillset",
+      "sub_skills": []
+    }
+  ],
+  "dock": {
+    "present": true,
+    "positions": [
+      "bottom",
+      "right"
+    ],
+    "tabs": [
+      "shell",
+      "claude",
+      "codex",
+      "cursor",
+      "antigravity",
+      "grok",
+      "opencode",
+      "ollama"
+    ]
+  },
+  "extensions": null
+}

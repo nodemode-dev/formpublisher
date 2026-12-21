@@ -16,6 +16,8 @@ if /i "%CMD%"=="frontend" goto frontend
 if /i "%CMD%"=="build" goto build
 if /i "%CMD%"=="serve" goto serve
 if /i "%CMD%"=="desktop" goto desktop
+if /i "%CMD%"=="run" if /i "%~2"=="mcp" ( "%PYEXE%" backend\formpublisher_engine.py run %REST% & goto :eof )
+if /i "%CMD%"=="--mcp" ( "%PYEXE%" backend\formpublisher_engine.py mcp %REST% & goto :eof )
 if /i "%CMD%"=="run" ( "%PYEXE%" backend\formpublisher_engine.py cli %REST% & goto :eof )
 if /i "%CMD%"=="cli" ( "%PYEXE%" backend\formpublisher_engine.py cli %REST% & goto :eof )
 if /i "%CMD%"=="mcp" ( "%PYEXE%" backend\formpublisher_engine.py mcp %REST% & goto :eof )
@@ -82,5 +84,5 @@ goto rest_next
 :usage
 echo formpublisher.bat [command]
 echo   boot ^| install ^| backend ^| frontend ^| build ^| serve ^| desktop dev ^| desktop build
-echo   run ... ^| mcp ... ^| agents install^|status^|sync ^| vendor --check ^| doctor ^| version ^| help
+echo   run ... ^| run mcp ... ^| run mcp --check ^| agents install^|status^|sync ^| vendor --check ^| doctor ^| version ^| help
 exit /b 0
