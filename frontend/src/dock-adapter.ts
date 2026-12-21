@@ -1,9 +1,11 @@
 import { ApiError } from './api';
 import type { DockAdapter, DockAgentStatus, DockChannel, DockKind, DockTerminal, PtyKind } from './dock/adapter';
 import type { DockState } from './dock/state';
+import { DOCK_KEY, dockTourSeen, setDockTourSeen } from './dock-tour';
 import { t } from './i18n';
 import { onAndroid } from './ui/android';
 import { ASSISTANT_LABEL, mountAssistant } from './ui/assistant';
+import { anyDialogOpen } from './ui/dialogs';
 import { mountOllama, OLLAMA_LABEL } from './ui/dock-ollama';
 import { mountTermux, TERMUX_LABEL } from './ui/dock-termux';
 import type { Commands } from './ui/commands';
@@ -13,7 +15,6 @@ export type OwnKind = 'antigravity' | 'grok' | 'opencode' | 'ollama';
 type Offered = DockKind | OwnKind;
 type Program = 'claude' | 'codex' | 'cursor' | OwnKind;
 
-export const DOCK_KEY = 'formpublisher.agentDock';
 export const DOCK_SIZES = { minHeight: 120, maxHeightShare: 0.7, defaultHeight: 280, minWidth: 320, maxWidthShare: 0.6, defaultWidth: 440 };
 const RIGHT_FROM = 960;
 const PROGRAMS: readonly Program[] = ['claude', 'codex', 'opencode', 'grok', 'cursor', 'antigravity', 'ollama'];
@@ -143,6 +144,7 @@ export function formpublisherDock(host: DockHost): DockAdapter<OwnKind> {
     strings: {
       empty: 'No terminal is open. Start a shell with the plus button, or Claude Code with the agent button.',
       grok: 'Grok Build',
+      tourClose: 'Skip',
       tourInstalledBody: `Claude Code is installed. The robot button here opens it; the first time, it may ask you to sign in. ${ALL_AGENTS}`,
       tourReadyBody: `Claude Code is installed and signed in. The robot button here opens it when you want it to take on a bigger job. ${ALL_AGENTS}`,
     },
@@ -151,6 +153,11 @@ export function formpublisherDock(host: DockHost): DockAdapter<OwnKind> {
       storage: { key: DOCK_KEY },
       sizes: DOCK_SIZES,
       canDockRight: () => window.innerWidth >= RIGHT_FROM,
+    },
+    firstRun: () => {
+      if (dockTourSeen() || anyDialogOpen()) return false;
+      setDockTourSeen(true);
+      return true;
     },
     isDockChord: (e) => host.isChord(e),
     chordLabel: () => host.chordLabel(),

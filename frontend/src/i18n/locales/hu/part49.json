@@ -1,0 +1,9 @@
+{
+ "Agents": "Ügynökök",
+ "Agent dock tour": "Az ügynökpanel bemutatója",
+ "Shown once, the first time you open the agent dock.": "Egyszer jelenik meg, amikor először nyitod meg az ügynökpanelt.",
+ "It starts the next time you open the agent dock.": "Akkor indul, amikor legközelebb megnyitod az ügynökpanelt.",
+ "Show agent dock tour again": "Az ügynökpanel bemutatójának újbóli megjelenítése",
+ "Skip": "Kihagyás",
+ "Drag to resize, double-click to reset": "Húzással átméretezhető, dupla kattintással visszaállítható"
+}

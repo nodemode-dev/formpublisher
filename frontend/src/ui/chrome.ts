@@ -23,7 +23,8 @@ import { NativeMenus, wantsNativeMenus } from './native-menu';
 import { titlebarState, useDesktopTitlebar } from './titlebar';
 import { openPackageSheet } from './package-sheet';
 import { runChecks } from './panel';
-import { bindPreferences, openPreferences } from './preferences';
+import { readDockTour, setDockTourSeen } from '../dock-tour';
+import { bindDockTour, bindPreferences, openPreferences } from './preferences';
 import { reserveMenubar } from './reserve';
 import { ShortcutsDialog } from './shortcuts-dialog';
 import { TemplatesSheet } from './templates-sheet';
@@ -284,6 +285,14 @@ export function installChrome(app: App): Chrome {
     tabsChanged: () => agentDock.refresh(),
   }));
   dock = agentDock;
+  void readDockTour();
+  bindDockTour((before) => {
+    if (!agentDock.isOpen()) { setDockTourSeen(false); return false; }
+    before();
+    setDockTourSeen(true);
+    void agentDock.guide();
+    return true;
+  });
   const dockBtn = q<HTMLButtonElement>(app.mounts.titleTools, '[data-act="dock"]');
   const syncDock = (): void => {
     const open = agentDock.isOpen();

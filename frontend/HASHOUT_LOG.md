@@ -659,3 +659,17 @@ Android: `ui/android.ts` reads `window.__FORM_PLATFORM__` and sets `fp-form-desk
 ## Vite 8.3.8, no version change · after v0.14.1 (2026-12-17)
 
 `package.json`, `package-lock.json`: GHSA-p4f5-76q4-ffq7 (critical): Vite 8.3.0 to 8.3.6 lets a dev server exposed to the network run code sent to it, and `npm audit` failed CI on 8.3.5. Vite moves to 8.3.8, still an exact pin (`npm install --save-exact vite@8.3.8`); 8.3.8 is the newest 8.3 release, so the window stays on the minor it was built and checked with. The dev server was never exposed (`server.host` is false) and Vite does not ship in the app. The lockfile is npm's output; only Vite's own entry moves (rolldown was already 1.2.18). NOTICE.md names Vite 8.3.8. Checked: `npm ci`, `npm audit --audit-level=low` (0 vulnerabilities), `npm run build`, `npm run typecheck:dock`, `python setup/notices.py --check`.
+
+## The family pass: gear, tour, Preferences that move, the side panel's edge · v0.15.0 (2026-12-21)
+
+Gear: `icons.ts :: settings` was three sliders and is FormDeck's solid gear, the family's one glyph, so the titlebar button, Home's row, the Preferences head and the menus change together. The path carries its own `fill` and no stroke, because the table draws stroked shapes. Openers carry `data-prefs-open`, and `preferences.ts :: pressOpeners` keeps their `aria-expanded` true while the window is open.
+
+Tour: `dock-tour.ts` holds the dock's storage key and the "seen" flag. The shared dock kept the flag in localStorage only, which belongs to the port, and did not count a dock closed half way. `firstRun`, which the dock asks last, now marks it seen as the tour starts, in localStorage and in the engine's settings as `dock.tourSeen`; `readDockTour` joins the two at start. Preferences has a new section, Agents, with "Show agent dock tour again": it starts the tour at once when the dock is open, else at the next opening. The dock module is untouched (`setup/dock_check.py`).
+
+Preferences: `dialog-move.ts` (the same file as FormCite's) moves the window by its head with its rail and wire, keeps the place in `formpublisher.dialogSpots` and clamps it. Home and End work on the rail, Ctrl or Cmd with comma closes, and between 520 and 900 px the rail shows icons instead of going away.
+
+Home: the side panel's edge takes focus, answers to the arrow keys, Home, End and Enter, and a double-click resets it to 232. A drag below 120 px hides the panel and keeps the old width. A row under Agents opens the agent dock.
+
+Provider keys: the line under a key names the store and the key's last four characters.
+
+Words: seven new strings in `i18n/keys/part49.json`, in all 25 languages.

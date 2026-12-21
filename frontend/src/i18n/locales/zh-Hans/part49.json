@@ -1,0 +1,9 @@
+{
+ "Agents": "智能体",
+ "Agent dock tour": "智能体停靠栏导览",
+ "Shown once, the first time you open the agent dock.": "仅在首次打开智能体停靠栏时显示一次。",
+ "It starts the next time you open the agent dock.": "下次打开智能体停靠栏时开始。",
+ "Show agent dock tour again": "再次显示智能体停靠栏导览",
+ "Skip": "跳过",
+ "Drag to resize, double-click to reset": "拖动可调整大小，双击可重置"
+}

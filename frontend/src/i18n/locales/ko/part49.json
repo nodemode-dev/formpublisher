@@ -1,0 +1,9 @@
+{
+ "Agents": "에이전트",
+ "Agent dock tour": "에이전트 독 둘러보기",
+ "Shown once, the first time you open the agent dock.": "에이전트 독을 처음 열 때 한 번만 표시됩니다.",
+ "It starts the next time you open the agent dock.": "다음에 에이전트 독을 열 때 시작됩니다.",
+ "Show agent dock tour again": "에이전트 독 둘러보기 다시 표시",
+ "Skip": "건너뛰기",
+ "Drag to resize, double-click to reset": "끌어서 크기를 조정하고 두 번 클릭하여 초기화"
+}

@@ -102,7 +102,7 @@ export class ProvidersPanel {
     setText(this.addressHint, local ? 'An address on this computer or your own network. Any OpenAI-compatible service works.' : 'This provider\'s own address.');
     const set = view.keys.set[p.id] === true;
     setDisabled(this.dropKey, !set);
-    setText(this.kept, view.keys.error || (set && view.keys.where ? KEPT[view.keys.where] : NO_KEY));
+    setText(this.kept, view.keys.error || (set && view.keys.where ? [KEPT[view.keys.where], view.keys.last4?.[p.id]].filter(Boolean).join(' · ') : NO_KEY));
     setClass(this.kept, 'is-error', !!view.keys.error);
   }
 

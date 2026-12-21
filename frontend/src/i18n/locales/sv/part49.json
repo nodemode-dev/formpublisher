@@ -1,0 +1,9 @@
+{
+ "Agents": "Agenter",
+ "Agent dock tour": "Rundtur i agentdockan",
+ "Shown once, the first time you open the agent dock.": "Visas en gång, första gången du öppnar agentdockan.",
+ "It starts the next time you open the agent dock.": "Den börjar nästa gång du öppnar agentdockan.",
+ "Show agent dock tour again": "Visa rundturen i agentdockan igen",
+ "Skip": "Hoppa över",
+ "Drag to resize, double-click to reset": "Dra för att ändra storleken, dubbelklicka för att återställa"
+}

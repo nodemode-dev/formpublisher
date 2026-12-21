@@ -20,6 +20,7 @@ type View = HomeView;
 
 const NAV_W_KEY = 'formpublisher.homeNav';
 const NAV_HIDDEN_KEY = 'formpublisher.homeNavHidden';
+const NAV_MIN = 180, NAV_MAX = 420, NAV_DEFAULT = 232;
 const START_CARDS = 5;
 const FW_POLL_MS = 15000;
 
@@ -102,12 +103,15 @@ export class Home {
 <button class="fp-home-nav-item" type="button" data-cmd="file.open-zip">${icon('archive', 16)}<span>Open zip</span></button>
 <button class="fp-home-nav-item" type="button" data-cmd="file.open-folder">${icon('folder', 16)}<span>Open folder</span></button>
 <button class="fp-home-nav-item" type="button" data-cmd="file.import-formweb">${icon('download', 16)}<span>Import from FormWeb</span></button>
+<div class="fp-home-nav-sep"></div>
+<div class="fp-home-nav-title">Agents</div>
+<button class="fp-home-nav-item fp-home-nav-agents" type="button" data-cmd="view.agent-dock">${icon('terminal', 16)}<span translate="no">Claude Code, Codex, Cursor, Antigravity, Grok Build</span></button>
 <div class="fp-home-nav-foot">
 <button class="fp-home-nav-item" type="button" data-a="local" title="Your sites stay on this computer">${icon('cloudOff', 16)}<span>Local only</span></button>
-<button class="fp-home-nav-item" type="button" data-a="prefs">${icon('settings', 16)}<span>Preferences</span></button>
+<button class="fp-home-nav-item" type="button" data-a="prefs" data-prefs-open aria-haspopup="dialog" aria-expanded="false">${icon('settings', 16)}<span>Preferences</span></button>
 </div>
 </nav>
-<div class="fp-home-resizer" role="separator" aria-orientation="vertical" aria-label="Resize the side panel"></div>
+<div class="fp-home-resizer" role="separator" aria-orientation="vertical" aria-label="Resize the side panel" tabindex="0" aria-valuemin="180" aria-valuemax="420" aria-valuenow="232" title="Drag to resize, double-click to reset"></div>
 <button class="fp-home-nav-hide" type="button" title="Hide the side panel" aria-label="Hide the side panel">${icon('chevronLeft', 14)}</button>
 <button class="fp-home-nav-show" type="button" title="Show the side panel" aria-label="Show the side panel">${icon('chevronRight', 14)}</button>
 <div class="fp-home-main">
@@ -358,8 +362,27 @@ export class Home {
         localStorage.setItem(NAV_HIDDEN_KEY, root.classList.contains('is-nav-hidden') ? '1' : '0');
       } catch { return; }
     };
-    q(root, '.fp-home-nav-hide').addEventListener('click', () => { setClass(root, 'is-nav-hidden', true); save(); });
-    q(root, '.fp-home-nav-show').addEventListener('click', () => { setClass(root, 'is-nav-hidden', false); save(); });
+    const hideTab = q<HTMLElement>(root, '.fp-home-nav-hide');
+    const showTab = q<HTMLElement>(root, '.fp-home-nav-show');
+    const width = (): number => parseFloat(root.style.getPropertyValue('--fp-home-nav-w')) || NAV_DEFAULT;
+    const paint = (w: number): void => {
+      const to = Math.round(Math.max(NAV_MIN, Math.min(NAV_MAX, w)));
+      root.style.setProperty('--fp-home-nav-w', `${to}px`);
+      setAttr(bar, 'aria-valuenow', String(to));
+    };
+    setAttr(bar, 'aria-valuenow', String(width()));
+    hideTab.addEventListener('click', () => { setClass(root, 'is-nav-hidden', true); save(); showTab.focus({ preventScroll: true }); });
+    showTab.addEventListener('click', () => { setClass(root, 'is-nav-hidden', false); save(); hideTab.focus({ preventScroll: true }); });
+    bar.addEventListener('dblclick', () => { paint(NAV_DEFAULT); save(); });
+    bar.addEventListener('keydown', (e) => {
+      const step = e.shiftKey ? 32 : 8;
+      const to = e.key === 'ArrowRight' ? width() + step : e.key === 'ArrowLeft' ? width() - step : e.key === 'Home' ? NAV_MIN : e.key === 'End' ? NAV_MAX : e.key === 'Enter' ? NAV_DEFAULT : NaN;
+      if (Number.isNaN(to)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      paint(to);
+      save();
+    });
     bar.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       const x0 = e.clientX;
@@ -369,7 +392,7 @@ export class Home {
         const raw = start + ev.clientX - x0;
         const collapse = raw < 120;
         if (root.classList.contains('is-nav-hidden') !== collapse) setClass(root, 'is-nav-hidden', collapse);
-        if (!collapse) root.style.setProperty('--fp-home-nav-w', `${Math.round(Math.max(180, Math.min(420, raw)))}px`);
+        paint(collapse ? start : raw);
       };
       const up = (): void => {
         bar.classList.remove('is-dragging');

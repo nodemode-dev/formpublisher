@@ -1,0 +1,9 @@
+{
+ "Agents": "エージェント",
+ "Agent dock tour": "エージェントドックのツアー",
+ "Shown once, the first time you open the agent dock.": "エージェントドックを初めて開いたときに一度だけ表示されます。",
+ "It starts the next time you open the agent dock.": "次にエージェントドックを開いたときに始まります。",
+ "Show agent dock tour again": "エージェントドックのツアーをもう一度表示",
+ "Skip": "スキップ",
+ "Drag to resize, double-click to reset": "ドラッグでサイズ変更、ダブルクリックでリセット"
+}

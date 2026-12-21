@@ -1,0 +1,9 @@
+{
+ "Agents": "代理程式",
+ "Agent dock tour": "代理程式停駐列導覽",
+ "Shown once, the first time you open the agent dock.": "僅在第一次開啟代理程式停駐列時顯示一次。",
+ "It starts the next time you open the agent dock.": "下次開啟代理程式停駐列時開始。",
+ "Show agent dock tour again": "再次顯示代理程式停駐列導覽",
+ "Skip": "略過",
+ "Drag to resize, double-click to reset": "拖曳可調整大小，按兩下可重設"
+}

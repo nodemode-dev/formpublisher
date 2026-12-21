@@ -1,0 +1,9 @@
+{
+ "Agents": "Agenti",
+ "Agent dock tour": "Prohlídka panelu agentů",
+ "Shown once, the first time you open the agent dock.": "Ukáže se jednou, při prvním otevření panelu agentů.",
+ "It starts the next time you open the agent dock.": "Začne při příštím otevření panelu agentů.",
+ "Show agent dock tour again": "Ukázat prohlídku panelu agentů znovu",
+ "Skip": "Přeskočit",
+ "Drag to resize, double-click to reset": "Tažením změníte velikost, dvojklikem ji obnovíte"
+}

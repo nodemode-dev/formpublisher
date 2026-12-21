@@ -2,7 +2,7 @@ import { ApiError } from './api';
 
 export interface ProviderEntry { id: string; kind: 'preset' | 'custom'; name: string; base_url: string; model: string; key_ref: string }
 export interface ProvidersSetting { active: string; list: ProviderEntry[] }
-export interface ProviderKeys { error: string; where: 'system' | 'file' | null; set: Record<string, boolean> }
+export interface ProviderKeys { error: string; where: 'system' | 'file' | null; set: Record<string, boolean>; last4?: Record<string, string> }
 export interface ProviderPreset { id: string; name: string; base_url: string; local: boolean }
 export interface ProvidersView { providers: ProvidersSetting; assistant: { enabled: boolean }; keys: ProviderKeys; presets: ProviderPreset[] }
 export interface ProviderModel { id: string; messages: boolean }
