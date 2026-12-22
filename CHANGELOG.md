@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.15.0 · 2026-12-21
+
+The agent dock's tour shows once, Preferences moves where you want it, and every Form app now starts its MCP server with the same words.
+
+### Added
+
+- Preferences > Agents, with Show agent dock tour again.
+- Preferences moves by its title and opens where you left it. Ctrl or Cmd with comma closes it as well as opens it, and in a narrow window its tabs shrink to icons.
+- The edge of Home's side panel takes the arrow keys, and a double-click puts the panel back to its first width. A row under Agents opens the agent dock.
+- `run mcp`: `./formpublisher run mcp`, and `formpublisher-engine run mcp` in an installed app, start the MCP server. `mcp` alone still works, and `run mcp --check` prints the server's name, version and number of tools.
+- The line under a provider key shows the key's last four characters.
+
+### Changed
+
+- The settings button is the family's solid gear.
+- Opening Preferences no longer asks the system password store about your provider keys. A key is read only when it is used.
+
+### Fixed
+
+- The agent dock's tour came back after an update, on another port, or when the dock was closed half way. It now shows once.
+- The theme, the panel sizes and the dock's layout are kept when FormPublisher has to start on another port.
+- On Windows, two ways a start could hang are closed. The engine no longer asks a Windows service (WMI) that may never answer, and nothing it loads or starts can wait on the pipe to its window, which stopped FormWav on one PC. Neither was reported for FormPublisher. The engine's log says where a slow start hangs.
+
 ## 0.14.1 · 2026-12-16
 
 A small fix release.

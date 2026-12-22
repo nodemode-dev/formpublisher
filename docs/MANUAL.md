@@ -148,6 +148,7 @@ Preferences (`Mod+,`, the title bar button, File > Preferences, or the app menu 
 - **General.** The language, one of 26. The window changes at once, without a reload. In the Linux AppImage, Applications menu has the switch Add to the applications menu (AppImage): on its first start the AppImage adds FormPublisher, with its icons, to your desktop's applications menu, says so once with a Remove button, and keeps the entry pointing at the AppImage when you move it; turning the switch off removes the entry and keeps it off. The deb and rpm install their own entry, so the switch is not shown there or on macOS and Windows.
 - **Interface.** The theme, one of the Form family's 26 (FORM-DARK, true black, by default for new users; AMOLED Black, true black on every surface; six light themes, Light, Sand, Paper, Mist, Sage and Blossom; and the dark ones; a theme you chose before stays yours), the accent colour (nine swatches, the green default first and orange second, and a picker for any other colour), the accent intensity and the density (Compact, Regular or Comfortable).
 - **FormWeb.** FormWeb's address on this computer, with Save and Test, and the two switches Check a site when it arrives and Build a site when it arrives (see [Receive from FormWeb](#receive-from-formweb)). When FormWeb does not answer, the notice offers Try again where there is something to run again, and otherwise Open Preferences, which opens this panel.
+- **Agents.** Show agent dock tour again. The tour shows by itself once, the first time the dock opens.
 - **Checks.** The browser the deep check drives. Type its full path, or choose it with Browse (the system file panel in the desktop app; in a browser tab Browse moves to the field and asks you to type the path), and Clear empties the field. A change is saved 700 ms after you stop typing, when you press Enter, and when you leave the field. An empty field means the deep check looks for Google Chrome, then Microsoft Edge, then the usual places. The engine refuses a path that is not absolute and a path with no file at it, and the panel shows its reason. The setting is `checks.chromePath`. When no browser can be started, the `deep.unavailable` row in Problems has an Open Preferences button that opens this panel.
 - **Signing keys.** Your keys, one row each: the name, the start of the fingerprint (the whole one in its tooltip), the date it was made and where its secret is kept (Password store, Private file or Verify only). Each row has Export... (greyed out for a Verify only key, which has no secret here) and Remove, which asks first and says that the Trash keeps only the key's public half. Import... adds a key from an exported file. New key makes one: a name, an optional passphrase and Create key. The list follows keys made, imported or removed elsewhere (the command line, another window) at once. See [Keys](#keys).
 - **About.** The version, the engine's version, the licence and the copyright.
@@ -324,7 +325,7 @@ Each build lives in `builds/[site]/[id]/`:
 
 ```json
 {
-  "builtWith": "FormPublisher 0.14.1",
+  "builtWith": "FormPublisher 0.15.0",
   "checks": { "errors": 0, "infos": 0, "tiers": ["static"], "warnings": 0 },
   "files": [ { "path": "index.html", "sha256": "...", "size": 1024 } ],
   "format": "formpublisher-site",
@@ -438,7 +439,7 @@ UTF-8 JSON, indented two spaces, with a trailing newline:
   "site": { "id": "northwind-notes", "name": "Northwind Notes" },
   "build": "a1b2c3d4e5f6",
   "revision": "20261111T010203Z",
-  "builtWith": "FormPublisher 0.14.1",
+  "builtWith": "FormPublisher 0.15.0",
   "createdAt": "2026-11-11T01:02:03Z",
   "package": { "file": "site.zip", "sha256": "64 lowercase hex digits", "size": 12345 },
   "signature": null
