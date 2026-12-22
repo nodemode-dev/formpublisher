@@ -1,0 +1,9 @@
+{
+ "Agents": "Ajanlar",
+ "Agent dock tour": "Ajan paneli turu",
+ "Shown once, the first time you open the agent dock.": "Bir kez, ajan panelini ilk açtığınızda gösterilir.",
+ "It starts the next time you open the agent dock.": "Ajan panelini bir sonraki açışınızda başlar.",
+ "Show agent dock tour again": "Ajan paneli turunu yeniden göster",
+ "Skip": "Atla",
+ "Drag to resize, double-click to reset": "Boyutlandırmak için sürükleyin, sıfırlamak için çift tıklayın"
+}

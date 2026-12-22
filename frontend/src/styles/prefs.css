@@ -86,7 +86,16 @@ body.theme-light :is(.fp-keys-status, .fp-path-result).is-error { color: var(--d
 .fp-notices-error { margin: var(--space-2) 0 0; color: var(--text-muted); font-size: var(--fs-12); }
 :where(.fp-prefs-railtab, .fp-prefs-fold, .fp-prefs-sechead):focus-visible { outline: 2px solid var(--accent-color); outline-offset: 1px; }
 .fp-prefs-sechead:focus-visible { outline-offset: -2px; }
-@media (max-width: 719px) {
+.fp-prefs-dlg .fp-dialog-head { cursor: move; touch-action: none; }
+.fp-prefs-dlg .fp-dialog-head > button { cursor: pointer; }
+@media (max-width: 900px) {
+  .fp-dialog.fp-dlg.fp-prefs-dlg { width: calc(100vw - 128px); margin-left: 104px; }
+  .fp-prefs-dlg .fp-prefs-rail { width: 76px; }
+  .fp-prefs-dlg .fp-prefs-nav { align-items: center; }
+  .fp-prefs-dlg .fp-prefs-tablabel, .fp-prefs-dlg .fp-prefs-fold { display: none; }
+  .fp-prefs-dlg .fp-prefs-railtab { justify-content: center; width: 44px; height: 44px; padding: 0; }
+}
+@media (max-width: 519px) {
   .fp-dialog.fp-dlg.fp-prefs-dlg { width: calc(100vw - 32px); margin-left: 0; }
   .fp-prefs-rail, .fp-prefs-wire, .fp-prefs-port { display: none; }
 }

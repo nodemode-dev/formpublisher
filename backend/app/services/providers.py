@@ -4,7 +4,7 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass
 
-from app.services import secret_store
+from app.services import key_index
 from app.services.form_secrets import SecretsError
 
 ANTHROPIC_VERSION = "2023-06-01"
@@ -116,31 +116,31 @@ def key_set(pid: str, key: str) -> None:
     if not key or any(c.isspace() or ord(c) < 32 for c in key) or len(key) > KEY_MAX:
         raise ProviderError("That does not look like a key. Paste it again without spaces or line breaks.")
     try:
-        secret_store.store().set(key_ref(pid), key)
+        key_index.put(key_ref(pid), key)
     except SecretsError as exc:
         raise _unusable(exc) from None
 
 
 def key_clear(pid: str) -> None:
     try:
-        secret_store.store().delete(key_ref(pid))
+        key_index.delete(key_ref(pid))
     except SecretsError as exc:
         raise _unusable(exc) from None
 
 
 def key_views(data: dict) -> dict:
     try:
-        store = secret_store.store()
-        held = set(store.names())
-        where = "system" if store.mode() == "keychain" else "file"
+        key_index.adopt()
+        where = key_index.store()
     except SecretsError as exc:
-        return {"error": f"Saved provider keys cannot be used: {exc}.", "where": None, "set": {}}
-    return {"error": "", "where": where, "set": {p["id"]: key_ref(p["id"]) in held for p in data["list"]}}
+        return {"error": f"Saved provider keys cannot be used: {exc}.", "where": None, "set": {}, "last4": {}}
+    held = {p["id"]: key_index.summary(key_ref(p["id"])) for p in data["list"]}
+    return {"error": "", "where": where, "set": {pid: is_set for pid, (is_set, _) in held.items()}, "last4": {pid: last for pid, (_, last) in held.items() if last}}
 
 
 def _key(p: dict) -> str | None:
     try:
-        return secret_store.store().get(key_ref(p["id"]))
+        return key_index.get(key_ref(p["id"]))
     except SecretsError as exc:
         raise _unusable(exc) from None
 

@@ -5,7 +5,8 @@ import { LANGUAGES, language, setLanguage, storedLanguage } from '../i18n';
 import { VERSION } from '../version';
 import { desktopEntry, onDesktopEntry, setDesktopEntry } from './desktop-entry';
 import { Dialog } from './dialogs';
-import { el, escapeHtml, q, setAttr, setClass, setDisabled, setText, setValue } from './dom';
+import { movableDialog } from './dialog-move';
+import { el, escapeHtml, isMac, q, setAttr, setClass, setDisabled, setText, setValue } from './dom';
 import { Dropdown, dropdownHtml, type DropdownOption } from './dropdown';
 import { raiseDialog } from './key-transfer';
 import { ChecksPanel, checksPanelHtml } from './prefs-checks';
@@ -18,7 +19,7 @@ import { onTitlebar, useDesktopTitlebar } from './titlebar';
 import { readScale, setScale, syncScale, UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS } from './ui-scale';
 import { DEFAULT_ACCENT, PREVIOUS_DEFAULT_ACCENT, applyDensity, applyTheme, readChoice, readDensity, saveChoice, setAccent, setTheme, THEMES, type Density } from './themes';
 
-export type PrefsSection = 'general' | 'interface' | 'formweb' | 'checks' | 'keys' | 'providers' | 'about';
+export type PrefsSection = 'general' | 'interface' | 'formweb' | 'checks' | 'keys' | 'agents' | 'providers' | 'about';
 
 const SECTIONS: Array<[PrefsSection, string, string]> = [
   ['general', 'General', 'settings'],
@@ -26,6 +27,7 @@ const SECTIONS: Array<[PrefsSection, string, string]> = [
   ['formweb', 'FormWeb', 'link'],
   ['checks', 'Checks', 'shield'],
   ['keys', 'Signing keys', 'key'],
+  ['agents', 'Agents', 'terminal'],
   ['providers', 'Providers', 'spark'],
   ['about', 'About', 'info'],
 ];
@@ -34,6 +36,12 @@ let shared: Preferences | null = null;
 let boundApp: App | null = null;
 
 const isSection = (s: string | undefined): s is PrefsSection => SECTIONS.some(([id]) => id === s);
+
+let tourAgain: ((before: () => void) => boolean) | null = null;
+
+export function bindDockTour(run: (before: () => void) => boolean): void {
+  tourAgain = run;
+}
 
 export function bindPreferences(app: App): void {
   boundApp ??= app;
@@ -47,6 +55,8 @@ export function openPreferences(section?: string): void {
 }
 
 const ACCENTS = [DEFAULT_ACCENT, PREVIOUS_DEFAULT_ACCENT, '#ef4444', '#eab308', '#22c55e', '#14b8a6', '#3b82f6', '#8b5cf6', '#ec4899'];
+const TOUR_ONCE = 'Shown once, the first time you open the agent dock.';
+const TOUR_NEXT = 'It starts the next time you open the agent dock.';
 const LANGUAGE_LABEL = 'Language';
 const LANGUAGE_OPTIONS: DropdownOption[] = LANGUAGES.map(([value, label]) => ({ value, label, literal: true }));
 const DENSITIES: Array<[Density, string]> = [['compact', 'Compact'], ['standard', 'Regular'], ['comfortable', 'Comfortable']];
@@ -57,7 +67,12 @@ const swatch = (id: string): string => {
   return `<button class="fp-swatch" type="button" data-theme="${id}" aria-pressed="false"><span class="fp-swatch-chip" style="--sw-a:${v['--bg-primary']};--sw-b:${v['--bg-tertiary']};--sw-c:${v['--text-primary']};--sw-d:${v['--border-light']}"><i></i><i></i><i></i></span><span class="fp-swatch-name">${escapeHtml(p.label)}</span></button>`;
 };
 
+function pressOpeners(on: boolean): void {
+  for (const b of document.querySelectorAll('[data-prefs-open]')) setAttr(b, 'aria-expanded', String(on));
+}
+
 export class Preferences extends Dialog {
+  private readonly spot: { place(): void };
   private readonly shell: PrefsShell;
   private readonly themeBtns: HTMLButtonElement[];
   private readonly accentBtns: HTMLButtonElement[];
@@ -128,6 +143,11 @@ export class Preferences extends Dialog {
 </div></section>
 <section class="fp-prefs-page fp-prefs-sec" role="tabpanel" data-section="checks"><div class="fp-prefs-secbody">${checksPanelHtml()}</div></section>
 <section class="fp-prefs-page fp-prefs-sec" role="tabpanel" data-section="keys"><div class="fp-prefs-secbody">${keysPanelHtml()}</div></section>
+<section class="fp-prefs-page fp-prefs-sec" role="tabpanel" data-section="agents"><div class="fp-prefs-secbody">
+<section class="fp-prefs-group"><h3 class="fp-prefs-label">Agent Dock</h3>
+<div class="fp-pref-row"><div class="fp-pref-text"><div class="fp-pref-name">Agent dock tour</div><div class="fp-pref-hint" data-field="tour">${TOUR_ONCE}</div></div><button class="fp-btn" type="button" data-act="tour">Show agent dock tour again</button></div>
+</section>
+</div></section>
 <section class="fp-prefs-page fp-prefs-sec" role="tabpanel" data-section="providers"><div class="fp-prefs-secbody">${providersPanelHtml()}</div></section>
 <section class="fp-prefs-page fp-prefs-sec" role="tabpanel" data-section="about"><div class="fp-prefs-secbody">
 <section class="fp-prefs-group">
@@ -146,6 +166,16 @@ ${noticesHtml()}
 </div>`);
     this.body.appendChild(root);
     this.shell = new PrefsShell(this.panel, q(root, '.fp-prefs-pages'), SECTIONS);
+    this.spot = movableDialog(this.panel, q(this.panel, '.fp-dialog-head'), 'formpublisher.dialogSpots', 'preferences');
+    this.onClose = () => pressOpeners(false);
+    this.scrim.addEventListener('keydown', (e) => {
+      if (e.key !== ',' || e.altKey || e.shiftKey || !(isMac ? e.metaKey : e.ctrlKey)) return;
+      e.preventDefault();
+      this.close();
+    });
+    q(root, '[data-act="tour"]').addEventListener('click', () => {
+      if (!tourAgain?.(() => this.close())) setText(q(root, '[data-field="tour"]'), TOUR_NEXT);
+    });
     this.button('Done', 'primary', () => this.close());
     this.themeBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('.fp-swatch'));
     this.accentBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('.fp-accent'));
@@ -238,6 +268,8 @@ ${noticesHtml()}
     void syncScale().then((s) => this.syncScale(s));
     setText(this.engineValue, this.app.state().engineVersion || '-');
     this.open(this.shell.tab());
+    this.spot.place();
+    pressOpeners(true);
     reservePrefs(q(this.panel, '.fp-prefs-pages'), this.foot.querySelector<HTMLElement>('.fp-btn-primary'));
     if (section) this.shell.scrollTo(section, 'auto');
     this.shell.draw();

@@ -1,0 +1,9 @@
+{
+ "Agents": "Agentit",
+ "Agent dock tour": "Agenttitelakan esittely",
+ "Shown once, the first time you open the agent dock.": "Näytetään kerran, kun avaat agenttitelakan ensimmäisen kerran.",
+ "It starts the next time you open the agent dock.": "Se alkaa, kun avaat agenttitelakan seuraavan kerran.",
+ "Show agent dock tour again": "Näytä agenttitelakan esittely uudelleen",
+ "Skip": "Ohita",
+ "Drag to resize, double-click to reset": "Muuta kokoa vetämällä, palauta kaksoisnapsauttamalla"
+}

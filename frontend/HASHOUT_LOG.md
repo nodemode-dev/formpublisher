@@ -2,8 +2,8 @@
 
 The living log of the FormPublisher frontend. Read it before editing `frontend/`. The code carries no comments; the reasons live here, one entry per file.
 
-Current build version: v0.14.1
-Last updated: 2026-12-17 · after v0.14.1, Vite 8.3.8 for GHSA-p4f5-76q4-ffq7, no version change; 2026-12-16 · v0.14.1, no window change; v0.14.0: providers and the Assistant, OpenCode and Ollama, the own titlebar, the Android form factors and dock; v0.8.0, no window change; v0.7.0, Phase 72: the family's tokens, accent and controls, cards, resizable and foldable columns, Preferences panels for keys and checks, the agent dock; v0.6.0, Phase 71: the window key on every request, where a key's secret is kept, three verify states, key export and import, two lines about the network; v0.5.0, Phase 70: Help opens the bundled manual in the window and a failed deep check shows in Problems; v0.4.1, Phase 69: the 0.4.0 window text in all 26 languages, the guide stays English; v0.4.0, Phase 68: Templates, the Host it yourself guide and What to do with this folder; v0.3.4, no window change: package.json pins the Tauri command line as a dev dependency; v0.3.3, Phase 67: a language switch holds Preferences, the hint strip and the menubar still (the toolbar still shifts once, by decision), Import from FormWeb lists saved projects, the Problems tooltip is translated; Phase 66: the strings of the forms.local-address check and the Import notice that says a revision was added
+Current build version: v0.15.0
+Last updated: 2026-12-21 · v0.15.0, the family pass; 2026-12-17 · after v0.14.1, Vite 8.3.8 for GHSA-p4f5-76q4-ffq7, no version change; 2026-12-16 · v0.14.1, no window change; v0.14.0: providers and the Assistant, OpenCode and Ollama, the own titlebar, the Android form factors and dock; v0.8.0, no window change; v0.7.0, Phase 72: the family's tokens, accent and controls, cards, resizable and foldable columns, Preferences panels for keys and checks, the agent dock; v0.6.0, Phase 71: the window key on every request, where a key's secret is kept, three verify states, key export and import, two lines about the network; v0.5.0, Phase 70: Help opens the bundled manual in the window and a failed deep check shows in Problems; v0.4.1, Phase 69: the 0.4.0 window text in all 26 languages, the guide stays English; v0.4.0, Phase 68: Templates, the Host it yourself guide and What to do with this folder; v0.3.4, no window change: package.json pins the Tauri command line as a dev dependency; v0.3.3, Phase 67: a language switch holds Preferences, the hint strip and the menubar still (the toolbar still shifts once, by decision), Import from FormWeb lists saved projects, the Problems tooltip is translated; Phase 66: the strings of the forms.local-address check and the Import notice that says a revision was added
 
 ---
 
@@ -659,3 +659,17 @@ Android: `ui/android.ts` reads `window.__FORM_PLATFORM__` and sets `fp-form-desk
 ## Vite 8.3.8, no version change · after v0.14.1 (2026-12-17)
 
 `package.json`, `package-lock.json`: GHSA-p4f5-76q4-ffq7 (critical): Vite 8.3.0 to 8.3.6 lets a dev server exposed to the network run code sent to it, and `npm audit` failed CI on 8.3.5. Vite moves to 8.3.8, still an exact pin (`npm install --save-exact vite@8.3.8`); 8.3.8 is the newest 8.3 release, so the window stays on the minor it was built and checked with. The dev server was never exposed (`server.host` is false) and Vite does not ship in the app. The lockfile is npm's output; only Vite's own entry moves (rolldown was already 1.2.18). NOTICE.md names Vite 8.3.8. Checked: `npm ci`, `npm audit --audit-level=low` (0 vulnerabilities), `npm run build`, `npm run typecheck:dock`, `python setup/notices.py --check`.
+
+## The family pass: gear, tour, Preferences that move, the side panel's edge · v0.15.0 (2026-12-21)
+
+Gear: `icons.ts :: settings` was three sliders and is FormDeck's solid gear, the family's one glyph, so the titlebar button, Home's row, the Preferences head and the menus change together. The path carries its own `fill` and no stroke, because the table draws stroked shapes. Openers carry `data-prefs-open`, and `preferences.ts :: pressOpeners` keeps their `aria-expanded` true while the window is open.
+
+Tour: `dock-tour.ts` holds the dock's storage key and the "seen" flag. The shared dock kept the flag in localStorage only, which belongs to the port, and did not count a dock closed half way. `firstRun`, which the dock asks last, now marks it seen as the tour starts, in localStorage and in the engine's settings as `dock.tourSeen`; `readDockTour` joins the two at start. Preferences has a new section, Agents, with "Show agent dock tour again": it starts the tour at once when the dock is open, else at the next opening. The dock module is untouched (`setup/dock_check.py`).
+
+Preferences: `dialog-move.ts` (the same file as FormCite's) moves the window by its head with its rail and wire, keeps the place in `formpublisher.dialogSpots` and clamps it. Home and End work on the rail, Ctrl or Cmd with comma closes, and between 520 and 900 px the rail shows icons instead of going away.
+
+Home: the side panel's edge takes focus, answers to the arrow keys, Home, End and Enter, and a double-click resets it to 232. A drag below 120 px hides the panel and keeps the old width. A row under Agents opens the agent dock.
+
+Provider keys: the line under a key names the store and the key's last four characters.
+
+Words: seven new strings in `i18n/keys/part49.json`, in all 25 languages.

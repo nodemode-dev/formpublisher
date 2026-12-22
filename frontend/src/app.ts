@@ -32,7 +32,7 @@ const SHELL = `<div class="fp-app">
 <button class="fp-tt-btn" type="button" data-act="palette" title="Find a Command" aria-label="Find a Command">${icon('commandPalette', 16)}</button>
 <button class="fp-tt-btn fp-theme-btn" type="button" data-act="theme" title="Switch theme" aria-label="Switch theme"><span class="fp-theme-to-light">${icon('sun', 16)}</span><span class="fp-theme-to-dark">${icon('moon', 16)}</span></button>
 <button class="fp-tt-btn fp-dock-btn" type="button" data-act="dock" title="Agent Dock" aria-label="Agent Dock" aria-pressed="false">${icon('terminal', 16)}</button>
-<button class="fp-tt-btn" type="button" data-act="preferences"title="Preferences" aria-label="Preferences">${icon('settings', 16)}</button>
+<button class="fp-tt-btn" type="button" data-act="preferences" data-prefs-open title="Preferences" aria-label="Preferences" aria-haspopup="dialog" aria-expanded="false">${icon('settings', 16)}</button>
 </div>
 <div class="fp-caption" role="group" aria-label="Window">
 <button class="fp-cap-btn" type="button" data-cap="minimize" title="Minimize" aria-label="Minimize">${icon('winMin', 16)}</button>

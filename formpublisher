@@ -17,7 +17,7 @@ usage: ./formpublisher [command] [options]
   build               production build of the interface into frontend/dist
   serve               the built interface served by the engine on http://127.0.0.1:8280
   run ...             the formpublisher command line (status, sites, import, routes); run --help
-  mcp                 the formpublisher MCP server on stdio, for Claude Code and other MCP clients
+  run mcp             the formpublisher MCP server on stdio, for Claude Code and other MCP clients (mcp alone works too); run mcp --check says what it offers
   agents install|status|sync  set up Claude Code, Codex and Cursor (install), say what is set up (status), or mirror the skills (sync [--check])
   vendor --check      check that the vendored FormWeb crates, their table and Cargo.lock agree (for CI and before a compiler build)
   doctor              check the toolchain, installs and ports
@@ -104,6 +104,7 @@ doctor() {
 }
 cmd="${1:-boot}"
 [ $# -gt 0 ] && shift
+if [ "$cmd" = run ] && [ "${1:-}" = mcp ]; then cmd=mcp; shift; fi
 case "$cmd" in
   boot|dev) boot ;;
   install) exec "$root/formpublisher_oc_install" "$@" ;;
@@ -118,7 +119,7 @@ case "$cmd" in
     FORMPUBLISHER_RELOAD=0 run_backend "$@" ;;
   desktop) desktop "$@" ;;
   run|cli) passthrough cli "$@" ;;
-  mcp) passthrough mcp "$@" ;;
+  mcp|--mcp) passthrough mcp "$@" ;;
   doctor) doctor ;;
   test) exec "$root/setup/test" "$@" ;;
   version|--version|-V) printf 'FormPublisher %s\n' "$(version)" ;;

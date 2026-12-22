@@ -43,9 +43,11 @@ export class PrefsShell {
       tab.dataset.section = id;
       tab.addEventListener('click', () => this.show(id, 'smooth'));
       tab.addEventListener('keydown', (e) => {
-        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+        const at = order.indexOf(id);
+        const to = e.key === 'ArrowDown' ? at + 1 : e.key === 'ArrowUp' ? at - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? order.length - 1 : null;
+        if (to === null) return;
         e.preventDefault();
-        const next = order[(order.indexOf(id) + (e.key === 'ArrowDown' ? 1 : -1) + order.length) % order.length];
+        const next = order[(to + order.length) % order.length];
         this.tabs.get(next)?.focus();
         this.show(next, 'smooth');
       });

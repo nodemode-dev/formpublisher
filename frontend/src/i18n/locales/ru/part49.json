@@ -1,0 +1,9 @@
+{
+ "Agents": "Агенты",
+ "Agent dock tour": "Обзор панели агентов",
+ "Shown once, the first time you open the agent dock.": "Показывается один раз, при первом открытии панели агентов.",
+ "It starts the next time you open the agent dock.": "Он начнётся при следующем открытии панели агентов.",
+ "Show agent dock tour again": "Показать обзор панели агентов ещё раз",
+ "Skip": "Пропустить",
+ "Drag to resize, double-click to reset": "Перетащите, чтобы изменить размер, дважды щёлкните, чтобы сбросить"
+}

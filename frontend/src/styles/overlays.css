@@ -115,7 +115,8 @@ body.theme-light .fp-fw-result.is-error { color: var(--danger-fill); }
 .fp-home-main > * { max-width: 1180px; margin-left: auto; margin-right: auto; }
 .fp-home-resizer { position: relative; min-width: 0; background: var(--surface-0); cursor: col-resize; touch-action: none; }
 .fp-home-resizer::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 1px; background: var(--line-0); transform-origin: right center; transition: background-color var(--transition-fast), transform var(--transition-fast); }
-.fp-home-resizer:hover::after, .fp-home-resizer.is-dragging::after { background: var(--accent-color); transform: scaleX(2); }
+.fp-home-resizer:focus-visible { outline: none; }
+.fp-home-resizer:hover::after, .fp-home-resizer.is-dragging::after, .fp-home-resizer:focus-visible::after {background: var(--accent-color); transform: scaleX(2); }
 .fp-home-nav-hide, .fp-home-nav-show { position: absolute; top: 50%; z-index: var(--z-raised); display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 56px; margin-top: -28px; padding: 0; border: 1px solid var(--line-2); border-left: 0; border-radius: 0 var(--radius-md) var(--radius-md) 0; background: var(--surface-1); color: var(--text-secondary); cursor: pointer; }
 .fp-home-nav-hide { left: calc(var(--fp-home-nav-w) + 6px); }
 .fp-home-nav-show { left: 0; display: none; }
@@ -128,6 +129,8 @@ body.theme-light .fp-fw-result.is-error { color: var(--danger-fill); }
 .fp-home-brand-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
 .fp-home-brand-name { overflow: hidden; text-overflow: ellipsis; }
 .fp-home-brand-by { color: var(--text-muted); font-size: var(--fs-11); font-weight: 400; letter-spacing: 0; }
+.fp-home-nav-item.fp-home-nav-agents { height: auto; min-height: 34px; padding-block: 7px; }
+.fp-home-nav-item.fp-home-nav-agents > span:not(.icon) { white-space: normal; line-height: 1.4; }
 .fp-home-nav-title { padding: 12px 10px 6px; color: var(--text-muted); font-size: var(--fs-11); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
 .fp-home-nav-item { display: flex; align-items: center; gap: 10px; flex: none; height: 34px; padding: 0 10px; border: 1px solid transparent; border-radius: var(--radius-md); background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--fs-13); text-align: left; cursor: pointer; }
 .fp-home-nav-item:hover { background: var(--surface-1); color: var(--text-primary); }

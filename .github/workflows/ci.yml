@@ -57,6 +57,10 @@ jobs:
           pin="$(fp_rust_pin)"
           rustup toolchain install "$pin" --profile minimal
           echo "RUSTUP_TOOLCHAIN=$pin" >> "$GITHUB_ENV"
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: vendor/formweb-native
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Languages complete
         run: python setup/i18n_check.py
       - name: Shared dock module matches its manifest
@@ -97,6 +101,10 @@ jobs:
         run: |
           rustc -V
           rustc -V | grep -q "$(sed -n 's/^channel *= *"\([^"]*\)".*/\1/p' rust-toolchain.toml)"
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: src-tauri
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: A window folder for the type check
         shell: bash
         run: mkdir -p frontend/dist && printf '<!doctype html><title>FormPublisher</title>' > frontend/dist/index.html
@@ -109,6 +117,10 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: src-tauri
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: A window folder for the type check
         run: mkdir -p frontend/dist && printf '<!doctype html><title>FormPublisher</title>' > frontend/dist/index.html
       - name: Shell type check
@@ -137,6 +149,10 @@ jobs:
           pin="$(fp_rust_pin)"
           rustup toolchain install "$pin" --profile minimal
           echo "RUSTUP_TOOLCHAIN=$pin" >> "$GITHUB_ENV"
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: vendor/formweb-native
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Build formweb-core
         working-directory: vendor/formweb-native
         run: cargo build --release --locked -p formweb-core

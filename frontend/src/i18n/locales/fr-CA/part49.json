@@ -1,0 +1,9 @@
+{
+ "Agents": "Agents",
+ "Agent dock tour": "Visite du panneau des agents",
+ "Shown once, the first time you open the agent dock.": "Affichée une seule fois, à la première ouverture du panneau des agents.",
+ "It starts the next time you open the agent dock.": "Elle commence à la prochaine ouverture du panneau des agents.",
+ "Show agent dock tour again": "Revoir la visite du panneau des agents",
+ "Skip": "Passer",
+ "Drag to resize, double-click to reset": "Faites glisser pour redimensionner, double-cliquez pour rétablir"
+}

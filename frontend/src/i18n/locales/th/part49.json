@@ -1,0 +1,9 @@
+{
+ "Agents": "เอเจนต์",
+ "Agent dock tour": "ทัวร์แผงเอเจนต์",
+ "Shown once, the first time you open the agent dock.": "แสดงครั้งเดียว เมื่อคุณเปิดแผงเอเจนต์ครั้งแรก",
+ "It starts the next time you open the agent dock.": "จะเริ่มเมื่อคุณเปิดแผงเอเจนต์ครั้งถัดไป",
+ "Show agent dock tour again": "แสดงทัวร์แผงเอเจนต์อีกครั้ง",
+ "Skip": "ข้าม",
+ "Drag to resize, double-click to reset": "ลากเพื่อปรับขนาด ดับเบิลคลิกเพื่อรีเซ็ต"
+}
