@@ -683,4 +683,4 @@ The window is a web page, so a right-click opened the browser's own menu (Back, 
 
 The menu stays only where text is typed. `closest("input")` alone would also keep it on sliders, checkboxes and colour swatches, so those types are named and left out. The terminal keeps it because xterm moves its text box under the pointer, so the menu there is Cut, Copy, Paste. Android is skipped: a long press there selects text and no browser menu exists. The listener sits on `document` in the bubble phase, so a handler nearer the pointer runs first.
 
-The preview's two frames load the site from the engine's preview port, another origin, so the window cannot reach their document and a right-click on the site itself is still the site's.
+The preview's two frames load the site from the engine's preview port, another origin, so the window cannot reach their document. The engine's `probe.js`, which only previewed pages get, holds the same rule there (`backend/HASHOUT_LOG.md`, v0.15.1).
