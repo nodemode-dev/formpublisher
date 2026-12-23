@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.15.1 · 2026-12-23
+
+A small fix release.
+
+### Fixed
+
+- Right-clicking the window, or the site shown in the preview, no longer opens the browser's menu (Back, Refresh, Save as, Print). Text fields and the terminal keep Cut, Copy and Paste. A site you open with Open in browser keeps the browser's menu.
+
 ## 0.15.0 · 2026-12-21
 
 The agent dock's tour shows once, Preferences moves where you want it, and every Form app now starts its MCP server with the same words.
