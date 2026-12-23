@@ -1,5 +1,6 @@
 import { initLanguage } from './i18n';
 import { startAndroid } from './ui/android';
+import { hideBrowserMenu } from './ui/browser-menu';
 import { installChrome } from './ui/chrome';
 import { startDesktopEntry } from './ui/desktop-entry';
 import { revealApp } from './ui/dom';
@@ -9,6 +10,7 @@ import { loadWindowKey } from './window-key';
 const READY_CAP_MS = 900;
 
 bootScale();
+hideBrowserMenu();
 
 void loadWindowKey()
   .catch(() => undefined)
