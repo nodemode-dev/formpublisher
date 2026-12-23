@@ -357,5 +357,12 @@
     W.addEventListener('hashchange', function () {
       send('nav', { path: path() });
     });
+    if (W !== W.top && !/Android/.test(navigator.userAgent)) {
+      document.addEventListener('contextmenu', function (event) {
+        var at = event.composedPath()[0];
+        var typed = at && at.nodeType === 1 && (at.isContentEditable || at.closest('textarea, input:not([type="button"], [type="checkbox"], [type="color"], [type="file"], [type="image"], [type="radio"], [type="range"], [type="reset"], [type="submit"])'));
+        if (!typed) event.preventDefault();
+      });
+    }
   } catch (e) {}
 })();

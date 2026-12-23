@@ -2,8 +2,8 @@
 
 The living log of the FormPublisher frontend. Read it before editing `frontend/`. The code carries no comments; the reasons live here, one entry per file.
 
-Current build version: v0.15.0
-Last updated: 2026-12-21 · v0.15.0, the family pass; 2026-12-17 · after v0.14.1, Vite 8.3.8 for GHSA-p4f5-76q4-ffq7, no version change; 2026-12-16 · v0.14.1, no window change; v0.14.0: providers and the Assistant, OpenCode and Ollama, the own titlebar, the Android form factors and dock; v0.8.0, no window change; v0.7.0, Phase 72: the family's tokens, accent and controls, cards, resizable and foldable columns, Preferences panels for keys and checks, the agent dock; v0.6.0, Phase 71: the window key on every request, where a key's secret is kept, three verify states, key export and import, two lines about the network; v0.5.0, Phase 70: Help opens the bundled manual in the window and a failed deep check shows in Problems; v0.4.1, Phase 69: the 0.4.0 window text in all 26 languages, the guide stays English; v0.4.0, Phase 68: Templates, the Host it yourself guide and What to do with this folder; v0.3.4, no window change: package.json pins the Tauri command line as a dev dependency; v0.3.3, Phase 67: a language switch holds Preferences, the hint strip and the menubar still (the toolbar still shifts once, by decision), Import from FormWeb lists saved projects, the Problems tooltip is translated; Phase 66: the strings of the forms.local-address check and the Import notice that says a revision was added
+Current build version: v0.15.1
+Last updated: 2026-12-23 · v0.15.1, right-click no longer opens the browser's menu; 2026-12-21 · v0.15.0, the family pass; 2026-12-17 · after v0.14.1, Vite 8.3.8 for GHSA-p4f5-76q4-ffq7, no version change; 2026-12-16 · v0.14.1, no window change; v0.14.0: providers and the Assistant, OpenCode and Ollama, the own titlebar, the Android form factors and dock; v0.8.0, no window change; v0.7.0, Phase 72: the family's tokens, accent and controls, cards, resizable and foldable columns, Preferences panels for keys and checks, the agent dock; v0.6.0, Phase 71: the window key on every request, where a key's secret is kept, three verify states, key export and import, two lines about the network; v0.5.0, Phase 70: Help opens the bundled manual in the window and a failed deep check shows in Problems; v0.4.1, Phase 69: the 0.4.0 window text in all 26 languages, the guide stays English; v0.4.0, Phase 68: Templates, the Host it yourself guide and What to do with this folder; v0.3.4, no window change: package.json pins the Tauri command line as a dev dependency; v0.3.3, Phase 67: a language switch holds Preferences, the hint strip and the menubar still (the toolbar still shifts once, by decision), Import from FormWeb lists saved projects, the Problems tooltip is translated; Phase 66: the strings of the forms.local-address check and the Import notice that says a revision was added
 
 ---
 
@@ -31,7 +31,7 @@ frontend/
     │   ├── keys/en.json  every English UI string
     │   └── locales/      one folder per language, empty for now
     ├── styles/           fonts, tokens, base, shell, components, scrollbars
-    └── ui/               dom, icons, brand, themes, tabs, routes, resizers, path-dialog
+    └── ui/               dom, icons, brand, themes, tabs, routes, resizers, path-dialog, browser-menu
 ```
 
 ## Table of contents
@@ -673,3 +673,14 @@ Home: the side panel's edge takes focus, answers to the arrow keys, Home, End an
 Provider keys: the line under a key names the store and the key's last four characters.
 
 Words: seven new strings in `i18n/keys/part49.json`, in all 25 languages.
+
+## Right-click no longer opens the browser's menu · v0.15.1 (2026-12-23)
+
+- refers-to: src/ui/browser-menu.ts · src/main.ts :: `hideBrowserMenu` · public/splash.html
+- kind: rationale
+
+The window is a web page, so a right-click opened the browser's own menu (Back, Refresh, Save as, Print). `ui/browser-menu.ts` is the family's file, the same in every Form app. `main.ts` calls `hideBrowserMenu()` right after `bootScale()`, which covers the main window and the extra windows of New Window, since both load this page. The splash has one line of its own in its script.
+
+The menu stays only where text is typed. `closest("input")` alone would also keep it on sliders, checkboxes and colour swatches, so those types are named and left out. The terminal keeps it because xterm moves its text box under the pointer, so the menu there is Cut, Copy, Paste. Android is skipped: a long press there selects text and no browser menu exists. The listener sits on `document` in the bubble phase, so a handler nearer the pointer runs first.
+
+The preview's two frames load the site from the engine's preview port, another origin, so the window cannot reach their document. The engine's `probe.js`, which only previewed pages get, holds the same rule there (`backend/HASHOUT_LOG.md`, v0.15.1).
