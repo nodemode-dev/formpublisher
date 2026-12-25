@@ -87,6 +87,8 @@ There are four ways in, and all of them only read:
 - **A publication folder.** Choose a FormWeb publication folder, `publications/[slug]/[version]/`.
 - **The site open in FormWeb, or one of its saved projects.** With FormWeb running on the same computer, import its current site, or pick one of its saved projects from a short list. FormPublisher asks FormWeb's `GET /api/export` (or `GET /api/projects` and `GET /api/projects/[id]/file`) over loopback. It never calls `/api/load` and never changes what FormWeb has open.
 
+Hidden files and folders (a name starting with a dot, such as `.env` or `.htpasswd`) are left out of an import and of a build, except `.well-known`, `.nojekyll` and `.htaccess`. The message after an import and the `import` command name what was left out, and `.git` is never brought in.
+
 ## Routes
 
 A site's routes come from its `routes.json`. Each has a path, a page, a locale, an item and a stylesheet. The routes strip lists them as cards, the inspector shows the selected route, and the status bar shows how many there are. The strip can be dragged wider or narrower and folds to a rail of thumbnails and status marks (see [The window](#the-window)).

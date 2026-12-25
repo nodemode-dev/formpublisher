@@ -63,10 +63,10 @@ def collect(root: Path) -> list[tuple[str, Path]]:
     found: list[tuple[str, Path]] = []
     for current, dirs, names in os.walk(base, followlinks=False):
         here = Path(current)
-        dirs[:] = [d for d in dirs if not _own_record(d) and not (here / d).is_symlink()]
+        dirs[:] = [d for d in dirs if not _own_record(d) and not intake.hidden_part(d) and not (here / d).is_symlink()]
         for n in names:
             path = here / n
-            if _own_record(n) or path.is_symlink() or not path.is_file():
+            if _own_record(n) or intake.hidden_part(n) or path.is_symlink() or not path.is_file():
                 continue
             found.append((path.relative_to(base).as_posix(), path))
     found.sort(key=lambda row: row[0].encode("utf-8"))

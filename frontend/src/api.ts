@@ -7,6 +7,7 @@ export interface Site {
   routeCount: number | null;
   size: number | null;
   revisions: number;
+  hidden?: string[];
 }
 
 export interface RouteInfo {
@@ -91,6 +92,7 @@ export function toSite(raw: unknown): Site | null {
     routeCount: Array.isArray(routes) ? routes.length : num(routes),
     size: num(raw.size) ?? num(raw.size_bytes) ?? num(raw.bytes) ?? num(raw.sizeBytes),
     revisions: Array.isArray(raw.revisions) ? raw.revisions.length : 0,
+    ...(Array.isArray(raw.hidden) && raw.hidden.length ? { hidden: raw.hidden.map(str) } : {}),
   };
 }
 

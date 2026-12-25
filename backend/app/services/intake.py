@@ -24,6 +24,7 @@ MAX_ZIP_BYTES = 512 * 1024 * 1024
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,100}$")
 ROUTE_KEYS = ("path", "page", "locale", "item", "stylesheet")
 MARKERS = ("routes.json", "index.html", "site.formweb.json")
+KEPT_HIDDEN = {".well-known", ".nojekyll", ".htaccess"}
 _lock = threading.RLock()
 
 
@@ -59,7 +60,16 @@ def _clean_member(raw: str) -> str:
     return "/".join(parts)
 
 
-def safe_unzip(archive: Path, dest: Path) -> None:
+def hidden_part(rel: str) -> str | None:
+    """The path up to its first hidden name that a site does not need, or None."""
+    parts = rel.split("/")
+    for index, part in enumerate(parts):
+        if part.startswith(".") and part not in KEPT_HIDDEN:
+            return "/".join(parts[: index + 1])
+    return None
+
+
+def safe_unzip(archive: Path, dest: Path) -> list[str]:
     try:
         size = archive.stat().st_size
     except OSError as exc:
@@ -76,6 +86,7 @@ def safe_unzip(archive: Path, dest: Path) -> None:
             raise IntakeError(f"the zip has more than {MAX_ENTRIES} entries", 413)
         plan: list[tuple[zipfile.ZipInfo, str]] = []
         seen: set[str] = set()
+        hidden: set[str] = set()
         declared = 0
         for info in infos:
             rel = _clean_member(info.filename)
@@ -85,6 +96,11 @@ def safe_unzip(archive: Path, dest: Path) -> None:
             if stat.S_ISLNK(mode):
                 raise IntakeError(f"the zip holds a symbolic link: {info.filename!r}")
             if info.is_dir():
+                continue
+            left = hidden_part(rel)
+            if left is not None:
+                if ".git" not in left.split("/"):
+                    hidden.add(left)
                 continue
             if info.flag_bits & 0x1:
                 raise IntakeError("the zip is encrypted")
@@ -117,13 +133,15 @@ def safe_unzip(archive: Path, dest: Path) -> None:
                         out.write(chunk)
             except (zipfile.BadZipFile, RuntimeError, NotImplementedError, zlib.error, OSError) as exc:
                 raise IntakeError(f"cannot read {rel!r} from the zip: {getattr(exc, 'strerror', None) or exc}") from exc
+    return sorted(hidden)
 
 
-def copy_folder(source: Path, dest: Path) -> int:
+def copy_folder(source: Path, dest: Path) -> tuple[int, list[str]]:
     root = source.resolve()
     files: list[tuple[Path, str]] = []
     total = 0
     skipped = 0
+    hidden: list[str] = []
     for current, dirs, names in os.walk(root, followlinks=False):
         here = Path(current)
         kept = []
@@ -133,10 +151,17 @@ def copy_folder(source: Path, dest: Path) -> int:
                 continue
             if d == ".git":
                 continue
+            if hidden_part(d):
+                hidden.append((here / d).relative_to(root).as_posix())
+                continue
             kept.append(d)
         dirs[:] = kept
         for n in names:
             p = here / n
+            if hidden_part(n):
+                if n != ".git":
+                    hidden.append(p.relative_to(root).as_posix())
+                continue
             if p.is_symlink() or not p.is_file():
                 skipped += 1
                 continue
@@ -150,7 +175,7 @@ def copy_folder(source: Path, dest: Path) -> int:
         target = dest / rel
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(p, target)
-    return skipped
+    return skipped, sorted(hidden)
 
 
 def _read_json(path: Path) -> Any:
@@ -262,7 +287,7 @@ def _write_json(target: Path, data: dict) -> None:
     os.replace(tmp, target)
 
 
-def _finish(staging: Path, kind: str, source: dict, source_key: str, stem: str, name: str | None, skipped: int = 0, site_id: str | None = None, revision_name: str | None = None) -> dict:
+def _finish(staging: Path, kind: str, source: dict, source_key: str, stem: str, name: str | None, skipped: int = 0, site_id: str | None = None, revision_name: str | None = None, hidden: list[str] | None = None) -> dict:
     try:
         root = _content_root(staging)
         _, rows = routes_of(root)
@@ -295,7 +320,8 @@ def _finish(staging: Path, kind: str, source: dict, source_key: str, stem: str, 
                 "routes": len(rows),
                 "bytes": size,
                 "files": files,
-                "skipped": skipped,
+                "skipped": skipped + len(hidden or []),
+                "hidden": hidden or [],
                 "redirects": redirects,
                 "sitemap": (folder / revision / "sitemap.xml").is_file(),
                 "robots": (folder / revision / "robots.txt").is_file(),
@@ -342,11 +368,11 @@ def _staging() -> Path:
 def import_zip_file(archive: Path, kind: str, source: dict, source_key: str, name: str | None = None, stem: str | None = None, site_id: str | None = None) -> dict:
     staging = _staging()
     try:
-        safe_unzip(archive, staging)
+        hidden = safe_unzip(archive, staging)
     except BaseException:
         shutil.rmtree(staging, ignore_errors=True)
         raise
-    return _finish(staging, kind, source, source_key, stem or "site", name, site_id=site_id)
+    return _finish(staging, kind, source, source_key, stem or "site", name, site_id=site_id, hidden=hidden)
 
 
 def is_fweb(path: Path, filename: str | None = None) -> bool:
@@ -373,11 +399,11 @@ def import_folder(folder: Path, name: str | None = None) -> dict:
     root = folder.resolve()
     staging = _staging()
     try:
-        skipped = copy_folder(root, staging)
+        skipped, hidden = copy_folder(root, staging)
     except BaseException:
         shutil.rmtree(staging, ignore_errors=True)
         raise
-    return _finish(staging, "folder", {"kind": "folder", "path": str(root)}, f"folder:{root}", root.name, name, skipped)
+    return _finish(staging, "folder", {"kind": "folder", "path": str(root)}, f"folder:{root}", root.name, name, skipped, hidden=hidden)
 
 
 def import_path(raw: str, name: str | None = None) -> dict:

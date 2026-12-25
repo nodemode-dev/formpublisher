@@ -79,7 +79,7 @@ def _load(build_id: str, work: Path, include_model: bool = False) -> PreparedInp
     root = work / "unpacked"
     root.mkdir()
     names = _unpack(archive, root)
-    left_out = [] if include_model else [n for n in names if n in MODEL_FILES]
+    left_out = [n for n in names if intake.hidden_part(n) or (not include_model and n in MODEL_FILES)]
     names = [n for n in names if n not in left_out]
     build = {k: v for k, v in record.items() if k not in ("publish", "signature")}
     return PreparedInput(build=build, publish=publish, publish_bytes=raw, zip_path=archive, root=root, names=names, slug=record["site"], excluded=left_out)
@@ -93,8 +93,9 @@ def _build_folder(module, inp: PreparedInput, out: Path) -> PreparedResult:
     if module.ID != "static-zip":
         result.warnings.extend(inp.header_warnings)
     netlify_forms(inp, result, module.ID, getattr(module, "NAME", module.ID))
-    if inp.excluded and module.ID != "static-zip":
-        result.notes.append(f"Left out FormWeb's model files ({', '.join(inp.excluded)}). Prepare again with includeModel to keep them in site/.")
+    model = [n for n in inp.excluded if n in MODEL_FILES]
+    if model and module.ID != "static-zip":
+        result.notes.append(f"Left out FormWeb's model files ({', '.join(model)}). Prepare again with includeModel to keep them in site/.")
     elif module.ID == "static-zip" and any(n in MODEL_FILES for n in inp.names + inp.excluded):
         result.notes.append("site.zip is unchanged, so it still holds FormWeb's model files. The includeModel option only affects the site/ folders of the other hosts.")
     return result

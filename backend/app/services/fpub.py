@@ -271,13 +271,13 @@ def import_file(archive: Path, source: dict | None = None, name: str | None = No
             record_source["engine"] = origin["formwebVersion"]
         staging = intake._staging()
         try:
-            intake.safe_unzip(zip_file, staging)
+            hidden = intake.safe_unzip(zip_file, staging)
         except BaseException:
             shutil.rmtree(staging, ignore_errors=True)
             raise
         site_folder = paths.sites_dir() / site_id
         prior = intake._read_json(site_folder / "site.json")
-        record = intake._finish(staging, "fpub", record_source, f"fpub:{site_id}", site_id, (name or "").strip() or site["name"], site_id=site_id, revision_name=revision)
+        record = intake._finish(staging, "fpub", record_source, f"fpub:{site_id}", site_id, (name or "").strip() or site["name"], site_id=site_id, revision_name=revision, hidden=hidden)
         try:
             with package._lock:
                 final_id, remapped = _free_id(meta["build"], site_id, digest)

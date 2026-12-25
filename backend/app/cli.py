@@ -524,6 +524,9 @@ def say_sites(data: dict) -> str:
 
 def say_import(data: dict) -> str:
     line = f"imported {data['name']}  id {data['id']}  revision {data['revision']}  {_plural(data['routes'], 'route')}  redirects {data.get('redirects', {}).get('count', 0)}"
+    hidden = data.get("hidden") or []
+    if hidden:
+        line += f"\nleft out {_plural(len(hidden), 'hidden item')}: {', '.join(hidden)}"
     built = data.get("build")
     if not isinstance(built, dict):
         return line
