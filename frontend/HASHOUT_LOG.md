@@ -684,3 +684,14 @@ The window is a web page, so a right-click opened the browser's own menu (Back, 
 The menu stays only where text is typed. `closest("input")` alone would also keep it on sliders, checkboxes and colour swatches, so those types are named and left out. The terminal keeps it because xterm moves its text box under the pointer, so the menu there is Cut, Copy, Paste. Android is skipped: a long press there selects text and no browser menu exists. The listener sits on `document` in the bubble phase, so a handler nearer the pointer runs first.
 
 The preview's two frames load the site from the engine's preview port, another origin, so the window cannot reach their document. The engine's `probe.js`, which only previewed pages get, holds the same rule there (`backend/HASHOUT_LOG.md`, v0.15.1).
+
+## Import from FormWeb offers the open project only · v0.15.2 (2026-12-25)
+
+- refers-to: src/ui/formweb-picker.ts · src/styles/formweb-picker.css · src/app.ts :: `flow` · src/ui/publish-sheet.ts
+- kind: rationale
+
+The engine refuses a saved project that is not the open one, because its page passwords cannot be checked (`backend/HASHOUT_LOG.md`, v0.15.2). The picker still lists the saved projects, so a person who looks for one finds it, but their rows are locked: the radio is off, a double click does nothing, and the line above says to open the project in FormWeb first. Leaving them out would have read as if FormWeb had lost them. With no project open the line says so and Import is off, also when only one saved project is listed; before, one row or none meant "import what is open" without a question. That short cut now needs the one row to be the open one, or an empty list, which is what an older FormWeb gives. An open row without an id (FormWeb did not say which project it has open) is named "Open in FormWeb" and not "Unsaved site", which it may not be. The line has room for two lines of text from the first paint, so a list that is refreshed while the dialog is open does not move it.
+
+After an import the notice names the hidden files that were left out, at most five of them, and a `.fweb` adds its own notice about page passwords. The Publish sheet lists files a person added under the verdict without the colour of a problem, and says when a folder with files of theirs went to the trash.
+
+Words: four new strings in `i18n/keys/part50.json`, in all 25 languages. "Choose the FormWeb project to import." in part29 is no longer shown. No speaker of any of the 25 languages has read the new ones.

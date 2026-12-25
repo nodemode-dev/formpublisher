@@ -10,7 +10,7 @@ Getting a site into FormPublisher, starting one from a template, and seeing what
 | A FormWeb project (`.fweb`) | The same: Open, the file picker or a drop. FormPublisher compiles it with its own copy of FormWeb's engine |
 | A FormPublisher package (`.fpub`) | The same; it is checked (sizes, hashes, signature) before anything is written ([[Manual-Packages-and-Publishing]]) |
 | A publication folder | File > Open Folder... (Shift+Mod+O) and choose FormWeb's publication folder |
-| The site open in FormWeb | File > Import from FormWeb..., with FormWeb running on this computer. It can also list FormWeb's saved projects to pick one |
+| The site open in FormWeb | File > Import from FormWeb..., with FormWeb running on this computer. Only the project open there can be imported: to import another saved project, open it in FormWeb first |
 | Send to FormPublisher from FormWeb | FormWeb hands the site over directly. When FormPublisher is closed, FormWeb leaves it in FormPublisher's inbox and it is imported at the next start |
 
 The site opens in a tab. Its routes (each page in each language) are listed in the routes strip, with the count in the status bar. Site > Reload Routes (Mod+R) reads them again; Site > Reveal Site Folder opens the site's folder (desktop only); Site > Remove Site... moves it to the Trash.
