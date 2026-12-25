@@ -381,6 +381,9 @@ def is_fweb(path: Path, filename: str | None = None) -> bool:
     return compiler.looks_like_fweb(path)
 
 
+FWEB_PASSWORDS = "A .fweb file carries no page passwords: any password set on this site in FormWeb is not in this export, so those pages are public here."
+
+
 def import_fweb_file(envelope: Path, source: dict, source_key: str, name: str | None = None, stem: str | None = None) -> dict:
     staging = _staging()
     try:
@@ -392,7 +395,8 @@ def import_fweb_file(envelope: Path, source: dict, source_key: str, name: str | 
         shutil.rmtree(staging, ignore_errors=True)
         raise
     source = {**source, "engine": details.get("engine"), "locale": details.get("locale"), "assets": details.get("assets")}
-    return _finish(staging, "fweb", source, source_key, stem or "site", name or details.get("name"))
+    record = _finish(staging, "fweb", source, source_key, stem or "site", name or details.get("name"))
+    return {**record, "warnings": [FWEB_PASSWORDS]}
 
 
 def import_folder(folder: Path, name: str | None = None) -> dict:

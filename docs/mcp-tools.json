@@ -147,7 +147,7 @@
         "idempotentHint": false,
         "openWorldHint": false
       },
-      "description": "Download the site currently open in FormWeb (its read-only export), or with project one of FormWeb's saved projects (its saved .fweb file, compiled here), and import it into FormPublisher's data folder as a new revision of that project's site."
+      "description": "Download the site currently open in FormWeb (its read-only export) and import it into FormPublisher's data folder as a new revision of that project's site."
     },
     {
       "name": "import_site",

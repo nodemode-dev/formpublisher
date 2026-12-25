@@ -3,7 +3,6 @@ import os
 import tempfile
 import time
 from pathlib import Path
-from urllib.parse import quote
 
 import httpx2
 
@@ -93,8 +92,6 @@ def _download(route: str, suffix: str, what: str) -> tuple[Path, str]:
     try:
         with os.fdopen(handle, "wb") as out, _client(READ_TIMEOUT) as client:
             with client.stream("GET", f"{url}{route}") as res:
-                if res.status_code == 404 and what == "project":
-                    raise FormwebError("FormWeb has no saved project with that id", 404, "project-missing")
                 if res.status_code != 200:
                     raise _refused(res, what)
                 for chunk in res.iter_bytes(1024 * 1024):
@@ -169,11 +166,5 @@ def projects() -> dict:
 def import_project(project: str | None, name: str | None = None) -> dict:
     if project is None or project == project_id():
         return import_current(name)
-    pid = _clean_id(project)
-    if pid is None:
-        raise FormwebError("FormWeb has no saved project with that id", 404, "project-missing")
-    envelope, _url = _download(f"/api/projects/{quote(pid, safe='')}/file", ".fweb", "project")
-    try:
-        return intake.import_fweb_file(envelope, {"kind": "formweb", "url": f"receive:{pid}"}, f"formweb:receive:{pid}", name, "formweb-project")
-    finally:
-        envelope.unlink(missing_ok=True)
+    # Never compile a saved project's file here: it carries no page passwords, and FormWeb only checks them for the open one.
+    raise FormwebError("FormPublisher cannot check a saved FormWeb project for page passwords, so it was not imported. Open that project in FormWeb, then import it again.", 409, "formweb-gated")

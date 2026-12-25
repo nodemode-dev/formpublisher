@@ -527,6 +527,8 @@ def say_import(data: dict) -> str:
     hidden = data.get("hidden") or []
     if hidden:
         line += f"\nleft out {_plural(len(hidden), 'hidden item')}: {', '.join(hidden)}"
+    for warning in data.get("warnings") or []:
+        line += f"\nwarning: {warning}"
     built = data.get("build")
     if not isinstance(built, dict):
         return line
@@ -657,6 +659,8 @@ def say_prepared(data: dict) -> str:
         for cmd in row.get("commands") or []:
             where = f"  (in {cmd['cwd']})" if cmd.get("cwd") else ""
             lines.append(f"  {cmd.get('label', '')}: {cmd.get('run', '')}{where}")
+        if row.get("moved"):
+            lines.append(f"  the old folder held files of yours and was moved to the trash: {', '.join(row['moved'])}")
         if row.get("leftOut"):
             lines.append(f"  left out: {', '.join(row['leftOut'])} (use --include-model to keep them)")
         for note in row.get("notes") or []:
@@ -773,8 +777,8 @@ def build_parser() -> argparse.ArgumentParser:
     imp = sub.add_parser("import", parents=[common], help="import a FormWeb export zip, .fweb project, .fpub package or publication folder")
     imp.add_argument("path")
     imp.add_argument("--name", help="site name, overriding site.formweb.json")
-    ifw = sub.add_parser("import-formweb", parents=[common], help="download the current FormWeb export (or a saved project with --project) and import it")
-    ifw.add_argument("--project", metavar="ID", help="a saved FormWeb project id from formweb-projects (default: the site open in FormWeb)")
+    ifw = sub.add_parser("import-formweb", parents=[common], help="download the current FormWeb export and import it")
+    ifw.add_argument("--project", metavar="ID", help="the id of the project open in FormWeb, from formweb-projects; any other saved project is refused")
     sub.add_parser("formweb-projects", parents=[common], help="list the running FormWeb's saved projects, the open one first")
     rt = sub.add_parser("routes", parents=[common], help="list the routes of a site")
     rt.add_argument("id")
