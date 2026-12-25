@@ -739,7 +739,9 @@ def say_reproduce(data: dict) -> str:
 
 def say_verify_prepared(data: dict) -> str:
     head = f"{data['target']} for build {data['build']}  {data['folder']}  {_plural(data.get('checked', 0), 'file')} checked  " + ("matches its build" if data.get("ok") else _plural(len(data.get("problems") or []), "problem"))
-    return "\n".join([head] + [f"  {p.get('problem', '')}  {p.get('path', '')}  ({p.get('source', '')})" for p in data.get("problems") or []])
+    added = data.get("extra") or []
+    note = [f"  {_plural(len(added), 'file')} you added: {', '.join(added)}"] if added else []
+    return "\n".join([head] + [f"  {p.get('problem', '')}  {p.get('path', '')}  ({p.get('source', '')})" for p in data.get("problems") or []] + note)
 
 
 def say_preview(data: dict) -> str:

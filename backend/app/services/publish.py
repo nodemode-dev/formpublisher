@@ -126,7 +126,7 @@ def _stored_verify(site: str, build_id: str, target_id: str):
         return None
     problems = raw.get("problems") if isinstance(raw.get("problems"), list) else []
     nginx_report = raw.get("nginx") if isinstance(raw.get("nginx"), dict) else None
-    return {"verifiedAt": raw["verifiedAt"], "ok": raw["ok"], "checked": raw.get("checked") if isinstance(raw.get("checked"), int) else 0, "problems": problems, "nginx": nginx_report}
+    return {"verifiedAt": raw["verifiedAt"], "ok": raw["ok"], "checked": raw.get("checked") if isinstance(raw.get("checked"), int) else 0, "problems": problems, "extra": raw.get("extra") if isinstance(raw.get("extra"), list) else [], "nginx": nginx_report}
 
 
 def prepare(build_id: str, target_ids: list[str] | None, include_model: bool = False) -> dict:
@@ -266,11 +266,13 @@ def verify(build_id: str, target_id: str) -> dict:
             from app.targets import nginx as nginx_target
 
             problems.append({"path": "formpublisher.conf", "problem": f"nginx -t: {nginx_target.message_of(nginx_report)}", "source": "nginx -t"})
+    extra: list[str] = []
     for path in sorted(set(fresh) | set(current)):
         if path not in current:
             problems.append({"path": path, "problem": "missing", "source": "prepare"})
         elif path not in fresh:
-            problems.append({"path": path, "problem": "extra file", "source": "prepare"})
+            if ".git" not in path.split("/"):
+                extra.append(path)
         elif fresh[path]["sha256"] != current[path]["sha256"]:
             problems.append({"path": path, "problem": "differs from a fresh prepare", "source": "prepare"})
     seen = set()
@@ -281,13 +283,13 @@ def verify(build_id: str, target_id: str) -> dict:
             seen.add(key)
             unique.append(p)
     left_out = [] if target_id == "static-zip" else list(inp.excluded)
-    answer = {"build": build_id, "target": target_id, "folder": str(folder), "ok": not unique, "checked": len(current), "problems": unique, "includeModel": include_model, "leftOut": left_out}
+    answer = {"build": build_id, "target": target_id, "folder": str(folder), "ok": not unique, "checked": len(current), "problems": unique, "extra": extra, "includeModel": include_model, "leftOut": left_out}
     if nginx_report is not None:
         answer["nginx"] = nginx_report
     answer["verifiedAt"] = intake.now_iso()
     with _lock:
         if folder.is_dir():
-            package._write_text(_verify_file(site, build_id, target_id), package.dumps({"target": target_id, "verifiedAt": answer["verifiedAt"], "ok": answer["ok"], "checked": answer["checked"], "problems": unique, "nginx": nginx_report}))
+            package._write_text(_verify_file(site, build_id, target_id), package.dumps({"target": target_id, "verifiedAt": answer["verifiedAt"], "ok": answer["ok"], "checked": answer["checked"], "problems": unique, "extra": extra, "nginx": nginx_report}))
     return answer
 
 
