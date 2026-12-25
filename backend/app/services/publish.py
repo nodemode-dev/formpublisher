@@ -47,6 +47,19 @@ def _walk(folder: Path) -> list[dict]:
     return rows
 
 
+def _own_files(folder: Path, written: list) -> list[str]:
+    """What the folder holds that FormPublisher did not write there."""
+    known = {(row.get("path"), row.get("sha256")) for row in written if isinstance(row, dict)}
+    own: set[str] = set()
+    for row in _walk(folder):
+        parts = row["path"].split("/")
+        if ".git" in parts:
+            own.add("/".join(parts[: parts.index(".git") + 1]))
+        elif parts[-1] != ".DS_Store" and (row["path"], row["sha256"]) not in known:
+            own.add(row["path"])
+    return sorted(own)
+
+
 def _unpack(archive: Path, dest: Path) -> list[str]:
     names = []
     root = dest.resolve()
@@ -150,8 +163,16 @@ def prepare(build_id: str, target_ids: list[str] | None, include_model: bool = F
                 files = _walk(staged)
                 folder = _site_dir(site, build_id) / module.ID
                 folder.parent.mkdir(parents=True, exist_ok=True)
+                moved: list[str] = []
                 if folder.exists():
-                    shutil.rmtree(folder)
+                    old = _read_meta(_meta_file(site, build_id, module.ID))
+                    old = old if isinstance(old, dict) else None
+                    before = old.get("files") if old and isinstance(old.get("files"), list) else []
+                    moved = _own_files(folder, before + files)
+                    if moved:
+                        trash.move(folder, "prepared", f"{module.ID} for build {build_id}", trash.rel(folder), old)
+                    else:
+                        shutil.rmtree(folder)
                 os.replace(staged, folder)
                 _verify_file(site, build_id, module.ID).unlink(missing_ok=True)
                 annotate = getattr(module, "annotate", None)
@@ -171,6 +192,8 @@ def prepare(build_id: str, target_ids: list[str] | None, include_model: bool = F
                 }
                 package._write_text(_meta_file(site, build_id, module.ID), package.dumps(meta))
                 results[module.ID] = {k: meta[k] for k in META_KEYS}
+                if moved:
+                    results[module.ID]["moved"] = moved
         finally:
             shutil.rmtree(work, ignore_errors=True)
     for target_id, row in results.items():

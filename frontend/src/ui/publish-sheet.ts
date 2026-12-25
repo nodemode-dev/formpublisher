@@ -447,6 +447,7 @@ class PublishSheet extends Dialog {
         if (build === this.buildId) this.paintResults();
         const names = rows.map((r) => this.nameOf(r.target)).join(', ');
         say(this.f.prep, `Prepared ${names}`, 'ok');
+        for (const r of rows) if (r.moved) emit('fp:notice', { kind: 'ok', text: `Moved the ${this.nameOf(r.target)} folder to the trash` });
       } catch (e) {
         say(this.f.prep, message(e), 'error');
         refuseStep(e, build, () => { void this.runPrepare(); });

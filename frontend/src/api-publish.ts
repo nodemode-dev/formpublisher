@@ -15,6 +15,7 @@ export interface PreparedTarget {
   warnings: string[];
   includeModel: boolean;
   leftOut: string[];
+  moved?: string[];
   verified: StoredVerify | null;
 }
 
@@ -115,6 +116,7 @@ export function toPrepared(id: string, raw: unknown): PreparedTarget | null {
     warnings: lines(raw.warnings),
     includeModel: raw.includeModel === true,
     leftOut: lines(raw.leftOut),
+    ...(lines(raw.moved).length ? { moved: lines(raw.moved) } : {}),
     verified: toStored(raw.verified),
   };
 }
