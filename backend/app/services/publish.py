@@ -111,6 +111,9 @@ def _build_folder(module, inp: PreparedInput, out: Path) -> PreparedResult:
         result.notes.append(f"Left out FormWeb's model files ({', '.join(model)}). Prepare again with includeModel to keep them in site/.")
     elif module.ID == "static-zip" and any(n in MODEL_FILES for n in inp.names + inp.excluded):
         result.notes.append("site.zip is unchanged, so it still holds FormWeb's model files. The includeModel option only affects the site/ folders of the other hosts.")
+    hidden = sorted({part for part in map(intake.hidden_part, inp.excluded) if part})
+    if hidden and module.ID == "static-zip":
+        result.warnings.append(f"site.zip was built by an earlier version and still holds hidden files: {', '.join(hidden)}. Build the site again before you publish it.")
     return result
 
 
