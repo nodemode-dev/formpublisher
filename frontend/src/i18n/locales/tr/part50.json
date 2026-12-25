@@ -1,0 +1,6 @@
+{
+ "site.zip was built by an earlier version and still holds hidden files: {0}. Build the site again before you publish it.": "site.zip daha eski bir sürümle oluşturuldu ve hâlâ gizli dosyalar içeriyor: {0}. Yayımlamadan önce siteyi yeniden derleyin.",
+ "Only the project open in FormWeb can be imported. To import another one, open it in FormWeb first.": "Yalnızca FormWeb'de açık olan proje içe aktarılabilir. Başka birini içe aktarmak için önce onu FormWeb'de açın.",
+ "FormWeb has no project open. Open one in FormWeb first, then import it here.": "FormWeb'de açık proje yok. Önce FormWeb'de bir proje açın, sonra burada içe aktarın.",
+ "A .fweb file carries no page passwords: any password set on this site in FormWeb is not in this export, so those pages are public here.": ".fweb dosyası sayfa parolalarını içermez: FormWeb'de bu site için belirlenen parolalar bu dışa aktarmada yoktur, bu yüzden o sayfalar burada herkese açıktır."
+}

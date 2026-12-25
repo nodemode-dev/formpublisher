@@ -1,6 +1,9 @@
 .fp-fw-list { display: grid; align-content: start; gap: var(--space-1); height: 212px; padding: 2px; overflow-y: auto; overscroll-behavior: contain; }
 .fp-fw-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-2); min-height: 48px; padding: 6px var(--space-2); border: 1px solid var(--line-1); border-radius: var(--radius-md); background: var(--surface-2); cursor: pointer; transition: border-color var(--transition-fast); }
 .fp-fw-row:hover { border-color: var(--line-3); }
+.fp-fw-row.is-locked { border-color: var(--line-1); cursor: default; }
+.fp-fw-row.is-locked .fp-fw-name { color: var(--text-muted); }
+.fp-fw-dlg .fp-note { min-height: 3em; }
 .fp-fw-row:has(input:checked) { border-color: var(--accent-line); background: linear-gradient(90deg, var(--surface-raised) 0%, var(--accent-glow) 55%, var(--accent-glow) 100%); }
 .fp-fw-row:has(input:focus-visible) { outline: 2px solid var(--accent-color); outline-offset: 1px; }
 .fp-fw-list.is-stale > .fp-fw-row { opacity: 0.6; }

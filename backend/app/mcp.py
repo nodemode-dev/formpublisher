@@ -116,7 +116,7 @@ def build(client: Client | None = None) -> MCPServer:
 
     @server.tool(
         name="list_formweb_projects",
-        description="List the running FormWeb's saved projects through its read-only GET /api/projects: id, name, saved time, and which one is open (always first; an open site that was never saved has saved false). Read only.",
+        description="List the running FormWeb's saved projects through its read-only GET /api/projects: id, name, saved time, and which one is open (first when there is one; an open site that was never saved has saved false). Only the open one can be imported. Read only.",
         annotations=ToolAnnotations(title="FormWeb projects", readOnlyHint=True, idempotentHint=True, openWorldHint=False),
     )
     async def list_formweb_projects() -> dict:
@@ -298,7 +298,7 @@ def build(client: Client | None = None) -> MCPServer:
 
     @server.tool(
         name="verify_prepared",
-        description="Check that a prepared folder still matches its build: every site file against publish.json's SHA-256 and the whole folder against a fresh prepare made in a scratch folder (for nginx also nginx -t when nginx is installed). Returns ok, the files checked and the problems (path, what is wrong, and whether publish.json or the fresh prepare found it). It changes nothing in the prepared folder; the verdict is kept in the data folder so get_prepared and the window show when it was last verified.",
+        description="Check that a prepared folder still matches its build: every site file against publish.json's SHA-256 and the whole folder against a fresh prepare made in a scratch folder (for nginx also nginx -t when nginx is installed). Returns ok, the files checked, the problems (path, what is wrong, and whether publish.json or the fresh prepare found it) and extra, the files the person added, which do not fail it. It changes nothing in the prepared folder; the verdict is kept in the data folder so get_prepared and the window show when it was last verified.",
         annotations=ToolAnnotations(title="Verify a prepared folder", readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False),
     )
     async def verify_prepared(

@@ -1,0 +1,6 @@
+{
+ "site.zip was built by an earlier version and still holds hidden files: {0}. Build the site again before you publish it.": "site.zip สร้างด้วยเวอร์ชันก่อนหน้าและยังมีไฟล์ที่ซ่อนอยู่: {0} ให้สร้างไซต์ใหม่ก่อนเผยแพร่",
+ "Only the project open in FormWeb can be imported. To import another one, open it in FormWeb first.": "นำเข้าได้เฉพาะโปรเจกต์ที่เปิดอยู่ใน FormWeb หากต้องการนำเข้าโปรเจกต์อื่น ให้เปิดใน FormWeb ก่อน",
+ "FormWeb has no project open. Open one in FormWeb first, then import it here.": "FormWeb ไม่มีโปรเจกต์ที่เปิดอยู่ ให้เปิดโปรเจกต์ใน FormWeb ก่อน แล้วนำเข้าที่นี่",
+ "A .fweb file carries no page passwords: any password set on this site in FormWeb is not in this export, so those pages are public here.": "ไฟล์ .fweb ไม่มีรหัสผ่านของหน้า: รหัสผ่านที่ตั้งไว้ให้ไซต์นี้ใน FormWeb ไม่อยู่ในไฟล์ส่งออกนี้ หน้าเหล่านั้นจึงเป็นสาธารณะที่นี่"
+}

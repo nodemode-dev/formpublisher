@@ -1,0 +1,6 @@
+{
+ "site.zip was built by an earlier version and still holds hidden files: {0}. Build the site again before you publish it.": "site.zip se creó con una versión anterior y todavía contiene archivos ocultos: {0}. Vuelve a compilar el sitio antes de publicarlo.",
+ "Only the project open in FormWeb can be imported. To import another one, open it in FormWeb first.": "Solo se puede importar el proyecto abierto en FormWeb. Para importar otro, ábrelo primero en FormWeb.",
+ "FormWeb has no project open. Open one in FormWeb first, then import it here.": "FormWeb no tiene ningún proyecto abierto. Abre uno primero en FormWeb y luego impórtalo aquí.",
+ "A .fweb file carries no page passwords: any password set on this site in FormWeb is not in this export, so those pages are public here.": "Un archivo .fweb no incluye las contraseñas de las páginas: las que se hayan puesto a este sitio en FormWeb no están en esta exportación, así que esas páginas son públicas aquí."
+}

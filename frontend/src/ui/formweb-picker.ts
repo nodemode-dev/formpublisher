@@ -2,7 +2,7 @@ import '../styles/formweb-picker.css';
 import type { FormWebProject } from '../api';
 import { locale } from '../i18n';
 import { Dialog } from './dialogs';
-import { el, patchList, q, setAttr, setClass, setText } from './dom';
+import { el, patchList, q, setAttr, setClass, setDisabled, setText } from './dom';
 
 type Pick = string | null | undefined;
 
@@ -18,9 +18,14 @@ const savedAt = (iso: string): string => {
   }
 };
 
+const ONLY_OPEN = 'Only the project open in FormWeb can be imported. To import another one, open it in FormWeb first.';
+const NONE_OPEN = 'FormWeb has no project open. Open one in FormWeb first, then import it here.';
+
 class ProjectPicker extends Dialog {
+  private readonly note: HTMLElement;
   private readonly list: HTMLElement;
   private readonly state: HTMLElement;
+  private readonly go: HTMLButtonElement;
   private resolve: ((v: Pick) => void) | null = null;
   private last: FormWebProject[] = [];
   private chosenKey: string | null = null;
@@ -28,8 +33,9 @@ class ProjectPicker extends Dialog {
 
   constructor() {
     super('Import from FormWeb', 460, 'fp-fw-dlg');
-    this.body.appendChild(el('<p class="fp-note">Choose the FormWeb project to import.</p>'));
-    this.list = el('<div class="fp-fw-list" role="radiogroup" aria-label="Import from FormWeb"></div>');
+    this.note = el('<p class="fp-note"></p>');
+    this.body.appendChild(this.note);
+    this.list =el('<div class="fp-fw-list" role="radiogroup" aria-label="Import from FormWeb"></div>');
     this.state = el('<div class="fp-fw-state" role="status" aria-live="polite"><span>Checking FormWeb</span></div>');
     this.body.append(this.list, this.state);
     this.list.addEventListener('change', (e) => {
@@ -37,13 +43,13 @@ class ProjectPicker extends Dialog {
       if (key) this.chosenKey = key;
     });
     this.button('Cancel', 'ghost', () => this.finish(undefined));
-    this.button('Import', 'primary', () => this.finish(this.chosen()));
+    this.go = this.button('Import', 'primary', () => this.finish(this.chosen()));
     this.onClose = () => this.finish(undefined);
     this.list.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') { e.preventDefault(); this.finish(this.chosen()); }
     });
     this.list.addEventListener('dblclick', (e) => {
-      if ((e.target as HTMLElement).closest('.fp-fw-row')) this.finish(this.chosen());
+      if ((e.target as HTMLElement).closest('.fp-fw-row:not(.is-locked)')) this.finish(this.chosen());
     });
   }
 
@@ -63,7 +69,7 @@ class ProjectPicker extends Dialog {
       const fresh = await load().catch(() => [] as FormWebProject[]);
       if (seq !== this.seq) return undefined;
       this.last = fresh;
-      if (fresh.length <= 1) return null;
+      if (fresh.length === 0 || (fresh.length === 1 && fresh[0].open)) return null;
       return this.ask(fresh);
     }
     this.chosenKey = null;
@@ -81,8 +87,10 @@ class ProjectPicker extends Dialog {
 
   private fill(projects: FormWebProject[], stale: boolean): void {
     this.last = projects.slice();
-    const keys = projects.map(keyOf);
-    if (this.chosenKey === null || !keys.includes(this.chosenKey)) this.chosenKey = keys[0] ?? null;
+    const open = projects.find((p) => p.open);
+    this.chosenKey = open ? keyOf(open) : null;
+    setText(this.note, open ? ONLY_OPEN : NONE_OPEN);
+    setDisabled(this.go, !open);
     patchList(this.list, this.last, {
       key: keyOf,
       create: (p) => {
@@ -103,12 +111,15 @@ class ProjectPicker extends Dialog {
     if (input.value !== value) input.value = value;
     const on = keyOf(p) === this.chosenKey;
     if (input.checked !== on) input.checked = on;
+    setDisabled(input, !p.open);
+    setClass(node, 'is-locked', !p.open);
     const name = q(node, '.fp-fw-name');
     if (p.name) setAttr(name, 'translate', 'no');
     else if (name.hasAttribute('translate')) name.removeAttribute('translate');
-    setText(name, p.name || 'Unsaved site');
+    const unknown = p.open && !p.id;
+    setText(name, p.name || (unknown ? 'Open in FormWeb' : 'Unsaved site'));
     const when = p.updatedAt ? savedAt(p.updatedAt) : '';
-    setText(q(node, '.fp-fw-meta'), p.open ? 'Open in FormWeb' : when ? `Saved ${when}` : '');
+    setText(q(node, '.fp-fw-meta'), p.open ? (unknown ? '' : 'Open in FormWeb') : when ? `Saved ${when}` : '');
   }
 
   private chosen(): Pick {

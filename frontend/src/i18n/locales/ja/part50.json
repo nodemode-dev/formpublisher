@@ -1,0 +1,6 @@
+{
+ "site.zip was built by an earlier version and still holds hidden files: {0}. Build the site again before you publish it.": "site.zip は以前のバージョンでビルドされ、隠しファイルがまだ含まれています: {0}。公開する前にサイトをもう一度ビルドしてください。",
+ "Only the project open in FormWeb can be imported. To import another one, open it in FormWeb first.": "インポートできるのは FormWeb で開いているプロジェクトだけです。ほかのプロジェクトは、先に FormWeb で開いてください。",
+ "FormWeb has no project open. Open one in FormWeb first, then import it here.": "FormWeb で開いているプロジェクトがありません。先に FormWeb でプロジェクトを開いてから、ここでインポートしてください。",
+ "A .fweb file carries no page passwords: any password set on this site in FormWeb is not in this export, so those pages are public here.": ".fweb ファイルにはページのパスワードが含まれません。FormWeb でこのサイトに設定したパスワードはこのエクスポートにないため、該当するページはここでは公開状態です。"
+}

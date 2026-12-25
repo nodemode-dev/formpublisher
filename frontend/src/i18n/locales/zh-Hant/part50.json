@@ -1,0 +1,6 @@
+{
+ "site.zip was built by an earlier version and still holds hidden files: {0}. Build the site again before you publish it.": "site.zip 由較早的版本建置，仍包含隱藏檔案：{0}。請在發布前重新建置網站。",
+ "Only the project open in FormWeb can be imported. To import another one, open it in FormWeb first.": "只能匯入在 FormWeb 中開啟的專案。要匯入其他專案，請先在 FormWeb 中開啟它。",
+ "FormWeb has no project open. Open one in FormWeb first, then import it here.": "FormWeb 中沒有開啟的專案。請先在 FormWeb 中開啟一個專案，再到這裡匯入。",
+ "A .fweb file carries no page passwords: any password set on this site in FormWeb is not in this export, so those pages are public here.": ".fweb 檔案不包含頁面密碼：在 FormWeb 中為此網站設定的密碼不在此匯出中，因此這些頁面在這裡是公開的。"
+}

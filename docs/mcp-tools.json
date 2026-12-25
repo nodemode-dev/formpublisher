@@ -196,7 +196,7 @@
         "idempotentHint": true,
         "openWorldHint": false
       },
-      "description": "List the running FormWeb's saved projects through its read-only GET /api/projects: id, name, saved time, and which one is open (always first; an open site that was never saved has saved false)."
+      "description": "List the running FormWeb's saved projects through its read-only GET /api/projects: id, name, saved time, and which one is open (first when there is one; an open site that was never saved has saved false)."
     },
     {
       "name": "list_keys",

@@ -108,15 +108,22 @@ def _download(route: str, suffix: str, what: str) -> tuple[Path, str]:
     return target, url
 
 
-def project_id() -> str | None:
+def _open_project() -> tuple[bool, str | None]:
+    """Whether FormWeb answered, and the id of the project it has open."""
     try:
         with _client(PROBE_TIMEOUT) as client:
             res = client.get(f"{base_url()}/api/access")
         data = res.json() if res.status_code == 200 else None
     except (httpx2.HTTPError, ValueError):
-        return None
-    value = data.get("projectId") if isinstance(data, dict) else None
-    return value.strip()[:200] if isinstance(value, str) and value.strip() else None
+        return False, None
+    if not isinstance(data, dict):
+        return False, None
+    value = data.get("projectId")
+    return True, value.strip()[:200] if isinstance(value, str) and value.strip() else None
+
+
+def project_id() -> str | None:
+    return _open_project()[1]
 
 
 def import_current(name: str | None = None) -> dict:
@@ -157,7 +164,9 @@ def projects() -> dict:
         name = row.get("name")
         updated = row.get("updatedAt")
         saved.append({"id": pid, "name": name.strip()[:160] if isinstance(name, str) and name.strip() else None, "updatedAt": updated if isinstance(updated, str) else None, "saved": True, "open": False})
-    current = project_id()
+    answered, current = _open_project()
+    if answered and current is None:
+        return {"url": url, "open": None, "projects": saved}
     found = next((row for row in saved if row["id"] == current), None) if current else None
     first = {**found, "open": True} if found else {"id": current, "name": None, "updatedAt": None, "saved": False, "open": True}
     return {"url": url, "open": current, "projects": [first] + [row for row in saved if row is not found]}
@@ -167,4 +176,4 @@ def import_project(project: str | None, name: str | None = None) -> dict:
     if project is None or project == project_id():
         return import_current(name)
     # Never compile a saved project's file here: it carries no page passwords, and FormWeb only checks them for the open one.
-    raise FormwebError("FormPublisher cannot check a saved FormWeb project for page passwords, so it was not imported. Open that project in FormWeb, then import it again.", 409, "formweb-gated")
+    raise FormwebError("FormPublisher cannot check a saved FormWeb project for page passwords, so it was not imported. Open that project in FormWeb first, then import it again.", 409, "formweb-gated")
