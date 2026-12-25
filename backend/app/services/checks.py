@@ -1257,7 +1257,8 @@ def report(site: str, revision: str) -> dict:
     for tier in ("static", "deep"):
         block = stored.get(tier)
         if isinstance(block, dict):
-            ran.append(tier)
+            if block.get("available", True) is not False:
+                ran.append(tier)
             problems.extend(p for p in block.get("problems", []) if isinstance(p, dict))
             if tier == "deep" and isinstance(block.get("thumbs"), dict):
                 for route, name in block["thumbs"].items():

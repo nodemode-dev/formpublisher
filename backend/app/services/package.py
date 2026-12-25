@@ -116,7 +116,7 @@ def _check_summary(site_id: str, revision: str) -> dict | None:
     tiers = []
     for tier in ("static", "deep"):
         block = data.get(tier) if isinstance(data, dict) else None
-        if not isinstance(block, dict) or not isinstance(block.get("problems"), list):
+        if not isinstance(block, dict) or not isinstance(block.get("problems"), list) or block.get("available") is False:
             continue
         tiers.append(tier)
         for problem in block["problems"]:
