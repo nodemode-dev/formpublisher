@@ -445,7 +445,7 @@ def compile_fweb(envelope_path: Path, dest: Path) -> dict:
     with Session(binary) as session:
         hello = session.call("hello", {})
         session.call("load", {"site": site})
-        result = session.call("export", {"locale": locale, "baseUrl": base, "formsEndpoint": "", "all": True})
+        result = session.call("export", {"locale": locale, "baseUrl": base, "formsEndpoint": "", "allLocales": True})
     if not isinstance(result, dict) or not isinstance(result.get("files"), list):
         raise CompileError("formweb-core returned no files")
     for item in result["files"]:
