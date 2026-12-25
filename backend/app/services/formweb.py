@@ -1,3 +1,4 @@
+import json
 import os
 import tempfile
 import time
@@ -11,6 +12,7 @@ from app.services.codes import default_code
 
 PROBE_TIMEOUT = 2.0
 READ_TIMEOUT = 120.0
+REFUSAL_BYTES = 8192
 
 
 class FormwebError(Exception):
@@ -47,6 +49,22 @@ def status() -> dict:
         return {"reachable": False, "url": url, "error": f"{type(exc).__name__}: {exc}" or "unreachable"}
 
 
+def _refused(res: httpx2.Response, what: str) -> FormwebError:
+    body = b""
+    try:
+        for chunk in res.iter_bytes(1024):
+            body += chunk
+            if len(body) > REFUSAL_BYTES:
+                break
+        detail = json.loads(body).get("detail") if len(body) <= REFUSAL_BYTES else None
+    except (httpx2.HTTPError, ValueError, AttributeError, RecursionError):
+        detail = None
+    status = res.status_code if 400 <= res.status_code < 500 else 502
+    if isinstance(detail, str) and detail.strip():
+        return FormwebError(f"FormWeb: {detail.strip()}", status, "formweb-refused")
+    return FormwebError(f"FormWeb answered {res.status_code} for its {what}", 502, "formweb-refused")
+
+
 def publications() -> dict:
     url = base_url()
     try:
@@ -55,7 +73,7 @@ def publications() -> dict:
     except httpx2.HTTPError as exc:
         raise FormwebError(f"FormWeb is not reachable at {url} ({type(exc).__name__})", 502, "formweb-unreachable") from exc
     if res.status_code != 200:
-        raise FormwebError(f"FormWeb answered {res.status_code} for its publications", 502, "formweb-refused")
+        raise _refused(res, "publications")
     try:
         data = res.json()
     except ValueError as exc:
@@ -78,7 +96,7 @@ def _download(route: str, suffix: str, what: str) -> tuple[Path, str]:
                 if res.status_code == 404 and what == "project":
                     raise FormwebError("FormWeb has no saved project with that id", 404, "project-missing")
                 if res.status_code != 200:
-                    raise FormwebError(f"FormWeb answered {res.status_code} for its {what}", 502, "formweb-refused")
+                    raise _refused(res, what)
                 for chunk in res.iter_bytes(1024 * 1024):
                     total += len(chunk)
                     if total > intake.MAX_ZIP_BYTES:
@@ -128,7 +146,7 @@ def projects() -> dict:
     except httpx2.HTTPError as exc:
         raise FormwebError(f"FormWeb is not reachable at {url} ({type(exc).__name__})", 502, "formweb-unreachable") from exc
     if res.status_code not in (200, 404):
-        raise FormwebError(f"FormWeb answered {res.status_code} for its projects", 502, "formweb-refused")
+        raise _refused(res, "projects")
     try:
         data = res.json() if res.status_code == 200 else {}
     except ValueError as exc:
