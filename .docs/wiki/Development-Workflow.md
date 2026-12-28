@@ -12,7 +12,7 @@ How changes to FormPublisher are made, checked and merged. The branch model and 
 - **Choosers and settings.** Every chooser is the family's dropdown (`frontend/src/ui/dropdown.ts`). Keys and settings live only in Preferences.
 - **No emoji, no em dash in markdown, no icon libraries.**
 - **Versions with dots.** `v0.14.1` in tags and prose; the 18 version sites are on [[Releasing]].
-- **Commits.** Conventional Commits with the version in the summary, by `nodemode-ai <mackin@nodemode.ai>`, no trailers. The last commit of a release is `chore(release): X.Y.Z`.
+- **Commits.** Conventional Commits with the version in the summary, no trailers. nodemode-ai's own work is committed as `nodemode-ai <mackin@nodemode.ai>`; a contributor, and any chat or agent working for one, commits under the contributor's own name and GitHub email, and nobody else's commits are re-authored, re-signed, squashed or rebased. The last commit of a release is `chore(release): X.Y.Z`.
 - **Tests.** Tests live in tests folders (`backend/tests/`, and the interface tests run with vitest) and are added when the owner asks; a change in behaviour updates its tests in the same pull request, following `docs/TESTING.md`. A check never starts a real agent program; use a stand-in. `./formpublisher test` runs them.
 - **Licences.** Every dependency that ships gets a row in `NOTICE.md`; FormPublisher is GPL-3.0-only.
 

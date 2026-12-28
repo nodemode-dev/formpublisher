@@ -442,10 +442,13 @@ def compile_fweb(envelope_path: Path, dest: Path) -> dict:
     locale = site.get("defaultLocale") if isinstance(site.get("defaultLocale"), str) and site.get("defaultLocale") else "en"
     settings = site.get("settings") if isinstance(site.get("settings"), dict) else {}
     base = settings.get("baseUrl") if isinstance(settings.get("baseUrl"), str) and settings.get("baseUrl") else "https://example.com"
+    if isinstance(site.get("locales"), dict) and len(site["locales"]) > 1 and not site.get("extensions"):
+        # Without extensions the core uses its plain exporter, which writes one language whatever is asked.
+        site = {**site, "extensions": {"localization": {"allLocales": True}}}
     with Session(binary) as session:
         hello = session.call("hello", {})
         session.call("load", {"site": site})
-        result = session.call("export", {"locale": locale, "baseUrl": base, "formsEndpoint": "", "all": True})
+        result = session.call("export", {"locale": locale, "baseUrl": base, "formsEndpoint": "", "allLocales": True})
     if not isinstance(result, dict) or not isinstance(result.get("files"), list):
         raise CompileError("formweb-core returned no files")
     for item in result["files"]:

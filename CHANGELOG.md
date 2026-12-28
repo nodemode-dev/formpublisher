@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.15.2 · 2026-12-25
+
+A reliability release: what comes into FormPublisher, what goes into a prepared folder, and what the app tells you about both.
+
+### Changed
+
+- Hidden files and folders, such as `.env` or an editor's folder, are left out of an import, a build and the host folders. `.well-known`, `.nojekyll` and `.htaccess` are kept. The message after an import names what was left out. If an older build still holds hidden files, the Static zip host says so: build the site again.
+- Import from FormWeb imports the project that is open in FormWeb. Other saved projects are still listed, and the list says to open them in FormWeb first, because FormWeb checks page passwords only for the open one. `import-formweb --project` and the MCP tool refuse another project with the same advice.
+- Opening a `.fweb` file says that page passwords set in FormWeb are not in it.
+- A `.fweb` project with several languages brings all of them. Import it again to add the missing pages to a site you already have.
+
+### Fixed
+
+- Verify no longer fails a prepared folder because you added files to it, such as a `CNAME` or the git repository the GitHub Pages steps make. It lists the files you added; a changed or missing file still fails.
+- Preparing again no longer deletes your own files in the old folder. A folder that holds any goes to the trash, where you can restore it, and the sheet says so.
+- On nginx, a redirect for a whole folder, such as `/blog/*`, no longer hides the pages the site still has there. Prepare the nginx folder again if your site has such a redirect.
+- When FormWeb refuses an export, its own reason is shown instead of a bare status number.
+- With no project open in FormWeb, Import from FormWeb says so instead of offering a row without a name.
+- The checks for links and form fields without a name no longer stop at a hidden element whose end tag is missing.
+- A deep check that could not start, for example without Chrome, is no longer listed as run in the results or in `publish.json`.
+
 ## 0.15.1 · 2026-12-23
 
 A small fix release.

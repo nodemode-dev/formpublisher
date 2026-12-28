@@ -1,0 +1,6 @@
+{
+ "site.zip was built by an earlier version and still holds hidden files: {0}. Build the site again before you publish it.": "site.zip được tạo bởi phiên bản cũ và vẫn chứa tệp ẩn: {0}. Hãy dựng lại trang web trước khi xuất bản.",
+ "Only the project open in FormWeb can be imported. To import another one, open it in FormWeb first.": "Chỉ có thể nhập dự án đang mở trong FormWeb. Để nhập dự án khác, hãy mở dự án đó trong FormWeb trước.",
+ "FormWeb has no project open. Open one in FormWeb first, then import it here.": "FormWeb không có dự án nào đang mở. Hãy mở một dự án trong FormWeb trước, rồi nhập tại đây.",
+ "A .fweb file carries no page passwords: any password set on this site in FormWeb is not in this export, so those pages are public here.": "Tệp .fweb không chứa mật khẩu trang: mật khẩu đã đặt cho trang web này trong FormWeb không có trong bản xuất này, nên các trang đó ở đây là công khai."
+}

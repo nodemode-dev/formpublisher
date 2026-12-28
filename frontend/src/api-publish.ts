@@ -15,14 +15,15 @@ export interface PreparedTarget {
   warnings: string[];
   includeModel: boolean;
   leftOut: string[];
+  moved?: string[];
   verified: StoredVerify | null;
 }
 
 export interface NginxCheck { ran: boolean; ok: boolean; version: string; output: string }
 
-export interface StoredVerify { at: string; ok: boolean; problems: string[]; nginx: NginxCheck | null }
+export interface StoredVerify { at: string; ok: boolean; problems: string[]; extra: string[]; nginx: NginxCheck | null }
 
-export interface VerifyReport { ok: boolean; checked: number; problems: string[]; leftOut: string[]; nginx: NginxCheck | null; at: string }
+export interface VerifyReport { ok: boolean; checked: number; problems: string[]; extra: string[]; leftOut: string[]; nginx: NginxCheck | null; at: string }
 
 export interface RevealResult { path: string; opened: boolean }
 
@@ -93,13 +94,15 @@ function problemLines(raw: unknown): string[] {
     : [];
 }
 
+const extraLines = (raw: unknown): string[] => lines(raw).map((path) => `${path}: extra file`);
+
 function toNginx(raw: unknown): NginxCheck | null {
   return isObj(raw) ? { ran: raw.ran === true, ok: raw.ok === true, version: str(raw.version), output: str(raw.output) } : null;
 }
 
 function toStored(raw: unknown): StoredVerify | null {
   if (!isObj(raw) || !str(raw.verifiedAt) || typeof raw.ok !== 'boolean') return null;
-  return { at: str(raw.verifiedAt), ok: raw.ok, problems: problemLines(raw.problems), nginx: toNginx(raw.nginx) };
+  return { at: str(raw.verifiedAt), ok: raw.ok, problems: problemLines(raw.problems), extra: extraLines(raw.extra), nginx: toNginx(raw.nginx) };
 }
 
 export function toPrepared(id: string, raw: unknown): PreparedTarget | null {
@@ -113,6 +116,7 @@ export function toPrepared(id: string, raw: unknown): PreparedTarget | null {
     warnings: lines(raw.warnings),
     includeModel: raw.includeModel === true,
     leftOut: lines(raw.leftOut),
+    ...(lines(raw.moved).length ? { moved: lines(raw.moved) } : {}),
     verified: toStored(raw.verified),
   };
 }
@@ -161,7 +165,7 @@ export const publishApi = {
     const problems = problemLines(o.problems ?? o.errors ?? o.mismatches);
     const checked = num(o.checked) || num(o.files) || (Array.isArray(o.files) ? o.files.length : 0);
     const ok = typeof o.ok === 'boolean' ? o.ok : typeof o.valid === 'boolean' ? o.valid : problems.length === 0;
-    return { ok, checked, problems, leftOut: lines(o.leftOut), nginx: toNginx(o.nginx), at: str(o.verifiedAt) };
+    return { ok, checked, problems, extra: extraLines(o.extra), leftOut: lines(o.leftOut), nginx: toNginx(o.nginx), at: str(o.verifiedAt) };
   },
   async remove(build: string, target: string): Promise<void> {
     await request<unknown>(`/api/publish/${enc(build)}/${enc(target)}`, { method: 'DELETE' });

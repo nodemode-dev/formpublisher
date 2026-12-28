@@ -36,7 +36,7 @@ The engine answers `index.html` with a Content-Security-Policy header (its own s
 
 ## FormWeb
 
-FormPublisher reads FormWeb and never writes to it. It imports a `site-export.zip` or a publication folder, and may call a running FormWeb's read-only `GET /api/export`, `/api/publications`, `/api/releases`, `/api/access`, `/api/projects` and `/api/projects/[id]/file`. It never calls `/api/load`.
+FormPublisher reads FormWeb and never writes to it. It imports a `site-export.zip` or a publication folder, and may call a running FormWeb's read-only `GET /api/export`, `/api/publications`, `/api/releases`, `/api/access` and `/api/projects`. It never calls `/api/load`.
 
 ## Desktop
 

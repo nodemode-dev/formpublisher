@@ -47,7 +47,7 @@ Run these with the new version in place. All must pass:
 CI (`ci.yml`) runs the same on every push to main, and FormCompiler builds only a commit whose checks passed.
 ## The release commit
 
-The release commit is `chore(release): X.Y.Z`. It is the last commit on its pull request, and it holds the 18 version sites. Commits have one author and committer, `nodemode-ai <mackin@nodemode.ai>`, and no trailers. Work reaches main through a pull request.
+The release commit is `chore(release): X.Y.Z`. It is the last commit on its pull request, and it holds the 18 version sites. nodemode-ai's own commits, the release commit among them, have one author and committer, `nodemode-ai <mackin@nodemode.ai>`, and no trailers. A contributor, and any chat or agent working for one, commits under the contributor's own name and GitHub email, and nobody else's commits are re-authored, re-signed, squashed or rebased. Work reaches main through a pull request.
 
 ## The build, in FormCompiler
 

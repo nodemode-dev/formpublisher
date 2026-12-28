@@ -2,7 +2,7 @@
 name: formpublisher-harness
 description: Drives FormPublisher, the Form family's site publisher, through its formpublisher MCP server (formpublisher_tab in the dock) or the ./formpublisher run command line. Use whenever the person wants a site started from a template, a FormWeb site-export.zip, publication folder, .fweb project or .fpub package imported, the site open in FormWeb brought in, sites, routes or revisions listed or compared, a site previewed (preview_site), checked (static or deep), built into a deterministic site.zip, inspected or reproduced, signed with an Ed25519 key and verified against their own keys, or prepared for a host (Netlify, Cloudflare Pages, Vercel, GitHub Pages, nginx or a plain zip) and the folder verified; or when formpublisher tools such as list_sites, import_site, run_checks, build_package or prepare_publish are available or fail. Not for editing a site (that is FormWeb), not for changing FormPublisher's own source code (use formpublisher-skillset), and not for uploading to a host, which FormPublisher never does.
 metadata:
-  version: "0.15.1"
+  version: "0.15.2"
 ---
 
 # formpublisher harness
@@ -27,7 +27,7 @@ FormPublisher for Android (Android 14 and newer) runs the same engine and window
 
 - A FormWeb site export, `site-export.zip` (from FormWeb's export).
 - A FormWeb publication folder, `publications/[slug]/[version]/`.
-- The site currently open in a running FormWeb, read through FormWeb's read-only `/api/export` on loopback, or one of its saved projects, read through `GET /api/projects` and `GET /api/projects/{id}/file`.
+- The site currently open in a running FormWeb, read through FormWeb's read-only `/api/export` on loopback. Another of its saved projects is refused, because its page passwords cannot be checked: open it in FormWeb first.
 
 FormPublisher only reads FormWeb. It never calls FormWeb's `/api/load`, which would replace the document FormWeb has open, and it never changes a site. Edits go back to FormWeb.
 
@@ -41,7 +41,7 @@ Each tool has a class, which it also carries in its `_meta` as `formpublisher/cl
 - `data`: writes only inside FormPublisher's data folder or the engine's state (what the preview host shows).
 - `path`: writes to a path the person named; ask for that path first. These are `save_fpub` and `start_from_template`, and the second also uses the network.
 
-`prepare_publish` and `sign_build` are marked destructive: preparing again deletes the target's previous folder (anything added to it since is gone), and signing replaces a build's earlier signature. Say so before calling either on something that exists.
+`prepare_publish` and `sign_build` are marked destructive: preparing again replaces the target's previous folder (one that holds files added or changed since goes to the trash, and `moved` lists them), and signing replaces a build's earlier signature. Say so before calling either on something that exists.
 
 | MCP tool | Command | Does | Class |
 | --- | --- | --- | --- |
@@ -49,7 +49,7 @@ Each tool has a class, which it also carries in its `_meta` as `formpublisher/cl
 | `list_sites` | `sites` | imported sites | read |
 | `import_site` (path) | `import PATH` | import a site export zip, a `.fweb` project, a `.fpub` package or a publication folder as a new revision (a `.fpub` also restores its build) | data |
 | `list_formweb_projects` | `formweb-projects` | the running FormWeb's saved projects, the open one first | read |
-| `import_formweb_current` (project) | `import-formweb [--project ID]` | import the site open in a running FormWeb, or one of its saved projects | data |
+| `import_formweb_current` (project) | `import-formweb [--project ID]` | import the site open in a running FormWeb; a `project` that is not the open one is refused | data |
 | `receive_status` | `receive-status` | FormWeb's Send to FormPublisher inbox: the endpoint, the inbox folder and whether it is watched, the files waiting, `auto` (the auto-check and auto-build settings) and the last five receipts | read |
 | `site_routes` (id) | `routes ID` | routes of the latest revision | read |
 | `list_revisions` (id) | `revisions ID` | revisions newest first, with files, bytes, routes and what changed from the one before | read |
@@ -67,9 +67,9 @@ Each tool has a class, which it also carries in its `_meta` as `formpublisher/cl
 | `sign_build` (build, key, passphrase) | `sign BUILD [--key K]` | detached Ed25519 signature, replacing an earlier one (destructive) | data |
 | `verify_build` (build) | `verify BUILD [--allow-unknown]` | check the signature against the zip and against the person's own keys: `valid`, `known` (the signer's key is one of theirs), `trusted` (both), `signer` (fingerprint, and the key's name when known), `message`, and `reason` when not valid | read |
 | `list_targets` | `targets` | the six hosts | read |
-| `prepare_publish` (build, targets, includeModel) | `prepare BUILD --target T [--target T] [--include-model]` | a folder per target with the commands to run; preparing again deletes the previous folder (destructive) | data |
+| `prepare_publish` (build, targets, includeModel) | `prepare BUILD --target T [--target T] [--include-model]` | a folder per target with the commands to run; preparing again replaces the previous folder (destructive; `moved` lists files of the person's that went to the trash with it) | data |
 | `get_prepared` (build) | `prepared BUILD` | what is already prepared, with the last `verify_prepared` verdict | read |
-| `verify_prepared` (build, target) | `verify-prepared BUILD TARGET` | check a prepared folder against publish.json and a fresh prepare in a scratch folder; answers `ok`, the files checked and the problems; changes nothing in the folder and keeps the verdict for `get_prepared`; the command exits 1 when it does not match | data |
+| `verify_prepared` (build, target) | `verify-prepared BUILD TARGET` | check a prepared folder against publish.json and a fresh prepare in a scratch folder; answers `ok`, the files checked, the problems and `extra` (files the person added, which do not fail it); changes nothing in the folder and keeps the verdict for `get_prepared`; the command exits 1 when it does not match | data |
 | `check_live_site` (id, address, build, target) | `live-check SITE --address DOMAIN [--build ID] [--target T]` | only after the person deployed the site themselves and asked: read their public site over the internet (the network; nothing is uploaded) at the bare name and `www`, and answer findings with `code` (`live.dns`, `live.tls`, `live.cert-expiry`, `live.www`, `live.http`, `live.redirect`, `live.404`, `live.build`), `severity`, `message`, `fix`, `guide` (the part of docs/HOSTING.md) and `guideTopic`, and `ok`; the result is kept in the data folder for the window; the command prints one line per finding and exits 1 on a warning or error | data |
 | `list_templates` | `templates` | the kept list of templates a site can start from (FormWeb whole sites from the public formai-templates index); fetches nothing, `fetched: false` until the person got the list (window, or `templates --fetch`) | read |
 | `start_from_template` (template, folder, name) | `start TEMPLATE --to FOLDER [--name N]` | download that one file (the network), keep it only when size and SHA-256 match the index, open it with the FormWeb core and write a new `.fweb` project into a folder the person named; never replaces a file. Editing is in FormWeb; to publish it, `import_site` the returned project | path |

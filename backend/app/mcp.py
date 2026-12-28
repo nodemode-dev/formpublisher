@@ -108,15 +108,15 @@ def build(client: Client | None = None) -> MCPServer:
 
     @server.tool(
         name="import_formweb_current",
-        description="Download the site currently open in FormWeb (its read-only export), or with project one of FormWeb's saved projects (its saved .fweb file, compiled here), and import it into FormPublisher's data folder as a new revision of that project's site. Needs FormWeb running on its loopback address; only reads from it. Returns the site record.",
+        description="Download the site currently open in FormWeb (its read-only export) and import it into FormPublisher's data folder as a new revision of that project's site. A saved project that is not the open one is refused, because its page passwords cannot be checked: open it in FormWeb first. Needs FormWeb running on its loopback address; only reads from it. Returns the site record.",
         annotations=ToolAnnotations(title="Import the current FormWeb site", readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=False),
     )
-    async def import_formweb_current(project: Annotated[str | None, Field(description="A saved project id from list_formweb_projects; leave it out for the site open in FormWeb.")] = None) -> dict:
+    async def import_formweb_current(project: Annotated[str | None, Field(description="The id of the project open in FormWeb, from list_formweb_projects; leave it out for the site open in FormWeb.")] = None) -> dict:
         return await run(link.import_formweb, project)
 
     @server.tool(
         name="list_formweb_projects",
-        description="List the running FormWeb's saved projects through its read-only GET /api/projects: id, name, saved time, and which one is open (always first; an open site that was never saved has saved false). Read only.",
+        description="List the running FormWeb's saved projects through its read-only GET /api/projects: id, name, saved time, and which one is open (first when there is one; an open site that was never saved has saved false). Only the open one can be imported. Read only.",
         annotations=ToolAnnotations(title="FormWeb projects", readOnlyHint=True, idempotentHint=True, openWorldHint=False),
     )
     async def list_formweb_projects() -> dict:
@@ -278,7 +278,7 @@ def build(client: Client | None = None) -> MCPServer:
 
     @server.tool(
         name="prepare_publish",
-        description="Prepare a folder per target for a build inside FormPublisher's data folder and return, for each, the folder path, files, the exact commands to run, notes and warnings. Nothing is uploaded; running the commands is up to the person. Preparing again deletes the target's folder and makes it afresh, so anything added to it since (such as a host tool's link files) is gone. FormWeb's model files (site.formweb.json, asset-access.json) are left out of the site folders unless includeModel is true; each result's leftOut lists what was left out.",
+        description="Prepare a folder per target for a build inside FormPublisher's data folder and return, for each, the folder path, files, the exact commands to run, notes and warnings. Nothing is uploaded; running the commands is up to the person. Preparing again makes the target's folder afresh; when the old one holds anything added or changed since (such as a .git folder or a host tool's link files), it is moved to the trash instead of deleted and the result's moved lists those files. FormWeb's model files (site.formweb.json, asset-access.json) are left out of the site folders unless includeModel is true; each result's leftOut lists what was left out.",
         annotations=ToolAnnotations(title="Prepare for publishing", readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=False),
     )
     async def prepare_publish(
@@ -298,7 +298,7 @@ def build(client: Client | None = None) -> MCPServer:
 
     @server.tool(
         name="verify_prepared",
-        description="Check that a prepared folder still matches its build: every site file against publish.json's SHA-256 and the whole folder against a fresh prepare made in a scratch folder (for nginx also nginx -t when nginx is installed). Returns ok, the files checked and the problems (path, what is wrong, and whether publish.json or the fresh prepare found it). It changes nothing in the prepared folder; the verdict is kept in the data folder so get_prepared and the window show when it was last verified.",
+        description="Check that a prepared folder still matches its build: every site file against publish.json's SHA-256 and the whole folder against a fresh prepare made in a scratch folder (for nginx also nginx -t when nginx is installed). Returns ok, the files checked, the problems (path, what is wrong, and whether publish.json or the fresh prepare found it) and extra, the files the person added, which do not fail it. It changes nothing in the prepared folder; the verdict is kept in the data folder so get_prepared and the window show when it was last verified.",
         annotations=ToolAnnotations(title="Verify a prepared folder", readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False),
     )
     async def verify_prepared(

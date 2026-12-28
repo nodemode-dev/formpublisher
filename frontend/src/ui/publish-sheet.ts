@@ -20,10 +20,10 @@ type Tone = '' | 'ok' | 'error';
 const BUILD_LABEL = 'Build';
 const NO_BUILDS: DropdownOption = { value: '', label: 'No builds yet' };
 
-interface Verdict { text: string; tone: Tone; problems: string[]; nginx?: { text: string; tone: Tone }; at?: string }
+interface Verdict { text: string; tone: Tone; problems: string[]; extra?: string[]; nginx?: { text: string; tone: Tone }; at?: string }
 
-function verdictOf(ok: boolean, problems: string[], nginx: NginxCheck | null, at: string): Verdict {
-  return ok ? { text: 'Verified. Every file matches.', tone: 'ok', problems: [], nginx: nginxLine(nginx), at } : { text: 'Verification failed.', tone: 'error', problems, nginx: nginxLine(nginx), at };
+function verdictOf(ok: boolean, problems: string[], extra: string[], nginx: NginxCheck | null, at: string): Verdict {
+  return ok ? { text: 'Verified. Every file matches.', tone: 'ok', problems: [], extra, nginx: nginxLine(nginx), at } : { text: 'Verification failed.', tone: 'error', problems, extra, nginx: nginxLine(nginx), at };
 }
 
 function nginxLine(n: NginxCheck | null): { text: string; tone: Tone } | undefined {
@@ -226,7 +226,7 @@ class PublishSheet extends Dialog {
       for (const id of Array.from(m.verdicts.keys())) if (!m.results.has(id)) m.verdicts.delete(id);
       if (!this.busy) {
         for (const r of rows) {
-          if (r.verified) m.verdicts.set(r.target, verdictOf(r.verified.ok, r.verified.problems, r.verified.nginx, r.verified.at));
+          if (r.verified) m.verdicts.set(r.target, verdictOf(r.verified.ok, r.verified.problems, r.verified.extra, r.verified.nginx, r.verified.at));
           else m.verdicts.delete(r.target);
         }
       }
@@ -356,11 +356,12 @@ class PublishSheet extends Dialog {
     setHidden(field(node, 'nginx'), r.target !== 'nginx');
     say(field(node, 'nginx'), v?.nginx?.text ?? '', v?.nginx?.tone ?? '');
     const probs = field(node, 'probs');
-    setHidden(probs, !v || v.problems.length === 0);
-    patchList(probs, (v?.problems ?? []).map((text, i) => ({ text, i })), {
-      key: (it) => `${it.i}:${it.text}`,
+    const found = [...(v?.problems ?? []).map((text) => ({ text, bad: true })), ...(v?.extra ?? []).map((text) => ({ text, bad: false }))];
+    setHidden(probs, found.length === 0);
+    patchList(probs, found.map((row, i) => ({ ...row, i })), {
+      key: (it) => `${it.i}:${it.bad}:${it.text}`,
       create: (it) => {
-        const li = el('<li class="fp-pub-line is-bad"></li>');
+        const li = el(it.bad ? '<li class="fp-pub-line is-bad"></li>' : '<li class="fp-pub-line"></li>');
         li.textContent = it.text;
         return li;
       },
@@ -446,6 +447,7 @@ class PublishSheet extends Dialog {
         if (build === this.buildId) this.paintResults();
         const names = rows.map((r) => this.nameOf(r.target)).join(', ');
         say(this.f.prep, `Prepared ${names}`, 'ok');
+        for (const r of rows) if (r.moved) emit('fp:notice', { kind: 'ok', text: `Moved the ${this.nameOf(r.target)} folder to the trash` });
       } catch (e) {
         say(this.f.prep, message(e), 'error');
         refuseStep(e, build, () => { void this.runPrepare(); });
@@ -462,7 +464,7 @@ class PublishSheet extends Dialog {
       this.paintResults();
       try {
         const r = await publishApi.verify(build, target);
-        memo.verdicts.set(target, verdictOf(r.ok, r.problems, r.nginx, r.at));
+        memo.verdicts.set(target, verdictOf(r.ok, r.problems, r.extra, r.nginx, r.at));
       } catch (e) {
         memo.verdicts.set(target, { text: message(e), tone: 'error', problems: [] });
       }

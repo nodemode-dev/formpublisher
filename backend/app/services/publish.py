@@ -47,6 +47,19 @@ def _walk(folder: Path) -> list[dict]:
     return rows
 
 
+def _own_files(folder: Path, written: list) -> list[str]:
+    """What the folder holds that FormPublisher did not write there."""
+    known = {(row.get("path"), row.get("sha256")) for row in written if isinstance(row, dict)}
+    own: set[str] = set()
+    for row in _walk(folder):
+        parts = row["path"].split("/")
+        if ".git" in parts:
+            own.add("/".join(parts[: parts.index(".git") + 1]))
+        elif parts[-1] != ".DS_Store" and (row["path"], row["sha256"]) not in known:
+            own.add(row["path"])
+    return sorted(own)
+
+
 def _unpack(archive: Path, dest: Path) -> list[str]:
     names = []
     root = dest.resolve()
@@ -79,7 +92,7 @@ def _load(build_id: str, work: Path, include_model: bool = False) -> PreparedInp
     root = work / "unpacked"
     root.mkdir()
     names = _unpack(archive, root)
-    left_out = [] if include_model else [n for n in names if n in MODEL_FILES]
+    left_out = [n for n in names if intake.hidden_part(n) or (not include_model and n in MODEL_FILES)]
     names = [n for n in names if n not in left_out]
     build = {k: v for k, v in record.items() if k not in ("publish", "signature")}
     return PreparedInput(build=build, publish=publish, publish_bytes=raw, zip_path=archive, root=root, names=names, slug=record["site"], excluded=left_out)
@@ -93,10 +106,14 @@ def _build_folder(module, inp: PreparedInput, out: Path) -> PreparedResult:
     if module.ID != "static-zip":
         result.warnings.extend(inp.header_warnings)
     netlify_forms(inp, result, module.ID, getattr(module, "NAME", module.ID))
-    if inp.excluded and module.ID != "static-zip":
-        result.notes.append(f"Left out FormWeb's model files ({', '.join(inp.excluded)}). Prepare again with includeModel to keep them in site/.")
+    model = [n for n in inp.excluded if n in MODEL_FILES]
+    if model and module.ID != "static-zip":
+        result.notes.append(f"Left out FormWeb's model files ({', '.join(model)}). Prepare again with includeModel to keep them in site/.")
     elif module.ID == "static-zip" and any(n in MODEL_FILES for n in inp.names + inp.excluded):
         result.notes.append("site.zip is unchanged, so it still holds FormWeb's model files. The includeModel option only affects the site/ folders of the other hosts.")
+    hidden = sorted({part for part in map(intake.hidden_part, inp.excluded) if part})
+    if hidden and module.ID == "static-zip":
+        result.warnings.append(f"site.zip was built by an earlier version and still holds hidden files: {', '.join(hidden)}. Build the site again before you publish it.")
     return result
 
 
@@ -125,7 +142,7 @@ def _stored_verify(site: str, build_id: str, target_id: str):
         return None
     problems = raw.get("problems") if isinstance(raw.get("problems"), list) else []
     nginx_report = raw.get("nginx") if isinstance(raw.get("nginx"), dict) else None
-    return {"verifiedAt": raw["verifiedAt"], "ok": raw["ok"], "checked": raw.get("checked") if isinstance(raw.get("checked"), int) else 0, "problems": problems, "nginx": nginx_report}
+    return {"verifiedAt": raw["verifiedAt"], "ok": raw["ok"], "checked": raw.get("checked") if isinstance(raw.get("checked"), int) else 0, "problems": problems, "extra": raw.get("extra") if isinstance(raw.get("extra"), list) else [], "nginx": nginx_report}
 
 
 def prepare(build_id: str, target_ids: list[str] | None, include_model: bool = False) -> dict:
@@ -149,8 +166,16 @@ def prepare(build_id: str, target_ids: list[str] | None, include_model: bool = F
                 files = _walk(staged)
                 folder = _site_dir(site, build_id) / module.ID
                 folder.parent.mkdir(parents=True, exist_ok=True)
+                moved: list[str] = []
                 if folder.exists():
-                    shutil.rmtree(folder)
+                    old = _read_meta(_meta_file(site, build_id, module.ID))
+                    old = old if isinstance(old, dict) else None
+                    before = old.get("files") if old and isinstance(old.get("files"), list) else []
+                    moved = _own_files(folder, before + files)
+                    if moved:
+                        trash.move(folder, "prepared", f"{module.ID} for build {build_id}", trash.rel(folder), old)
+                    else:
+                        shutil.rmtree(folder)
                 os.replace(staged, folder)
                 _verify_file(site, build_id, module.ID).unlink(missing_ok=True)
                 annotate = getattr(module, "annotate", None)
@@ -170,6 +195,8 @@ def prepare(build_id: str, target_ids: list[str] | None, include_model: bool = F
                 }
                 package._write_text(_meta_file(site, build_id, module.ID), package.dumps(meta))
                 results[module.ID] = {k: meta[k] for k in META_KEYS}
+                if moved:
+                    results[module.ID]["moved"] = moved
         finally:
             shutil.rmtree(work, ignore_errors=True)
     for target_id, row in results.items():
@@ -265,11 +292,13 @@ def verify(build_id: str, target_id: str) -> dict:
             from app.targets import nginx as nginx_target
 
             problems.append({"path": "formpublisher.conf", "problem": f"nginx -t: {nginx_target.message_of(nginx_report)}", "source": "nginx -t"})
+    extra: list[str] = []
     for path in sorted(set(fresh) | set(current)):
         if path not in current:
             problems.append({"path": path, "problem": "missing", "source": "prepare"})
         elif path not in fresh:
-            problems.append({"path": path, "problem": "extra file", "source": "prepare"})
+            if ".git" not in path.split("/"):
+                extra.append(path)
         elif fresh[path]["sha256"] != current[path]["sha256"]:
             problems.append({"path": path, "problem": "differs from a fresh prepare", "source": "prepare"})
     seen = set()
@@ -280,13 +309,13 @@ def verify(build_id: str, target_id: str) -> dict:
             seen.add(key)
             unique.append(p)
     left_out = [] if target_id == "static-zip" else list(inp.excluded)
-    answer = {"build": build_id, "target": target_id, "folder": str(folder), "ok": not unique, "checked": len(current), "problems": unique, "includeModel": include_model, "leftOut": left_out}
+    answer = {"build": build_id, "target": target_id, "folder": str(folder), "ok": not unique, "checked": len(current), "problems": unique, "extra": extra, "includeModel": include_model, "leftOut": left_out}
     if nginx_report is not None:
         answer["nginx"] = nginx_report
     answer["verifiedAt"] = intake.now_iso()
     with _lock:
         if folder.is_dir():
-            package._write_text(_verify_file(site, build_id, target_id), package.dumps({"target": target_id, "verifiedAt": answer["verifiedAt"], "ok": answer["ok"], "checked": answer["checked"], "problems": unique, "nginx": nginx_report}))
+            package._write_text(_verify_file(site, build_id, target_id), package.dumps({"target": target_id, "verifiedAt": answer["verifiedAt"], "ok": answer["ok"], "checked": answer["checked"], "problems": unique, "extra": extra, "nginx": nginx_report}))
     return answer
 
 

@@ -426,7 +426,10 @@ export async function startApp(): Promise<App> {
       await refreshSites();
       if (site) {
         await openSite(site.id);
-        notice('ok', site.revisions > 1 ? `Added a revision to ${site.name}` : `Imported ${site.name}`);
+        const hidden = site.hidden ?? [];
+        const left = hidden.length ? ` · Left out: ${hidden.slice(0, 5).join(', ')}${hidden.length > 5 ? `, +${hidden.length - 5}` : ''}` : '';
+        notice('ok', (site.revisions > 1 ? `Added a revision to ${site.name}` : `Imported ${site.name}`) + left);
+        for (const warning of site.warnings ?? []) notice('error', warning);
       } else {
         showResult('ok', fallback);
         notice('ok', fallback);

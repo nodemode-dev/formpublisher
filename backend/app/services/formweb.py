@@ -1,8 +1,8 @@
+import json
 import os
 import tempfile
 import time
 from pathlib import Path
-from urllib.parse import quote
 
 import httpx2
 
@@ -11,6 +11,7 @@ from app.services.codes import default_code
 
 PROBE_TIMEOUT = 2.0
 READ_TIMEOUT = 120.0
+REFUSAL_BYTES = 8192
 
 
 class FormwebError(Exception):
@@ -47,6 +48,22 @@ def status() -> dict:
         return {"reachable": False, "url": url, "error": f"{type(exc).__name__}: {exc}" or "unreachable"}
 
 
+def _refused(res: httpx2.Response, what: str) -> FormwebError:
+    body = b""
+    try:
+        for chunk in res.iter_bytes(1024):
+            body += chunk
+            if len(body) > REFUSAL_BYTES:
+                break
+        detail = json.loads(body).get("detail") if len(body) <= REFUSAL_BYTES else None
+    except (httpx2.HTTPError, ValueError, AttributeError, RecursionError):
+        detail = None
+    status = res.status_code if 400 <= res.status_code < 500 else 502
+    if isinstance(detail, str) and detail.strip():
+        return FormwebError(f"FormWeb: {detail.strip()}", status, "formweb-refused")
+    return FormwebError(f"FormWeb answered {res.status_code} for its {what}", 502, "formweb-refused")
+
+
 def publications() -> dict:
     url = base_url()
     try:
@@ -55,7 +72,7 @@ def publications() -> dict:
     except httpx2.HTTPError as exc:
         raise FormwebError(f"FormWeb is not reachable at {url} ({type(exc).__name__})", 502, "formweb-unreachable") from exc
     if res.status_code != 200:
-        raise FormwebError(f"FormWeb answered {res.status_code} for its publications", 502, "formweb-refused")
+        raise _refused(res, "publications")
     try:
         data = res.json()
     except ValueError as exc:
@@ -75,10 +92,8 @@ def _download(route: str, suffix: str, what: str) -> tuple[Path, str]:
     try:
         with os.fdopen(handle, "wb") as out, _client(READ_TIMEOUT) as client:
             with client.stream("GET", f"{url}{route}") as res:
-                if res.status_code == 404 and what == "project":
-                    raise FormwebError("FormWeb has no saved project with that id", 404, "project-missing")
                 if res.status_code != 200:
-                    raise FormwebError(f"FormWeb answered {res.status_code} for its {what}", 502, "formweb-refused")
+                    raise _refused(res, what)
                 for chunk in res.iter_bytes(1024 * 1024):
                     total += len(chunk)
                     if total > intake.MAX_ZIP_BYTES:
@@ -93,15 +108,22 @@ def _download(route: str, suffix: str, what: str) -> tuple[Path, str]:
     return target, url
 
 
-def project_id() -> str | None:
+def _open_project() -> tuple[bool, str | None]:
+    """Whether FormWeb answered, and the id of the project it has open."""
     try:
         with _client(PROBE_TIMEOUT) as client:
             res = client.get(f"{base_url()}/api/access")
         data = res.json() if res.status_code == 200 else None
     except (httpx2.HTTPError, ValueError):
-        return None
-    value = data.get("projectId") if isinstance(data, dict) else None
-    return value.strip()[:200] if isinstance(value, str) and value.strip() else None
+        return False, None
+    if not isinstance(data, dict):
+        return False, None
+    value = data.get("projectId")
+    return True, value.strip()[:200] if isinstance(value, str) and value.strip() else None
+
+
+def project_id() -> str | None:
+    return _open_project()[1]
 
 
 def import_current(name: str | None = None) -> dict:
@@ -128,7 +150,7 @@ def projects() -> dict:
     except httpx2.HTTPError as exc:
         raise FormwebError(f"FormWeb is not reachable at {url} ({type(exc).__name__})", 502, "formweb-unreachable") from exc
     if res.status_code not in (200, 404):
-        raise FormwebError(f"FormWeb answered {res.status_code} for its projects", 502, "formweb-refused")
+        raise _refused(res, "projects")
     try:
         data = res.json() if res.status_code == 200 else {}
     except ValueError as exc:
@@ -142,7 +164,9 @@ def projects() -> dict:
         name = row.get("name")
         updated = row.get("updatedAt")
         saved.append({"id": pid, "name": name.strip()[:160] if isinstance(name, str) and name.strip() else None, "updatedAt": updated if isinstance(updated, str) else None, "saved": True, "open": False})
-    current = project_id()
+    answered, current = _open_project()
+    if answered and current is None:
+        return {"url": url, "open": None, "projects": saved}
     found = next((row for row in saved if row["id"] == current), None) if current else None
     first = {**found, "open": True} if found else {"id": current, "name": None, "updatedAt": None, "saved": False, "open": True}
     return {"url": url, "open": current, "projects": [first] + [row for row in saved if row is not found]}
@@ -151,11 +175,5 @@ def projects() -> dict:
 def import_project(project: str | None, name: str | None = None) -> dict:
     if project is None or project == project_id():
         return import_current(name)
-    pid = _clean_id(project)
-    if pid is None:
-        raise FormwebError("FormWeb has no saved project with that id", 404, "project-missing")
-    envelope, _url = _download(f"/api/projects/{quote(pid, safe='')}/file", ".fweb", "project")
-    try:
-        return intake.import_fweb_file(envelope, {"kind": "formweb", "url": f"receive:{pid}"}, f"formweb:receive:{pid}", name, "formweb-project")
-    finally:
-        envelope.unlink(missing_ok=True)
+    # Never compile a saved project's file here: it carries no page passwords, and FormWeb only checks them for the open one.
+    raise FormwebError("FormPublisher cannot check a saved FormWeb project for page passwords, so it was not imported. Open that project in FormWeb first, then import it again.", 409, "formweb-gated")

@@ -63,10 +63,10 @@ def collect(root: Path) -> list[tuple[str, Path]]:
     found: list[tuple[str, Path]] = []
     for current, dirs, names in os.walk(base, followlinks=False):
         here = Path(current)
-        dirs[:] = [d for d in dirs if not _own_record(d) and not (here / d).is_symlink()]
+        dirs[:] = [d for d in dirs if not _own_record(d) and not intake.hidden_part(d) and not (here / d).is_symlink()]
         for n in names:
             path = here / n
-            if _own_record(n) or path.is_symlink() or not path.is_file():
+            if _own_record(n) or intake.hidden_part(n) or path.is_symlink() or not path.is_file():
                 continue
             found.append((path.relative_to(base).as_posix(), path))
     found.sort(key=lambda row: row[0].encode("utf-8"))
@@ -116,7 +116,7 @@ def _check_summary(site_id: str, revision: str) -> dict | None:
     tiers = []
     for tier in ("static", "deep"):
         block = data.get(tier) if isinstance(data, dict) else None
-        if not isinstance(block, dict) or not isinstance(block.get("problems"), list):
+        if not isinstance(block, dict) or not isinstance(block.get("problems"), list) or block.get("available") is False:
             continue
         tiers.append(tier)
         for problem in block["problems"]:

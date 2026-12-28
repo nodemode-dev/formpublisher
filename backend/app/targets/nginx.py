@@ -118,6 +118,20 @@ def _cut_rx(text: str) -> str:
     return re.sub(r"([.+?^$(){}|\\\[\]])", r"\\\1", text)
 
 
+def _splat_lines(prefix: str, answer: str, scoped: list[tuple[str, dict]], global_headers: dict) -> list[str]:
+    """Regex locations for one splat rule: a page that exists is served, with its own path's headers, and only the rest is redirected."""
+    narrower = sorted((row for row in scoped if row[0].startswith(prefix) and row[0] != prefix), key=lambda row: -len(row[0]))
+    around = max((row for row in scoped if prefix.startswith(row[0])), key=lambda row: len(row[0]), default=(prefix, {}))
+    lines = []
+    for path, values in [*narrower, (prefix, around[1])]:
+        headers = _header_lines({**global_headers, **values}, "            ") if values else []
+        lines.append(f"    location ~ ^{_cut_rx(prefix)}({_cut_rx(path[len(prefix):])}.*)$ {{")
+        for name, serve in (("$request_filename", "break"), ("$request_filename/index.html", "break"), ("$request_filename.html", "rewrite ^ $uri.html break")):
+            lines += [f"        if (-f {name}) {{", *headers, f"            {serve};", "        }"]
+        lines += [f"        return {answer};", "    }"]
+    return lines
+
+
 CHECK_SECONDS = 20
 CHECK_OUTPUT_LIMIT = 2048
 
@@ -309,7 +323,7 @@ def prepare(inp: PreparedInput, out: Path) -> PreparedResult:
         if is_splat(row):
             prefix = src[:-1]
             target = dst.replace(":splat", "$1")
-            lines.append(f"    location ~ ^{_cut_rx(prefix)}(.*)$ {{ return {row['status']} {target}{keep}; }}")
+            lines += _splat_lines(prefix, f"{row['status']} {target}{keep}", scoped, global_headers)
         else:
             plain = src.rstrip("/") or "/"
             lines.append(f"    location = {plain} {{ return {row['status']} {dst}{keep}; }}")

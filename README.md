@@ -19,12 +19,12 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.15.1" src="https://img.shields.io/badge/version-0.15.1-4f6bff?style=flat-square">
+  <img alt="version 0.15.2" src="https://img.shields.io/badge/version-0.15.2-4f6bff?style=flat-square">
   <img alt="Python FastAPI engine" src="https://img.shields.io/badge/Python-FastAPI%20engine-3776ab?style=flat-square&logo=python&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-interface-3178c6?style=flat-square">
   <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-24C8DB?style=flat-square">
   <img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-3a3a3a?style=flat-square">
-  <img alt="Status: Live - v0.15.1" src="https://img.shields.io/badge/status-Live%20--%20v0.15.1-2ea043?style=flat-square">
+  <img alt="Status: Live - v0.15.2" src="https://img.shields.io/badge/status-Live%20--%20v0.15.2-2ea043?style=flat-square">
 </p>
 
 <p align="center">
@@ -45,7 +45,7 @@
 
 <table>
   <tr>
-    <td width="25%" valign="top"><h3>Reads FormWeb</h3>Opens a <code>site-export.zip</code>, a publication folder, or the site currently open in a running FormWeb or one of its saved projects, and never changes it.</td>
+    <td width="25%" valign="top"><h3>Reads FormWeb</h3>Opens a <code>site-export.zip</code>, a publication folder, or the site currently open in a running FormWeb, and never changes it.</td>
     <td width="25%" valign="top"><h3>Every route</h3>Lists the site's routes from its <code>routes.json</code>: path, page, locale, item and stylesheet.</td>
     <td width="25%" valign="top"><h3>FormDeck's window</h3>Home, tabs, a routes strip, an inspector and a status bar, in the Form family's look, with 26 interface languages.</td>
     <td width="25%" valign="top"><h3>Agent-ready</h3>The window, a command line and an MCP server share one engine, so Claude Code, Codex, Cursor, Antigravity and Grok import and list sites the way a person does. The window's agent dock runs all five with those tools connected.</td>
@@ -80,7 +80,7 @@
   <tr>
     <td width="50%" valign="top">
       <h3>The site open in FormWeb</h3>
-      With FormWeb running on the same computer, import the site it has open through FormWeb's read-only <code>/api/export</code>, or pick one of its saved projects from a short list (<code>/api/projects</code>). FormPublisher only reads; it never replaces or edits what FormWeb has open.
+      With FormWeb running on the same computer, import the site it has open through FormWeb's read-only <code>/api/export</code>. To import another saved project, open it in FormWeb first. FormPublisher only reads; it never replaces or edits what FormWeb has open.
     </td>
     <td width="50%" valign="top">
       <h3>Routes at a glance</h3>
@@ -244,7 +244,7 @@ Taken from the running app on the demo site, at 1600 by 1000, in the dark and th
   <tr>
     <td width="33%" valign="top"><h4>In the window</h4>Home · Start and Recent · Builds · Trash · Demos · menubar · site tabs · routes strip · inspector · bottom panel · agent dock · status bar · Preferences · Keyboard Shortcuts</td>
     <td width="33%" valign="top"><h4>Command line and MCP tools</h4>status · sites · import · routes · preview · check · build · inspect · compare · reproduce · sign · verify · keys · fpub · targets · prepare · prepared · verify-prepared · live-check · trash · receive-status · templates · start</td>
-    <td width="33%" valign="top"><h4>Ways in</h4>site-export.zip · .fweb project · .fpub package · publication folder · the running FormWeb's current site or a saved project · sent from FormWeb (endpoint or inbox) · the demo</td>
+    <td width="33%" valign="top"><h4>Ways in</h4>site-export.zip · .fweb project · .fpub package · publication folder · the site open in a running FormWeb · sent from FormWeb (endpoint or inbox) · the demo</td>
   </tr>
   <tr>
     <td width="33%" valign="top"><h4>Templates</h4>The Templates sheet starts a site from eight FormWeb starters · site types (business, portfolio, blog, event, shop) with a filter · read from formai-templates at a fixed release · every file and preview checked against its SHA-256 · a .fweb project in a folder you choose</td>
@@ -261,7 +261,7 @@ The window, the command line and the MCP server call one engine, so an agent and
 ./formpublisher run status                     # the engine, the data folder, whether FormWeb is reachable
 ./formpublisher run sites                      # the sites already imported
 ./formpublisher run import site-export.zip     # import a FormWeb export (or a publication folder)
-./formpublisher run import-formweb             # import the site open in a running FormWeb, read-only (--project ID for a saved one; formweb-projects lists them)
+./formpublisher run import-formweb             # import the site open in a running FormWeb, read-only (open another project in FormWeb first; formweb-projects lists them)
 ./formpublisher run routes SITE-ID             # the routes of one site
 ./formpublisher run revisions SITE-ID          # its revisions; diff SITE-ID shows what changed between two
 ./formpublisher run check SITE-ID              # the static checks (--deep for the browser run, --last for the stored result)
@@ -276,7 +276,7 @@ The window, the command line and the MCP server call one engine, so an agent and
 | --- | --- |
 | `status`, `sites`, `routes ID` | the engine, the imported sites, one site's routes |
 | `revisions ID`, `diff ID [--from R] [--to R]` | a site's revisions, and the files and routes that changed between two |
-| `import PATH`, `import-formweb [--project ID]` | import an export, a `.fweb` project, a `.fpub` package, a folder, the site open in FormWeb or one of its saved projects |
+| `import PATH`, `import-formweb [--project ID]` | import an export, a `.fweb` project, a `.fpub` package, a folder, or the site open in FormWeb (any other saved project is refused: open it in FormWeb first) |
 | `formweb-projects` | list the running FormWeb's saved projects, the open one first |
 | `preview ID [--revision R]` | show a revision on the running engine's local preview host and print the addresses to open |
 | `check ID`, `build ID`, `builds` | run the checks, build the package, list builds |
@@ -297,7 +297,7 @@ Every command takes `--json`. The MCP server's tools work over the same routes; 
 | --- | --- | --- |
 | `formpublisher_status`, `list_sites`, `site_routes` | read | read the engine, the sites and the routes |
 | `list_revisions`, `diff_revisions` | read | read a site's revisions and what changed between two |
-| `import_site`, `import_formweb_current` | data | import an export, a `.fweb`, a `.fpub` or a folder, or the site open in FormWeb (or, with `project`, one of its saved projects) |
+| `import_site`, `import_formweb_current` | data | import an export, a `.fweb`, a `.fpub` or a folder, or the site open in FormWeb (a `project` that is not the open one is refused: open it in FormWeb first) |
 | `list_formweb_projects`, `receive_status` | read | read the running FormWeb's saved projects, the open one first; read FormWeb's Send to FormPublisher inbox and its last receipts |
 | `preview_site` | data | show a revision on the local preview host and return its addresses; it opens nothing |
 | `run_checks` | data | run the checks and store the result |
@@ -309,7 +309,7 @@ Every command takes `--json`. The MCP server's tools work over the same routes; 
 | `sign_build` | data | sign with a named key; marked destructive, as it replaces a build's earlier signature; no tool exports or imports a key |
 | `verify_build` | read | verify a signature (the answer says whether the signer is one of the person's own keys: `known`) |
 | `list_targets`, `get_prepared` | read | list the six hosts, read what is prepared |
-| `prepare_publish` | data | prepare folders with their commands (`includeModel` keeps FormWeb's model files); marked destructive, as it deletes the target's previous folder first |
+| `prepare_publish` | data | prepare folders with their commands (`includeModel` keeps FormWeb's model files); marked destructive, as it replaces the target's previous folder (one with files of yours in it goes to the trash) |
 | `verify_prepared` | data | check that a prepared folder still matches its build, keeping the verdict beside the folder |
 | `check_live_site` | data | read the person's public site over the internet at the address they gave (the network; it uploads nothing) and keep the findings in the data folder |
 | `list_trash` | read | read the trash |

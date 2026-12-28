@@ -183,8 +183,8 @@ def test_verify_names_a_site_file_that_was_deleted(api, prepared):
 
 def test_verify_names_a_file_added_to_the_folder(api, prepared):
     (out(prepared, "cloudflare-pages") / "site/extra.txt").write_text("x")
-    problems = api.post(f"/api/publish/{prepared['build']}/cloudflare-pages/verify").json()["problems"]
-    assert {"path": "site/extra.txt", "problem": "extra file", "source": "prepare"} in problems
+    answer = api.post(f"/api/publish/{prepared['build']}/cloudflare-pages/verify").json()
+    assert answer["ok"] is True and answer["extra"] == ["site/extra.txt"]
 
 
 def test_verify_names_a_host_file_that_no_longer_matches_a_fresh_prepare(api, prepared):

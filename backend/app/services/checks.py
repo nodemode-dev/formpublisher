@@ -46,6 +46,20 @@ ANALYTICS_SRC = (
 GOOGLE_INLINE = re.compile(r"googletagmanager\.com/(?:gtag/js|gtm\.js)")
 VERCEL_STUB = re.compile(r"\bwindow\.va\s*=")
 VOID ={"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+CELL_SCOPE = ({"td", "th"}, {"tr", "table"})
+IMPLIED_END = {
+    "li": ({"li"}, {"ul", "ol", "menu"}),
+    "dt": ({"dt", "dd"}, {"dl"}),
+    "dd": ({"dt", "dd"}, {"dl"}),
+    "option": ({"option"}, {"select", "optgroup", "datalist"}),
+    "tr": ({"tr"}, {"table", "thead", "tbody"}),
+    "td": CELL_SCOPE,
+    "th": CELL_SCOPE,
+    "thead": ({"thead", "tbody"}, {"table"}),
+    "tbody": ({"thead", "tbody"}, {"table"}),
+}
+ENDS_P = {"address", "article", "aside", "blockquote", "div", "dl", "fieldset", "figure", "footer", "form", "h1", "h2", "h3", "h4", "h5", "h6", "header", "hr", "main", "menu", "nav", "ol", "p", "pre", "section", "table", "ul"}
+P_SCOPE = {"button", "svg", "table", "td", "th"}
 OG_REQUIRED = ("og:title", "og:type", "og:image", "og:url")
 HREFLANG = re.compile(r"^(x-default|[a-z]{2}(-[a-z]{4})?(-[a-z]{2})?)$", re.I)
 UNLABELED_TYPES = {"hidden", "submit", "button", "reset"}
@@ -213,7 +227,7 @@ class Page(HTMLParser):
         self.jsonld_buf: list[str] | None = None
         self.jsonld_line = 0
         self.hidden = 0
-        self.hidden_tag: str | None = None
+        self.open: list[tuple[str, bool]] = []
         self.anchor: dict | None = None
         self.unnamed_links: list[tuple[int, str]] = []
         self.label_depth = 0
@@ -229,15 +243,27 @@ class Page(HTMLParser):
         if url and url.strip():
             self.assets.append({"tag": tag, "attr": attr, "url": url.strip(), "line": line})
 
+    def _pop_to(self, names: set[str], scope: set[str]) -> None:
+        for index in range(len(self.open) - 1, -1, -1):
+            name = self.open[index][0]
+            if name in names:
+                self.hidden -= sum(hidden for _, hidden in self.open[index:])
+                del self.open[index:]
+                return
+            if name in scope:
+                return
+
     def handle_starttag(self, tag, attrs):
         line = self.getpos()[0]
         a = {k: (v if v is not None else "") for k, v in attrs}
-        if self.hidden_tag:
-            if tag == self.hidden_tag:
-                self.hidden += 1
-        elif tag not in VOID and ("hidden" in a or a.get("aria-hidden", "").strip().lower() == "true"):
-            self.hidden_tag = tag
-            self.hidden = 1
+        if tag in ENDS_P:
+            self._pop_to({"p"}, P_SCOPE)
+        if tag in IMPLIED_END:
+            self._pop_to(*IMPLIED_END[tag])
+        if tag not in VOID:
+            hidden = "hidden" in a or a.get("aria-hidden", "").strip().lower() == "true"
+            self.open.append((tag, hidden))
+            self.hidden += hidden
         if "id" in a and a["id"]:
             self.ids.add(a["id"])
         if tag == "a" and a.get("name"):
@@ -335,10 +361,7 @@ class Page(HTMLParser):
                 self._asset(tag, "srcset", pieces[0], line)
 
     def handle_endtag(self, tag):
-        if self.hidden_tag and tag == self.hidden_tag:
-            self.hidden -= 1
-            if not self.hidden:
-                self.hidden_tag = None
+        self._pop_to({tag}, set())
         if tag == "svg" and self.svg:
             self.svg -= 1
         elif tag == "title" and self.title_buf is not None:
@@ -1234,7 +1257,8 @@ def report(site: str, revision: str) -> dict:
     for tier in ("static", "deep"):
         block = stored.get(tier)
         if isinstance(block, dict):
-            ran.append(tier)
+            if block.get("available", True) is not False:
+                ran.append(tier)
             problems.extend(p for p in block.get("problems", []) if isinstance(p, dict))
             if tier == "deep" and isinstance(block.get("thumbs"), dict):
                 for route, name in block["thumbs"].items():
