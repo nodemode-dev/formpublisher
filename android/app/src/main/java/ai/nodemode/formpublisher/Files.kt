@@ -4,6 +4,7 @@ import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import android.webkit.CookieManager
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -84,6 +85,7 @@ object Files {
         try {
             connection.connectTimeout = 10_000
             connection.readTimeout = 120_000
+            CookieManager.getInstance().getCookie(url)?.let { connection.setRequestProperty("Cookie", it) }
             if (connection.responseCode != 200) return null
             val kept = connection.inputStream.use { input -> FileOutputStream(target).use { copyCapped(input, it) } }
             if (!kept) {
