@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.15.3 · 2026-12-29
+
+A small release for Android. On macOS, Windows and Linux nothing changes.
+
+### Changed
+
+- On Android the engine answers only FormPublisher's own window, and FormWeb when it sends a site.
+
 ## 0.15.2 · 2026-12-25
 
 A reliability release: what comes into FormPublisher, what goes into a prepared folder, and what the app tells you about both.

@@ -49,3 +49,13 @@ The family's Android builds all fetch the same Chaquopy runtime zip at once, and
 kind: fix · the first formai-build run
 
 The notices step runs `setup/notices_android.py` with the staged venv's Python, and it imports `setup/notices_python.py`, which needs `packaging`; the venv had only maturin, so a clean runner stopped with "No module named 'packaging'". Step 2 now installs `packaging==26.4` beside `maturin==1.16.0`.
+
+## 9. The engine answers its own window only (backend/formpublisher_android.py `OwnWindowOnly`, MainActivity.kt `open`, Files.kt `fetch`) · _v0.15.3, logged 2026-12-29
+
+kind: change · Android only
+
+Every app on a device can reach 127.0.0.1. Whatever is under `/api/`, sockets too, needs the window key. The check wraps the whole app in the start file, so a route added later has it, and the desktop engine is untouched. `/api/receive/formweb` stays open: FormWeb sends a site there without a key, on the desktop too, and the route can only add a site.
+
+Previews, downloads and sockets cannot carry a header. The shell sets the key as a cookie (HttpOnly, SameSite=Strict) before it loads the page, and the check takes it for GET, HEAD and sockets only; a change still needs the header. `Files.fetch` sends the same cookie.
+
+Run: the engine started through `formpublisher_android.start` on Linux, asked with and without the key, and the built window in Chrome with the cookie. No APK was built and no device was tried.

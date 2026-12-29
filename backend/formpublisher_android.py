@@ -1,4 +1,5 @@
 import importlib
+import json
 import logging
 import os
 import socket
@@ -8,7 +9,39 @@ from pathlib import Path
 
 START_LIMIT = 90.0
 CORE = "libformweb_core.so"
+COOKIE = "formpublisher-window"
+OPEN = ("/api/receive/formweb",)
 _HELD: dict = {}
+
+
+class OwnWindowOnly:
+    """Every app on the device can reach 127.0.0.1, so what is under /api/ answers only the app's own window here:
+    the window key comes in its header, or for a read or a socket in the cookie the shell sets before the page loads."""
+
+    def __init__(self, app, window_key) -> None:
+        from starlette.requests import cookie_parser
+
+        self.app, self.window_key, self.cookies = app, window_key, cookie_parser
+
+    def admits(self, scope) -> bool:
+        path = "/" + str(scope.get("path", "")).lstrip("/")
+        if not path.startswith("/api/") or path in OPEN:
+            return True
+        headers = {k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope.get("headers", [])}
+        if self.window_key.valid(headers.get(self.window_key.HEADER)):
+            return True
+        return (scope["type"] == "websocket" or scope.get("method") in ("GET", "HEAD")) and self.window_key.valid(self.cookies(headers.get("cookie", "")).get(COOKIE))
+
+    async def __call__(self, scope, receive, send) -> None:
+        if scope["type"] == "lifespan" or self.admits(scope):
+            await self.app(scope, receive, send)
+            return
+        if scope["type"] == "websocket":
+            await send({"type": "websocket.close", "code": 4403})
+            return
+        body = json.dumps({"detail": self.window_key.REFUSED, "code": "forbidden"}).encode("utf-8")
+        await send({"type": "http.response.start", "status": 403, "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())]})
+        await send({"type": "http.response.body", "body": body})
 
 
 def _free_port() -> int:
@@ -55,7 +88,7 @@ def start(home: str, native: str = "", secret_key=None) -> str:
     from app.main import app
     from app.services import window_key
 
-    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, loop="asyncio", http="h11", ws="wsproto",
+    server = uvicorn.Server(uvicorn.Config(OwnWindowOnly(app, window_key), host="127.0.0.1", port=port, loop="asyncio", http="h11", ws="wsproto",
                                            lifespan="on", log_level="info", access_log=False, timeout_graceful_shutdown=2))
     failure: list[BaseException] = []
 
