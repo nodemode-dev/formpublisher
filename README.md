@@ -368,6 +368,21 @@ Two MCP servers are registered: `formpublisher` and `formmcp`, the Form family h
 - **Zero flash:** every container exists in its final layout before the first paint, and the window is revealed once it is ready.
 - **Inline icons, no libraries:** icons are inline `currentColor` SVG; colours, sizes and every `z-index` come from tokens.
 
+<!-- formbench:start -->
+## FormBench
+
+<p>
+  <a href="https://formai.tools/benchmarks/formpublisher/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://formai.tools/benchmarks/formpublisher/score-dark.svg">
+      <img src="https://formai.tools/benchmarks/formpublisher/score.svg" alt="FormPublisher's current FormBench scores: Parity and Beyond" width="720">
+    </picture>
+  </a>
+</p>
+
+How FormPublisher compares with what it replaces and with its open rivals, check by check: [formai.tools/benchmarks/formpublisher](https://formai.tools/benchmarks/formpublisher/). The picture always shows the newest scores.
+<!-- formbench:end -->
+
 ## Run it from source
 
 **Requires:** Node 22.12 or newer, Python 3.12, git. Rust 1.97.0 (pinned in `src-tauri/rust-toolchain.toml`) and the Tauri prerequisites only for the desktop window, which runs on macOS 13 or newer on Apple silicon, macOS 14 or newer on Intel, Windows and Linux.
